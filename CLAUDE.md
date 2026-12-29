@@ -43,7 +43,9 @@ Repository: mdayv261/WW2-GroundAttack1944 (public). Live game: https://mdayv261.
 - Sources: museum records (RAF Museum, NMUSAF, Smithsonian, de Havilland Museum), pilot's manuals,
   period flight test reports, official histories, recognised reference books, NACA/NASA reports.
   Scans of period documents on archive sites (wwiiaircraftperformance.org, kurfurst.org,
-  archive.org) count, labelled "scan on archive site". No Wikipedia, Reddit, forums or game websites.
+  archive.org) count, labelled "scan on archive site". Wikipedia may be used for technical and period
+  information where those sources are lacking (D12): label it "Wikipedia", give the article, section and
+  revision date, and mark it medium unless an independent source agrees. No Reddit, forums or game websites.
 - Flag every deviation from published or historical figures to Mike and record it in docs/DECISIONS.md.
 - Validation: top speed, climb, stall and ceiling within 10% of sourced figures; a table per aircraft.
 - Write tests for every physics, weapons, AI and map-processing change. Run npm test before saying done.

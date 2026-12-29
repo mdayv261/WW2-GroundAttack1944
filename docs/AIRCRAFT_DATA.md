@@ -16,7 +16,9 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 - **Allowed sources** (CLAUDE.md): museum records, period test reports and data sheets, pilot's
   manuals, official histories, recognised reference books, NACA/NASA reports. Scans of period
   documents hosted on archive sites (wwiiaircraftperformance.org, kurfurst.org, archive.org) count, and
-  are labelled "scan on archive site" (product owner, 29 Dec 2026, D7). No Wikipedia, forums or game sites.
+  are labelled "scan on archive site" (product owner, 29 Dec 2026, D7). Wikipedia is allowed where
+  those sources are lacking (product owner, 29 Dec 2026, D12): it fills gaps only, never overrides a
+  period document, and alone it is `medium`. No forums or game sites.
 - `tests/aircraftData.test.js` checks every data row: a known source ID (or ASSUMPTION), a valid
   confidence, and a note on every estimate.
 - Unit conversions: 1 PS = 0.7355 kW; 1 hp = 0.7457 kW; 1 lb = 0.4536 kg; 1 ft = 0.3048 m;
@@ -27,9 +29,9 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 
 | Aircraft | Proposed variant | Why | Status |
 |---|---|---|---|
-| P-47D | D-25 (bubble canopy, water injection, no dive-recovery flaps) or D-30 (adds dive-recovery flaps) | The only detailed sourced test so far is a D-30 (S17). The D-30 has dive-recovery flaps, which the spec asks for "where fitted" | **Decision needed** |
-| Typhoon Mk Ib | Sabre IIA, sliding bubble canopy, four-blade propeller | Typical of 2nd TAF in mid-1944 | Not yet sourced |
-| P-38J | J-25 (power-boosted ailerons, dive-recovery flaps) | NASM: boosted ailerons from the J-25; dive flaps fitted in 1944 (S16) | Medium |
+| P-47D | D-25 (bubble canopy, water injection, no dive-recovery flaps) or D-30 (adds dive-recovery flaps) | The D-25 was the bubble-top block (590 went to the RAF as Thunderbolt IIs, S23). NACA tested a D-30 (S17). Wikipedia's specifications are for the D-40 (S23) | **Decision needed** |
+| Typhoon Mk Ib | Sabre IIA, four-blade propeller | Wikipedia's top speed is for the Sabre IIA with a 4-blade propeller (S24) | Medium |
+| P-38J | J-25 (power-boosted ailerons, dive-recovery flaps) | The final 210 J models; both features from this block (S16, S25) | High |
 | Mosquito | FB Mk VI with Merlin 25s | A&AEE tested FB VIs with Merlin 25s (S13, S14); Pilot's Notes give Merlin 25 limits (S12) | Medium |
 | Bf 109 G-6 | G-6 with DB 605 A and MW 50 (the GL/C-E2 sheet's G-6 column is "2 × 10 min Methanol") | S6, dated 20 Aug 1944 | **Decision needed**: plain G-6 at 1.42 ata, or MW 50 |
 | Fw 190 A-8 | BMW 801 D-2, with the March 1944 increased boost (1.58/1.65 ata) for fighters | S5. The C3-injection version was for fighter-bombers only | Medium |
@@ -61,16 +63,34 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | S20 | War Department, TM 9-225, "Browning Machine Gun Caliber .50 M2, Aircraft, Fixed and Flexible", 30 Apr 1942, p. 2 (data) | https://archive.org/details/TM9-225_1942 | Government technical manual (scan on archive.org, read from its OCR text) |
 | S21 | "Handbuch der Flugzeug-Bordwaffenmunition 1936-1945", Teil 1 (Schußtafeln, E-Stelle Rechlin E 6 firing tables) | https://archive.org/details/HandbuchDerFlugzeugBordwaffenmunitionHandbookOfAirborneWeaponsAmmunition19361945German | Period test tables in a retyped compilation (compiler and date not stated; read from its OCR text) |
 | S22 | Department of the Army, TM 9-1985-2 / TO 11A-1-26, "German Explosive Ordnance (Bombs, Fuzes, Rockets, Land Mines, Grenades and Igniters)", 1953 | https://archive.org/details/tm-9-1985-2-german-explosive-ordnance-bombs-fuzes-rockets-land-mines-grenades-and-igniters-1953 | Government technical manual (scan on archive.org, read from its OCR text) |
+| S23 | Wikipedia, "Republic P-47 Thunderbolt": "Specifications (P-47D-40 Thunderbolt)" (cites P-47 Thunderbolt in Action and NMUSAF) and text; revision 1393523389, 27 Dec 2026 | https://en.wikipedia.org/w/index.php?oldid=1393523389 | Wikipedia (D12) |
+| S24 | Wikipedia, "Hawker Typhoon": "Specifications (Typhoon Mk Ib)" (cites Mason 1991) and text; revision 1390906222, 11 Dec 2026 | https://en.wikipedia.org/w/index.php?oldid=1390906222 | Wikipedia (D12) |
+| S25 | Wikipedia, "Lockheed P-38 Lightning": "Specifications (P-38L)" (cites the P-38H/J/L Pilot's Flight Operating Instructions) and text; revision 1391018683, 11 Dec 2026 | https://en.wikipedia.org/w/index.php?oldid=1391018683 | Wikipedia (D12) |
+| S26 | Wikipedia, "de Havilland Mosquito": "Specifications (B Mk.XVI)" and text on the FB Mk VI; revision 1390381880, 9 Dec 2026 | https://en.wikipedia.org/w/index.php?oldid=1390381880 | Wikipedia (D12) |
+| S27 | Wikipedia, "Messerschmitt Bf 109": "Specifications (Bf 109G-6)" (cites Green and Swanborough, The Great Book of Fighters); revision 1390080879, 7 Dec 2026 | https://en.wikipedia.org/w/index.php?oldid=1390080879 | Wikipedia (D12) |
+| S28 | Wikipedia, "Messerschmitt Bf 109 variants"; revision 1388785768, 30 Nov 2026 | https://en.wikipedia.org/w/index.php?oldid=1388785768 | Wikipedia (D12) |
+| S29 | Wikipedia, "Focke-Wulf Fw 190": "Specifications (Fw 190 A-8)" (cites Nowarra 1993); revision 1389749630, 5 Dec 2026 | https://en.wikipedia.org/w/index.php?oldid=1389749630 | Wikipedia (D12) |
+| S30 | Wikipedia, "Messerschmitt Me 262": "Specifications (Me 262 A-1a)" (cites Loftin 2004; Radinger and Schick 1996 from Messerschmitt data) and text; revision 1393581675, 27 Dec 2026 | https://en.wikipedia.org/w/index.php?oldid=1393581675 | Wikipedia (D12) |
+| S31 | Wikipedia, "Kampfgeschwader 51" (cites de Zeng, Stankey and Creek 2007); revision 1383892937, 5 Nov 2026 | https://en.wikipedia.org/w/index.php?oldid=1383892937 | Wikipedia (D12) |
+| S32 | Wikipedia, "Napier Sabre": Variants; revision 1371421006, 26 Aug 2026 | https://en.wikipedia.org/w/index.php?oldid=1371421006 | Wikipedia (D12) |
+| S33 | Wikipedia, "Junkers Jumo 004"; revision 1374097247, 9 Sep 2026 | https://en.wikipedia.org/w/index.php?oldid=1374097247 | Wikipedia (D12) |
+| S34 | Wikipedia, "Hispano-Suiza HS.404"; revision 1393485873, 27 Dec 2026 | https://en.wikipedia.org/w/index.php?oldid=1393485873 | Wikipedia (D12) |
+| S35 | Wikipedia, "MG 131 machine gun"; revision 1328395078, 19 Dec 2025 | https://en.wikipedia.org/w/index.php?oldid=1328395078 | Wikipedia (D12) |
+| S36 | Wikipedia, "MK 108 cannon"; revision 1364736319, 18 Jul 2026 | https://en.wikipedia.org/w/index.php?oldid=1364736319 | Wikipedia (D12) |
+| S37 | Wikipedia, "RP-3"; revision 1379704401, 11 Oct 2026 | https://en.wikipedia.org/w/index.php?oldid=1379704401 | Wikipedia (D12) |
+| S38 | Wikipedia, "M8 (rocket)"; revision 1350949783, 25 Apr 2026 | https://en.wikipedia.org/w/index.php?oldid=1350949783 | Wikipedia (D12) |
+| S39 | Wikipedia, "M2 Browning"; revision 1391323438, 13 Dec 2026 | https://en.wikipedia.org/w/index.php?oldid=1391323438 | Wikipedia (D12) |
+| S40 | Wikipedia, "Daimler-Benz DB 605"; revision 1358725691, 10 Jun 2026 | https://en.wikipedia.org/w/index.php?oldid=1358725691 | Wikipedia (D12) |
 
 ## Focke-Wulf Fw 190 A-8
 
 | Quantity | SI value | Original figure | Source | Confidence | Notes |
 |---|---|---|---|---|---|
-| Wing span | 10.5 m | b = 10,5 m | S4 | medium | |
+| Wing span | 10.5 m | b = 10,5 m | S4, S29 | high | Wikipedia: 10.506 m |
 | Wing area | 18.3 m² | F = 18,3 m² | S2, S4 | high | Two official sheets agree |
 | Aspect ratio | 6.0 | b²/F = 6,0 | S2, S4 | high | |
-| Length (greatest) | 8.95 m | L = 8,95 m | S4 | medium | |
-| Height (greatest, propeller blade vertical) | 3.15 m | H = 3,15 m (Luftschr. quer) | S4 | medium | |
+| Length (greatest) | 8.95 m | L = 8,95 m | S4, S29 | high | |
+| Height (greatest, propeller blade vertical) | 3.15 m | H = 3,15 m (Luftschr. quer) | S4, S29 | high | |
 | Main wheels | 0.700 m dia × 0.175 m | 700 Ø x 175 mm | S4 | medium | Tail wheel 350 × 135 or 380 × 150 mm |
 | Equipped weight (Rüstgewicht) | 3200 kg | 3,2 t | S2 | medium | Empty airframe structure alone is 1225 kg (S4, Leerzellengewicht) |
 | Take-off weight, fighter | 4300 kg | 4300 kg | S1, S3 | medium | S2: 4365 kg; S4: 4400-4450 kg. All Focke-Wulf or RLM figures, so not independent. Spread is 3.5% |
@@ -84,10 +104,10 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | Climb and combat power at full-throttle height | 1000 kW at 5200 m | 1360 PS / 5,2 km | S2 | medium | |
 | Max continuous power, sea level | 1015 kW | 1380 PS | S2 | medium | |
 | Max continuous power at full-throttle height | 890 kW at 5500 m | 1210 PS / 5,5 km | S2 | medium | |
-| Increased boost, fighter (no C3 injection) | 155 kPa / 162 kPa | 1,58 ata (1st supercharger gear), 1,65 ata (2nd gear); 10 min | S5 | medium | March 1944: "not yet approved by Rechlin". S3 gives speeds with it (below) |
+| Increased boost, fighter (no C3 injection) | 155 kPa / 162 kPa | 1,58 ata (1st supercharger gear), 1,65 ata (2nd gear); 10 min | S5 | medium | March 1944: "not yet approved by Rechlin". S3 gives speeds with it (below). Wikipedia: up to 1980 PS (1456 kW) at 1.65 ata for 10 min (S29) |
 | Increased boost, fighter-bomber with C3 injection | 162 kPa | 1,65 ata, C3 injection 65 l/min, 3 × 10 min per sortie, 10 min cool-down; not in 2nd gear | S5 | medium | |
 | Propeller | VDM, 3 blades, 3.3 m | VDM 3,3 / 3 | S2 | medium | |
-| Internal fuel | 640 l | 525 l + 115 l (rear fuselage) | S2, S4 | high | S4: the 115 l tank was fitted to all A-8s from Aug-Sep 1944 and could instead hold MW 50 or GM 1 |
+| Internal fuel | 640 l | 525 l + 115 l (rear fuselage) | S2, S4, S29 | high | S4: the 115 l tank was fitted to all A-8s from Aug-Sep 1944 and could instead hold MW 50 or GM 1 |
 | Drop tank | 300 l | Abwurfbehälter 300 l | S2, S4 | high | |
 | Max speed, emergency power, sea level | 152.2 m/s | 548 km/h | S3 | medium | S2 gives 555 km/h |
 | Max speed, emergency power, at full-throttle height | 178.9 m/s at 6300 m | 644 km/h in 6,3 km | S3 | medium | S2: 645 km/h at 6.2 km. Both from Focke-Wulf data |
@@ -109,11 +129,14 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 
 | Quantity | SI value | Original figure | Source | Confidence | Notes |
 |---|---|---|---|---|---|
-| Wing area | 16.2 m² | 16,2 m² | S6 | medium | |
+| Wing area | 16.2 m² | 16,2 m² | S6 | medium | Wikipedia: 16.05 m² (S27), 1% smaller |
+| Wing span | 9.925 m | 9.925 m | S27 | medium | |
+| Length | 8.95 m | 8.95 m | S27 | medium | |
+| Height | 2.6 m | 2.6 m | S27 | medium | |
 | Aspect ratio | 6.0 | 6,0 | S6 | medium | |
-| Empty weight | 2260 kg | Leergewicht 2,26 t | S6 | medium | G-5 column (pressurised G-6); G-6 column left blank |
+| Empty weight | 2260 kg | Leergewicht 2,26 t | S6, S27 | high | G-5 column of S6 (pressurised G-6). Wikipedia G-6: 2247 kg, within 0.6% |
 | Equipped weight | 2545 kg | Rüstgewicht 2,545 t | S6 | medium | G-5 column |
-| Take-off weight | 3200 kg | Abfluggewicht 3,2 t | S6 | medium | G-6 column |
+| Take-off weight | 3200 kg | Abfluggewicht 3,2 t | S6 | medium | G-6 column. Wikipedia: gross 3148 kg, maximum 3400 kg (S27) |
 | All-up weight with gondola guns (G-6/U-2) | 3396 kg | approx. 7,488 lbs | S11 | medium | Captured aircraft TP.814 |
 | Engine | DB 605 A | DB 605 A oder B | S6, S7 | high | Fuel 87 octane (OZ 87) per S7 |
 | Take-off and emergency power | 1085 kW | 1475 PS; 2800 U/min; 1,42 ata | S6, S7 | high | In April 1943 marked "temporarily barred" by VT-Anweisung Nr. 2206 (S7). Date cleared not yet found |
@@ -140,15 +163,27 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | Dive limit at 7 km | 159.7 m/s IAS | 575 km/h | S9 | medium | |
 | Dive limit at 9 km | 125.0 m/s IAS | 450 km/h | S9 | medium | |
 | Dive limit at 11 km | 111.1 m/s IAS | 400 km/h | S9 | medium | |
-| Guns, fuselage | 2 × MG 131 | 2x MG 131 | S6, S11 | high | Rounds per gun not yet found |
-| Engine cannon | 1 × MG 151/20 | 1x MG 151 | S6, S11 | high | Rounds per gun not yet found |
-| Underwing gondolas (optional) | 2 × MG 151/20 | 2 x M.G. 151/20 m.m. cannon in under-wing gondolas | S11 | medium | Speed loss about 7 mph (S10) |
-| Under-fuselage store | 250 kg bomb or drop tank | "A 250 K.G. bomb may be carried … in place of the fuel tank" | S11 | medium | |
+| Guns, fuselage | 2 × MG 131, 300 rounds each | 2x MG 131; "with 300 rpg" | S6, S11, S27 | high | Guns from S6 and S11; rounds from Wikipedia only (medium) |
+| Engine cannon | 1 × MG 151/20, 200 rounds | 1x MG 151; "with 200 rpg" | S6, S11, S27 | high | Rounds from Wikipedia only (medium). G-6/U4: MK 108 with 65 rounds instead (S27) |
+| Underwing gondolas (optional) | 2 × MG 151/20, 135 rounds each | 2 x M.G. 151/20 m.m. cannon in under-wing gondolas; "with 135 rpg" | S11, S27 | medium | Speed loss about 7 mph (S10) |
+| Under-fuselage store | 250 kg bomb, 4 × 50 kg bombs or 300 l drop tank | "A 250 K.G. bomb may be carried … in place of the fuel tank" | S11, S27 | high | |
+| WGr 21 rockets (optional) | 2 × 21 cm | "2 × 21 cm Wfr. Gr. 21 rockets (G-6 with BR21)" | S27 | medium | Anti-bomber weapon (open question) |
+| MW 50 in service | 1944 | "MW 50 power boost in 1944"; G-6/R2 "with MW 50" | S28 | medium | Supports S6. Power with MW 50 for the G-6 still not found (Wikipedia's 1,800 PS is in the G-14 paragraph) |
+| Why 1.42 ata was restricted | piston scaling, pre-ignition and detonation | "the primary reason that the full 1.42 ata manifold pressure was not permitted" | S40 | medium | Clearance date still not found |
 
 ## de Havilland Mosquito FB Mk VI (Merlin 25)
 
 | Quantity | SI value | Original figure | Source | Confidence | Notes |
 |---|---|---|---|---|---|
+| Wing span | 16.51 m | 54 ft 2 in | S26 | medium | From Wikipedia's B Mk XVI specification; the wing is common to the bomber and fighter-bomber marks |
+| Wing area | 42.18 m² | 454 sq ft | S26 | medium | B Mk XVI specification, same wing |
+| Engines and propellers | 2 × Merlin 23 or 25; 3-blade DH Hydromatic | "two Merlin Mk.23 or Mk.25 engines driving three-bladed de Havilland hydromatic propellers" | S26, S13 | high | A&AEE tested FB VIs with Merlin 25s |
+| Fixed guns | 4 × .303 Browning, 4 × 20 mm Hispano | "four Browning .303 machine guns and four 20-mm Hispano cannons" | S26 | medium | Rounds per gun not yet found |
+| Offensive load | up to 907 kg of bombs, or 8 × RP-3 | "up to 2000 lb of bombs, or eight RP-3 unguided rockets" | S26 | medium | |
+| Bomb size by series | Series i: 250 lb bombs only; Series ii: 500 lb bombs | "Series i aircraft could only carry 250 lb bombs, while Series ii could carry the 500 lb bombs" | S26 | medium | Supports 2 × 500 lb internal on the Series 2 (cropped-tail bombs) |
+| Fuel, inner wing tanks | 2 × 650 l | 2 × 143 imp gal | S26 | medium | |
+| Fuel, centre fuselage tanks (FB VI) | 2 × 114 l | 2 × 25 imp gal | S26 | medium | Outer wing tanks not stated |
+| Drop tanks | 227 l or 455 l under each wing | 50 or 100 imp gal | S26 | medium | |
 | Merlin 25 fuel | 100 or 150 grade | 100 octane or 150 grade | S12 | medium | |
 | Max take-off (to 1,000 ft) | 3000 rpm, +124 kPa boost | 3,000 r.p.m., +18 lb/sq in (both fuels) | S12 | medium | Boost is gauge (above atmospheric) |
 | Max climbing, 1 hour | 2850 rpm, +62 kPa | 2,850 r.p.m., +9 lb/sq in | S12 | medium | |
@@ -173,7 +208,18 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | Quantity | SI value | Original figure | Source | Confidence | Notes |
 |---|---|---|---|---|---|
 | Propeller rotation | Left anticlockwise, right clockwise (pilot's view) | "propeller on the right engine rotates clockwise while the one on the left rotates counter-clockwise" | S15, S16 | high | Both sources agree |
-| Wing span | 15.8 m | NASM: 1580 cm (51 ft 10 in); manual: 52 ft | S15, S16 | high | NASM figure is from the artefact record |
+| Wing span | 15.8 m | NASM: 1580 cm (51 ft 10 in); manual: 52 ft | S15, S16, S25 | high | NASM figure is from the artefact record |
+| Length | 11.53 m | 37 ft 10 in | S25 | medium | P-38L specification |
+| Height | 3.91 m | 12 ft 10 in | S25 | medium | P-38L specification |
+| Empty / gross / max take-off weight | 5806 / 7938 / 9798 kg | 12,800 / 17,500 / 21,600 lb | S25 | medium | P-38L specification |
+| War emergency power, each engine | 1193 kW | 1,600 hp at 60 inHg and 3,000 rpm | S25, S16 | high | S25 is for the L (V-1710-111/113). NASM gives 1,600 hp for the J. The J's engines are V-1710-89/91; their exact ratings are not yet found |
+| Military power, each engine | 1063 kW at 7620 m | 1,425 hp at 54 inHg, 3,000 rpm and 25,000 ft | S25 | medium | P-38L |
+| Max speed, military power | 185.1 m/s at 7620 m | 414 mph at 25,000 ft | S25 | medium | P-38L |
+| Service ceiling | 13411 m | 44,000 ft | S25 | medium | P-38L |
+| Rate of climb | 24.1 m/s | 4,750 ft/min | S25 | medium | P-38L, condition not stated |
+| Zero-lift drag coefficient | 0.0268 | 0.0268; drag area 8.78 sq ft | S25 | medium | Useful for drag calibration |
+| J-25 dive-recovery flaps | electrically actuated, outboard of the engines | "The final 210 J models, designated P-38J-25-LO … electrically actuated dive recovery flaps" | S25, S16 | high | |
+| Dive flap kits for the European theatre | 200 kits lost, March 1944 | "200 dive flap kits intended for the ETO P-38Js were destroyed" | S25 | medium | See Historical problems |
 | Wing area | 30.43 m² | 327.5 sq ft | S15 | medium | |
 | Aspect ratio | 8.26 | 8.26:1 | S15 | medium | |
 | Gross weight, combat | 7257 kg | 16,000 lbs | S15 | medium | 1945 manual, late (L-era) aircraft |
@@ -183,18 +229,31 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | Stall, power off, flaps and gear down | 30.8 / 33.1 / 34.9 m/s IAS | 69 / 74 / 78 mph at 15,000 / 17,000 / 19,000 lb | S15 | medium | |
 | Red-line IAS, up to 10,000 ft | 187.8 m/s | 420 mph | S15 | medium | Decreasing with height |
 | Red-line IAS at 30,000 ft | 129.6 m/s | 290 mph | S15 | medium | |
-| Power-boosted ailerons | from P-38J-25 | "installed in all Lightnings beginning with version J-25" | S16 | high | Museum record |
+| Power-boosted ailerons | from P-38J-25 | "installed in all Lightnings beginning with version J-25" | S16, S25 | high | Museum record; Wikipedia agrees (hydraulically boosted) |
 | Dive-recovery flaps | fitted 1944 | "Lockheed installed dive recovery flaps under each wing in 1944" | S16 | high | Block not stated by NASM |
-| Guns | 4 × .50 cal, 300-500 rounds each; 1 × 20 mm, 150 rounds | "Three hundred to 500 rounds … 150 rounds for the cannon" | S15 | medium | |
-| Stores (1945 manual) | 2 bombs up to 907 kg each; 10 rockets | "2 bombs up to 2000 lbs each"; "Installations to carry 10 rockets" | S15 | medium | 1945 (P-38L). Not evidence for rockets on a J in mid-1944 |
+| Guns | 4 × .50 cal, 500 rounds each; 1 × 20 mm Hispano M2, 150 rounds | manual: "Three hundred to 500 rounds … 150 rounds for the cannon"; Wikipedia: 500 rpg and 150 rounds | S15, S25 | high | Manual allows 300-500 per machine gun |
+| Stores (1945 manual) | 2 bombs up to 907 kg each; 10 rockets | "2 bombs up to 2000 lbs each"; "Installations to carry 10 rockets" | S15, S25 | medium | 1945 (P-38L). Wikipedia's P-38L list adds 4 × M10 triple-tube M8 launchers or 10 HVARs. Not evidence for rockets on a J in mid-1944 |
 
 ## Republic P-47D Thunderbolt
 
 | Quantity | SI value | Original figure | Source | Confidence | Notes |
 |---|---|---|---|---|---|
-| Wing area | 27.87 m² | Total wing area, sq ft 300 | S17 | medium | D-30 |
+| Wing area | 27.87 m² | Total wing area, sq ft 300 | S17, S23 | high | NACA D-30 and Wikipedia D-40 agree |
+| Wing span | 12.43 m | 40 ft 9 5/16 in | S23 | medium | D-40 specification (close variant) |
+| Length | 11.02 m | 36 ft 1 3/4 in | S23 | medium | D-40 |
+| Height | 4.47 m | 14 ft 8 1/16 in | S23 | medium | D-40 |
+| Empty / gross / max take-off weight | 4536 / 6001 / 7938 kg | 10,000 / 13,230 / 17,500 lb | S23 | medium | D-40. The NACA D-30 test weights of 11,870-13,200 lb are consistent |
+| Take-off and military power | 1491 kW | 2,000 hp at 2,700 rpm (take-off); military 2,000 hp at 2,700 rpm at 1,500 ft, or 2,500 rpm at 25,000 ft with turbocharger | S23 | medium | R-2800-59 |
+| War emergency power, water injection | 1715 kW | 2,300 hp with water injection | S23 | medium | Manifold pressure 70 inHg (from the speed note) |
+| Propeller diameter | 3.96 m | 13 ft 0 in, Curtiss Electric C542S | S23 | medium | |
+| Max speed, water injection | 198.5 m/s at 7071 m | 444 mph at 23,200 ft, 70 inHg | S23 | medium | D-40 |
+| Max speed, without water injection | 192.2 m/s at 7742 m | 430 mph at 25,400 ft, 65 inHg | S23 | medium | D-40 |
+| Service ceiling | 12802 m | 42,000 ft | S23 | medium | D-40 |
+| Guns | 8 × .50 AN/M2, four in each wing | "eight .50-caliber … Browning AN/M2 machine guns, four in each wing" | S23 | medium | 350 rounds per box is the XP-47B design figure; the D's rounds per gun are not yet found |
+| Bubble canopy block | D-25 | "590 bubbletop P-47D-25s, designated Thunderbolt Mark IIs" | S23 | medium | |
+| Stores | 500 lb and 1,000 lb bombs; M8 4.5 in rockets in M10 triple tubes; HVAR from the last D models in 1944 | "midproduction versions of the P-47D could carry 1000 lb bombs and M8 … rockets" | S23 | medium | Date the M8 reached P-47s in France not stated |
 | Engine | Pratt & Whitney R-2800-59 | R-2800-59 | S17 | medium | D-30 |
-| Propeller | Curtiss, 4 blades | Propeller (four blades) Curtiss | S17 | medium | Diameter not legible |
+| Propeller | Curtiss, 4 blades | Propeller (four blades) Curtiss | S17, S23 | high | |
 | Dive-recovery flaps | fitted (D-30) | "incorporates an R-2800-59 engine, a dorsal fin, dive-recovery flaps, round-nose ailerons, and a bubble canopy" | S17 | medium | |
 | Test gross weight range | 5384-5987 kg | 11,870 to 13,200 pounds | S17 | medium | Test aircraft, not a standard loading |
 
@@ -202,33 +261,67 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 
 | Quantity | SI value | Original figure | Source | Confidence | Notes |
 |---|---|---|---|---|---|
-| Wing span | 12.5 m | 12.5 m (40 ft 11 in) | S19 | medium | |
-| Length | 12.1 m | 12.1 m (39 ft 9 in) | S19 | medium | |
-| Height | 3.8 m | 3.8 m (12 ft 7 in) | S19 | medium | |
-| Wing area | 21.0 m² | 226 sq ft | S18 | medium | |
+| Wing span | 12.5 m | 12.5 m (40 ft 11 in) | S19, S30 | high | Wikipedia: 12.6 m |
+| Length | 10.6 m | 10.6 m | S30 | medium | NASM gives 12.1 m (39 ft 9 in, S19), which disagrees by 14%. To resolve; Wikipedia's figure is from Messerschmitt data |
+| Height | 3.5 m | 3.5 m | S30 | medium | NASM: 3.8 m (S19) |
+| Wing area | 21.0 m² | 226 sq ft | S18, S30 | high | Wikipedia: 21.7 m² |
 | Aspect ratio | 7.5 | 7.5 | S18 | medium | |
 | All-up weight (no ammunition) | 6681 kg | 14,730 lbs | S18 | medium | NASM gross 6,010 kg (S19): 10% lower. To resolve |
 | Weight with tanks empty | 5044 kg | 11,120 lbs | S18 | medium | NASM empty weight 4,419 kg (S19) |
 | Engines | 2 × Junkers Jumo 004 B | Jumo 004B axial flow | S18, S19 | high | |
-| Static thrust, each | 8.9 kN | 2000 lb nominal static thrust | S18 | medium | |
+| Static thrust, each | 8.8 kN | RAE: 2000 lb nominal; Wikipedia: 1,980 lbf (Jumo 004B-1) | S18, S30, S33 | high | Jumo article: B-0 1,848 lbf at 8,700 rpm; B-1 1,984 lbf |
+| Engine life | 10-25 hours | "life of only 10–25 hours, perhaps twice this in the hands of a careful pilot" | S33 | medium | |
+| Throttle response | sluggish; moving the throttle too quickly overheats the turbine | "sluggish throttle response … too much fuel could be injected … by moving the throttle too quickly" | S33, S19 | high | Basis for the slow-throttle and flame-out model |
+| Internal fuel | 2000 l | two 900 l tanks plus a 200 l ventral tank; J2 fuel | S30 | medium | Endurance 60-90 minutes |
+| Weights (Wikipedia) | empty 3795 kg, gross 6473 kg, max 7130 kg | as printed | S30 | medium | RAE all-up weight 6681 kg without ammunition (S18) |
+| Service ceiling | 11450 m | 11,450 m | S30 | medium | |
 | Max engine speed | 8700 rpm | 8700 R.P.M. maximum | S18 | medium | Nozzle bullet moves above 8000 rpm or 300 mph ASI |
 | Thrust lapse with height | proportional to (p/T)^n, n = 2 at top speed, 1.4 in the climb | as printed | S18 | medium | |
 | Profile drag at 100 ft/s | 295 N | 66 lb (66.3 estimated) | S18 | medium | Useful for drag calibration |
 | Max level speed, sea level | about 218 m/s | about 488 mph (read from Fig. 1) | S18 | medium | Read from a graph, ±5 mph |
 | Max level speed, best height | about 237 m/s at about 6700-7300 m | about 530 mph at 22,000-24,000 ft (Fig. 1) | S18 | medium | NASM: 870 km/h (540 mph), height not stated |
 | Rate of climb, sea level | about 16.8 m/s | about 3,300 ft/min (Fig. 1) | S18 | medium | About 2,000 ft/min at 15,000 ft |
-| Guns | 4 × 30 mm MK 108 | "four 30-mm cannons" | S19 | medium | Rounds per gun not yet found |
+| Guns | 4 × 30 mm MK 108 | "four 30-mm cannons" | S19, S30 | high | Rounds per gun not yet found |
+| Max speed (Wikipedia) | 250 m/s | 900 km/h | S30 | medium | Height not stated. RAE measured about 530 mph (853 km/h) (S18) |
+| KG 51 in France, 1944 | in France from 20 Jul 1944; Creil by 15 Aug; Juvincourt about 27 Aug; back in Germany 30 Aug | "sent to France as Einsatzkommando 51 on 20 July. It retreated to Creil by 15 August and twelve days later to Juvincourt" | S31 | medium | Fighter-bomber detachment. Supports the accepted deviation D9 |
 | Throttle handling | Slow, careful throttle movement needed to avoid compressor stall | "as long as the pilot used care in moving the throttles to avoid an engine compressor stall" | S19 | medium | |
 
 ## Hawker Typhoon Mk Ib
 
-No figures sourced yet. See "Open research gaps".
+| Quantity | SI value | Original figure | Source | Confidence | Notes |
+|---|---|---|---|---|---|
+| Wing span | 12.67 m | 41 ft 7 in | S24 | medium | |
+| Length | 9.74 m | 31 ft 11.5 in | S24 | medium | Late aircraft with 4-blade propeller; early ones 1.5 in shorter |
+| Height | 4.67 m | 15 ft 4 in | S24 | medium | Late production; early 14 ft 10 in |
+| Wing area | 25.92 m² | 279 sq ft | S24 | medium | |
+| Empty weight | 4010 kg | 8,840 lb | S24 | medium | |
+| Gross weight | 5171 kg | 11,400 lb | S24 | medium | |
+| Max take-off weight | 6010 kg | 13,250 lb with two 1,000 lb bombs | S24 | medium | |
+| Engine | Napier Sabre IIA (IIB or IIC also used) | Sabre IIA, IIB or IIC | S24 | medium | H-24 sleeve-valve, liquid-cooled |
+| Engine power | 1626 kW | 2,180 hp | S24 | medium | Sabre article: IIA 2,235 hp (1667 kW), maximum boost +9 lb (S32). 2.5% apart |
+| Sabre IIA maximum boost | +62 kPa | +9 lb | S32 | medium | |
+| Propeller | de Havilland or Rotol, 3 or 4 blades | as printed | S24 | medium | Diameter not given |
+| Max speed | 188.6 m/s at 3810 m | 422 mph at 12,500 ft, Sabre IIA and 4-blade propeller | S24 | medium | |
+| Speed loss from rocket rails / rails and rockets | 6.7 m/s / 17.0 m/s | about 15 mph / 38 mph | S24 | medium | The rails could not be jettisoned |
+| Stall speed | 39.3 m/s | 88 mph | S24 | medium | Weight and configuration not stated |
+| Service ceiling | 9693 m | 31,800 ft | S24 | medium | |
+| Rate of climb | 13.9 m/s at 4359 m | 2,740 ft/min, F.S. supercharger, 3,700 rpm, 14,300 ft | S24 | medium | |
+| Drop tanks | 2 × 205 l | two 45 imp gal | S24 | medium | |
+| Guns | 4 × 20 mm Hispano Mk II, 140 rounds each | "four belt-fed 20 mm Hispano Mk II cannon, with 140 rounds per gun" | S24 | medium | Stated for prototype P5216, "the prototype of the Typhoon IB series" |
+| Bombs | 2 × 500 lb or 2 × 1,000 lb | as printed | S24 | medium | |
+| Rockets | 8 × RP-3 | as printed | S24 | medium | |
+| Tail strengthening (Mod 286) | external fishplates on the rear fuselage joint | "Mod 286 … was only a partial remedy, and there were still failures right up to the end" | S24 | medium | Possible structural-failure risk to model |
 
 ## Weapons
 
 | Quantity | SI value | Original figure | Source | Confidence | Notes |
 |---|---|---|---|---|---|
-| .50 M2 aircraft gun, rate of fire | 11.7-14.2 rounds/s | 700 to 850 rounds per minute | S20 | medium | |
+| .50 M2 aircraft gun, rate of fire | 11.7-14.2 rounds/s | 700 to 850 rounds per minute | S20, S39 | high | Wikipedia: AN/M2 750-850 rpm, about 800 in use |
+| 20 mm Hispano (HS.404 family), rate and velocity | 10-14 rounds/s; 840-880 m/s | 600-850 rounds per minute; 840-880 m/s depending on barrel | S34 | medium | British Mk V lighter with a higher rate. Exact Mk II figures still to pin down |
+| MG 131, rate / velocity / mass | 15 rounds/s; 750 m/s; 16.6 kg | 900 round/min; 750 m/s; 16.6 kg | S35, S21 | high | Velocity agrees with the Rechlin table |
+| MK 108, rate / velocity / mass | 10.8 rounds/s; 500 m/s; 58 kg | 650 rounds/min; 500 m/s; 58 kg | S36, S21 | high | Velocity agrees with the Rechlin table |
+| RP-3, motor mass and speed with 60 lb head | 17.2-17.9 kg motor; 230 m/s | 35 lb (Mk 1 motor 17.9 kg, Mk 2-4 17.2 kg); 230 m/s with 60 lb warhead | S37 | medium | 380 m/s with the 25 lb head |
+| M8 4.5 in rocket | 17.2 kg total; 1.95 kg filling; 268 m/s; 114 mm | 38 lb; 4.3 lb; 880 ft/s; 114 mm | S38 | medium | |
 | .50 M2 aircraft gun, mass (fixed) | 27.9 kg | 61.4 pounds | S20 | medium | |
 | MG 151/20 mine shell (M-Gesch.), mass and muzzle velocity | 0.092 kg, 775-790 m/s | 92 g; 775 m/s, revised to 790 m/s (May 1943) | S21 | medium | 95 g / 770 m/s in the 1945 revision |
 | MK 108 mine shell, mass and muzzle velocity | 0.330 kg, 500 m/s | 330 g; 500 m/s (Ausf. A) | S21 | medium | 20 Jul 1944 revision: 370 g, 485 m/s (its own note says 475 m/s) |
@@ -239,86 +332,71 @@ No figures sourced yet. See "Open research gaps".
 
 ## Open research gaps
 
-Phase 1 cannot validate the P-47D or Typhoon until these are filled. The gaps in the twin and jet sections are needed by Phase 3, and the weapon gaps by Phase 5.
+Since D12 (Wikipedia allowed where other sources are lacking), every aircraft has the figures Phase 1 and Phase 3 need to start validation. The remaining gaps:
 
-**Why the gaps:**
-- **Typhoon and P-47 documents moved.** wwiiaircraftperformance.org removed its P-47, P-38 and Typhoon pages and files in late 2026. The Internet Archive holds copies but was refusing automated requests (HTTP 429/503) on 29 Dec 2026. Planned retry: slowly, or Mike opens them in a browser.
-- **Museum fact sheets blocked.** The NMUSAF site refused automated reading (HTTP 403).
-- **RAF Museum pages not found.** Its collection pages could not be found at the expected addresses.
-
-**Hawker Typhoon Mk Ib (everything):**
-- dimensions and weights;
-- Sabre IIA ratings and boost limits;
-- propeller;
-- speed against height, climb, ceiling and stall;
+**Typhoon Mk Ib:**
+- weights by loading;
+- climb rate and speed against height (Wikipedia gives one point);
 - dive limit and g limit;
-- fuel;
-- rounds per Hispano;
-- RP-3 and bomb loads, and their speed penalty.
-- **Sources to try:** the Typhoon IB Aircraft Data Sheet, A&AEE R.8762 and R.7700, the AFDU tactical trials and USAAF report Eng-47-1658-E (all on the archive site's removed Typhoon page), A.P. 1803A Pilot's Notes, and the RAF Museum MN235 record.
+- internal fuel;
+- propeller diameter;
+- production rounds per gun (140 is the prototype figure).
+- Period documents to retry: the Typhoon IB Aircraft Data Sheet and the A&AEE reports.
 
 **P-47D:**
-- span, length, empty and gross weight;
-- R-2800-59/-63 ratings with and without water injection (the 3 Feb 1944 and 24 Jun 1944 AAF documents);
-- speed and climb against height;
-- stall and ceiling;
-- dive limits and g limit;
-- fuel;
 - rounds per gun;
-- M8 rocket introduction date;
-- the D-25 against D-30 differences.
+- dive limits and g limit;
+- stall speed;
+- climb against height;
+- internal fuel;
+- the D-25 figures (the specifications are for the D-40);
+- the date the D-30 and the M8 rockets reached France.
 
 **P-38J:**
-- length, empty and gross weight for the J-25;
-- V-1710-89/91 ratings (take-off, military, war emergency) and turbo critical altitude;
+- V-1710-89/91 ratings;
 - single-engine minimum control speed;
-- speed and climb against height (the "Performance Data on Fighter Aircraft" PDF is saved but not yet read);
-- fuel;
-- 1944 bomb loads.
+- 1944 bomb loads;
+- the J-25 weights (the specifications are for the P-38L).
+- The "Performance Data on Fighter Aircraft" PDF is saved but not yet read.
 
 **Mosquito FB VI:**
-- span, length, wing area, tare and maximum weight;
-- propeller;
+- length;
+- tare and maximum weight;
 - stall and single-engine safety speed;
 - dive limit;
-- fuel;
 - rounds per gun;
-- bomb bay and wing bomb loads (2 × 500 lb internal: the Series 2 question).
+- propeller diameter;
+- outer-wing fuel.
 
 **Bf 109 G-6:**
-- span and length;
-- rounds for the MG 131 and MG 151;
-- the date 1.42 ata was cleared;
 - MW 50 power;
+- the 1.42 ata clearance date;
 - the propeller rotation direction.
 
 **Fw 190 A-8:**
-- bomb load on the ETC 501;
-- rounds and data for the WGr 21 if used.
+- bomb load on the ETC 501.
 
 **Me 262 A-1a:**
 - rounds per MK 108;
-- fuel capacity;
-- Jumo 004 B throttle limits and flame-out data;
-- take-off run and landing speed;
 - Mach limit;
-- a source for the KG 51 operations in France in 1944.
+- take-off run and landing speed;
+- resolving the length disagreement (10.6 m against NASM's 12.1 m).
 
 **Weapons:**
-- .303 Browning;
-- 20 mm Hispano Mk II/V and M2;
-- MK 108 rate of fire;
-- RP-3 with 60 lb head;
-- US M8 4.5 in rocket;
-- US 500 lb and 1,000 lb GP;
-- British 500 lb and 1,000 lb MC;
-- rates of fire for the German guns.
+- .303 Browning (the Wikipedia article could not be fetched; Wikipedia's rate limit was hit);
+- exact Hispano Mk II figures;
+- MG 151/20 rate of fire;
+- US 500 lb and 1,000 lb GP bombs;
+- British 500 lb and 1,000 lb MC bombs.
 
 ## Historical problems found so far
 
-1. **Me 262 role.** NASM says Hitler ordered about 30% of airframes completed as A-2a fighter-bombers (S19). The game flies the A-1a as an interceptor over France. This is an accepted deviation, D9. No source yet for the KG 51 detachment in France.
-2. **P-38J rockets.** The only rocket evidence so far is the 1945 manual's "10 rockets" (S15), from the P-38L era. Rockets on a P-38J in mid-1944 would be a deviation.
-3. **Bf 109 G-6 emergency power.** In April 1943 the 1.42 ata rating was "temporarily barred" (S7). By August 1944 the RLM sheet lists the G-6 with MW 50 (S6). For June-August 1944 the game needs a choice between 1.42 ata only and MW 50 (decision needed).
-4. **Fw 190 A-8 boost.** In March 1944 the fighter boost increase was "not yet approved by Rechlin" (S5). The October 1944 Focke-Wulf table quotes it (S3). Whether it was in service by June-August 1944 still needs confirming.
-5. **WGr 21 rockets** are listed as an anti-bomber weapon. The game's targets are fighters, so they are proposed to be left out (open question).
-6. **P-47D-30 dive-recovery flaps** (S17). If the game models the D-25, it has no dive flaps. The D-30 adds them, but its date of arrival in France is not yet sourced.
+1. **Me 262 role.** The KG 51 detachment (Einsatzkommando 51) flew fighter-bomber sorties from France between 20 July and about 30 August 1944, ending at Creil and Juvincourt (S31). NASM says about 30% of airframes were completed as A-2a fighter-bombers (S19). The game flies the A-1a as an interceptor: accepted deviation D9.
+2. **P-38J dive flaps.** Only the final 210 J models (J-25) had factory dive flaps. In March 1944, 200 dive-flap kits meant for P-38Js in Europe were lost when their transport was shot down in error (S25). Many P-38Js over France in mid-1944 probably lacked dive flaps. Modelling the J-25 gives them dive flaps: to be flagged as typical-or-not.
+3. **P-38J rockets.** All rocket evidence is for the P-38L in 1945 (S15, S25). Rockets on a J in mid-1944 would be a deviation.
+4. **Bf 109 G-6 emergency power.** 1.42 ata was restricted because of engine problems (S40) and "temporarily barred" in April 1943 (S7). MW 50 came into service in 1944 (S28), and the August 1944 RLM sheet lists the G-6 with MW 50 (S6). A choice is needed for June-August 1944.
+5. **Fw 190 A-8 boost.** In March 1944 the fighter boost increase was "not yet approved by Rechlin" (S5). The October 1944 Focke-Wulf table quotes it (S3). Whether it was in service by June-August 1944 still needs confirming.
+6. **WGr 21 rockets** were an anti-bomber weapon (S27). Proposed: leave them out (open question).
+7. **P-47D-30 dive flaps** (S17). The D-25 bubble-top had none. When the D-30 reached France is not yet sourced.
+8. **Typhoon tail failures** continued despite Mod 286 "right up to the end" (S24). A rare structural-failure risk could be modelled, or left out.
+9. **Wikipedia specifications are sometimes for a neighbouring variant:** P-47D-40, P-38L and Mosquito B Mk XVI. Only figures that carry over (wing, dimensions, guns) are used from those, each marked as a close variant.

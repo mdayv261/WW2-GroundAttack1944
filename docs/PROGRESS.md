@@ -2,7 +2,7 @@
 
 Read this at the start of every session.
 
-## Current status: Phase 0 (foundations and research) mostly done, 29 Dec 2026. Exit check partly met: see "Left".
+## Current status: Phase 0 (foundations and research) done, 29 Dec 2026, apart from Mike's variant decisions. Wikipedia allowed as a gap-filler (D12).
 
 ## Phase 0: done
 - **Documents:**
@@ -14,16 +14,17 @@ Read this at the start of every session.
   - a frame-rate and physics-step counter;
   - a map-data credit line.
 - **Fixed-step loop:** a 120 Hz loop and its tests. The tests check 120 equal steps per second at 30, 60, 75 and 144 frames/s, the catch-up cap after a stall, and the blend fraction.
-- **Data test:** every figure in AIRCRAFT_DATA.md cites a known source and has a valid confidence level. 138 figures were checked.
+- **Data test:** every figure in AIRCRAFT_DATA.md cites a known source and has a valid confidence level. 206 figures were checked.
 - **Deploy file:** `.github/workflows/deploy.yml` tests, builds and publishes on a push to main. It has not been pushed.
-- **Aircraft research, first pass:** 22 sources, 138 figures.
-  - **Fw 190 A-8: well covered.** Focke-Wulf and RLM data sheets: dimensions, weights, engine ratings, speeds, climb, ceiling, armament, fuel and g limits.
-  - **Bf 109 G-6: mostly covered.** RLM sheet, Messerschmitt records, Luftwaffe dive limits and the AFDU trial. Span, length and rounds per gun are still missing.
-  - **Mosquito FB VI:** Merlin 25 limits from the Pilot's Notes, and A&AEE speeds and climb. Dimensions and weights are still missing.
-  - **P-38J:** 1945 AAF pilot training manual and the NASM record. Engine ratings are still missing.
-  - **Me 262 A-1a:** 1945 RAE flight tests and the NASM record.
-  - **P-47D: thin.** A NACA P-47D-30 report gives wing area, engine and weights only.
-  - **Typhoon: nothing yet** (see Known issues).
+- **Aircraft research:** 40 sources and 206 figures in total.
+  - **Second pass (Wikipedia, D12):** after Mike allowed Wikipedia as a gap-filler (D12), 18 Wikipedia articles were added. Each is recorded with its revision number.
+  - **Fw 190 A-8:** Focke-Wulf and RLM data sheets. Wikipedia agrees, which raised several figures to "high".
+  - **Bf 109 G-6:** RLM sheet, Messerschmitt records, Luftwaffe dive limits and the AFDU trial. Span, length and rounds per gun now come from Wikipedia.
+  - **Mosquito FB VI:** Pilot's Notes engine limits and A&AEE tests. Wing, guns, bomb series and fuel come from Wikipedia.
+  - **P-38J:** 1945 AAF manual and the NASM record. Wikipedia confirms the J-25 dive flaps and boosted ailerons, and gives P-38L weights and power.
+  - **Me 262 A-1a:** 1945 RAE flight tests, the NASM record and Wikipedia. The KG 51 detachment in France is now sourced: 20 July to 30 August 1944.
+  - **P-47D:** NACA D-30 report plus Wikipedia (D-40 specification): size, weight, power with water injection, speeds and ceiling.
+  - **Typhoon Mk Ib:** Wikipedia (Mason 1991 as its reference): size, weight, Sabre IIA, top speed, climb, ceiling, stall, guns and stores.
 - **Map research:**
   - licences: OSM ODbL, Copernicus DEM and IGN Licence Ouverte 2.0;
   - measured download sizes;
@@ -32,12 +33,9 @@ Read this at the start of every session.
 - **Build:** `npm run build` makes a 524 KB site.
 
 ## Phase 0: left
-1. **Typhoon and P-47D research.** Both are needed for Phase 1.
-   - The archive site removed its P-47, P-38 and Typhoon documents.
-   - The Internet Archive copies were refused to automated requests on 29 Dec 2026.
-   - Next: retry slowly, or Mike opens a few links in his browser and saves the pages.
-2. **Variant decisions** (see Questions 1-2).
-3. **Fill the smaller gaps** listed in AIRCRAFT_DATA.md (Mosquito and 109 dimensions, P-38 engine ratings, rounds per gun).
+1. **Variant decisions** (Questions 1-2).
+2. **Smaller gaps.** These are listed in AIRCRAFT_DATA.md "Open research gaps": dive and g limits for the Allied fighters, rounds per gun for the P-47, Mosquito and Me 262, and the P-38J engine ratings. They can be filled at the start of Phase 1 or Phase 3, when each aircraft is built.
+3. **Exit check.** "Every figure sourced; test runs" is now met: every recorded figure has a source, and the 218 tests pass.
 
 ## Known issues
 - **Missing archive documents.** wwiiaircraftperformance.org returns "not found" for its P-47, P-38 and Typhoon pages and files.
@@ -64,3 +62,6 @@ See AIRCRAFT_DATA.md "Historical problems found so far" and DECISIONS.md D9. In 
 - **Fw 190 A-8 increased boost:** not yet approved in March 1944.
 - **WGr 21:** an anti-bomber weapon.
 - **P-47D-30 dive flaps:** dating to be sourced.
+- **P-38J dive flaps:** only the last 210 J models had them, and 200 field kits for Europe were lost in March 1944.
+- **Typhoon tail failures:** these continued despite Mod 286.
+- **Wikipedia variants:** some Wikipedia specifications are for a neighbouring variant (P-47D-40, P-38L, Mosquito B XVI); only figures that carry over are used.

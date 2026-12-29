@@ -81,7 +81,7 @@ AI pilot ────────────────────┘        
   - recognised reference books;
   - NACA/NASA reports.
 - **Archive scans:** scans and transcriptions of period documents hosted on archive sites (wwiiaircraftperformance.org, kurfurst.org, archive.org) count as the original document, labelled "scan on archive site". This is the same rule as Battle of Britain.
-- **Not allowed:** Wikipedia, Reddit, forums and game websites.
+- **Not allowed:** Reddit, forums and game websites. (Wikipedia was excluded here; D12 changes that.)
 
 ## D8. Repository (29 Dec 2026, Phase 0, product owner)
 - **Public repository:** `mdayv261/WW2-GroundAttack1944` is public, so free GitHub Pages can publish it.
@@ -105,3 +105,12 @@ AI pilot ────────────────────┘        
   - scans are read by eye from the page images;
   - the embedded page images are extracted from the PDFs with a small one-off Python script, kept in the session scratchpad and not in the repository;
   - figures read from a graph say so in Notes, with their reading accuracy.
+
+## D12. Wikipedia allowed where other sources are lacking (29 Dec 2026, Phase 0, product owner)
+- **Allowed:** Wikipedia may be used as a source for technical and period information about each aircraft (and its weapons and history) where museum records, manuals, test reports, official histories and reference books are lacking.
+- **How it is used:**
+  - **Gaps only.** It fills gaps. Where a period document gives a figure, the period document wins, and any disagreement is noted.
+  - **Labelled.** Each Wikipedia source is listed with its article title, section and the revision date read, so the exact text can be found again.
+  - **Confidence.** Wikipedia alone is `medium`. It is a summary of other works, mostly reference books, not an original record. A figure is `high` only if an independent period document or museum record agrees.
+- **Why:** the archive site has removed its P-47, P-38 and Typhoon documents. Museum fact sheets block automated reading, so several aircraft had large gaps after the first research pass.
+- **Replaces:** the "no Wikipedia" part of D7. The rest of D7 stands.
