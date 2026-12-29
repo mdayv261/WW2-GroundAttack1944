@@ -35,10 +35,12 @@ export const bf109g6 = {
     ratings: {
       combat: {
         rpm: sourced(2600, 'S42'),
+        boost: sourced(1.30 * UNIT.ATA, 'S7', 'Steig- und Kampfleistung 1.30 ata (DB 605 A)'),
         power: sourced([[0, 1275 * PS], [5800, 1250 * PS]], 'S42', 'Kurzleistung'),
       },
       boost: {
         rpm: sourced(2800, 'S42'),
+        boost: estimate(1.70 * UNIT.ATA, 'Boost with MW 50 not found in the sources read; display only'),
         power: sourced([[0, 1800 * PS], [4000, 1700 * PS]], 'S42', 'Höchstleistung with MW 50'),
         limit: {
           runSeconds: sourced(600, 'S6', '2 × 10 min methanol'),
@@ -48,6 +50,7 @@ export const bf109g6 = {
     },
   },
   propeller: { diameter: sourced(3.0, 'S6'), blades: sourced(3, 'S6') },
+  hasRudderTrim: sourced(false, 'S11', 'AFDU: "As there is no rudder trimming device, it is necessary to apply right rudder for take-off and left rudder at high speeds"'),
   compressibility: { mcrit: estimate(0.75, 'Critical Mach number not found; a dive test reached M 0.805 (archive site 109 G page), so drag rise starts below that') },
   structure: {
     breakPositive: estimate(13, 'S45 game value ≈ +13 g (D13, D15)'),

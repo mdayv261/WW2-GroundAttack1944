@@ -255,3 +255,23 @@ AI pilot ────────────────────┘        
 - **What it adds for Phase 3:** engine time limits, jet throttle-handling rules, speed limits, stall, single-engine and climb speeds.
 - **The PDF itself is not put in the repository:** it is Mike's copy, kept in his Downloads folder. AIRCRAFT_DATA.md cites it by title and report number.
 - **Not to be confused with German service limits:** its "no spins, no aerobatics, no high-speed dives" were US test restrictions on captured aircraft. The game models the physics and does not forbid these.
+
+## D33. Joystick code adapted from Dawn Patrol (29 Dec 2026, Phase 2, product owner)
+- **Approved:** Mike approved adapting three Dawn Patrol files: `src/input/joystickMath.js`, `joystickMapping.js`, `joystick.js`, with their tests (now `tests/input/joystick.test.js`).
+- **Why:** they were proven on his Logitech Extreme 3D Pro: twist = axis 5, slider = axis 6, hat = axis 9.
+- **Kept:** axis shaping (dead zones, a gentle curve near centre), the slider taking over the throttle only once moved, hat decoding, Learn, the saved mapping.
+- **Changed:**
+  - this game's storage key;
+  - WW2 default buttons (trim, power and MW 50, flaps, gear, dive flaps, cooling flaps, restart, rudder trim);
+  - no Dawn Patrol version upgrades.
+- **Written fresh:** the F2 joystick screen (`src/ui/joystickPanel.js`) and the input mapper (`src/input/inputMapper.js`), since only the three files were approved.
+
+## D34. Phase 2 part A: inputs, trim and instruments (29 Dec 2026)
+- **Input mapper:** the keyboard and joystick feed the one ControlInput.
+  - Stick and rudder: a held key wins on its own axis, otherwise the joystick.
+  - Keys typed into the test panel's boxes are ignored.
+- **Rudder trim:** added as a fin angle (±25% of full rudder, estimate). The Bf 109 G-6 has none, because the AFDU trial says it had no rudder trimming device (S11).
+- **Instrument panel:** nine round gauges in the aircraft's units (D19): airspeed, horizon, altimeter, climb, compass, turn and slip, rpm, boost, g.
+  - Boost readings are the sourced rated boosts: Fw 190 1.32 / 1.42 / 1.65 ata; Bf 109 1.30 ata; P-47 65 / 70 inHg; Typhoon +9 lb.
+  - The Bf 109's MW 50 boost (about 1.70 ata) and the idle pressure are display-only estimates.
+- **First stick check:** Chrome on Mike's Mac found his stick ("Logitech Extreme 3D Pro, Vendor 046d Product c215") with the axes as expected.

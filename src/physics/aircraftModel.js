@@ -132,6 +132,7 @@ export function buildModel(data) {
       ramRecovery: d.engineCommon.ramRecovery,
       lapse: d.engine.lapse ?? d.engineCommon.lapse,
       idleFraction: d.engineCommon.idleFraction,
+      idleManifold: d.engineCommon.idleManifold,
       sfc: d.engine.sfc,
       reduction: d.engine.reduction,
       rotation: d.engine.rotation,
@@ -155,6 +156,7 @@ export function buildModel(data) {
     stores: d.stores ?? {},
     fuelDensity: d.fuelDensity,
     hasBoost: Boolean(d.engine.ratings.boost),
+    hasRudderTrim: Boolean(d.hasRudderTrim),
     hasEmergency: Boolean(d.engine.ratings.emergency),
     maxEngineRpm: Math.max(...Object.values(d.engine.ratings).map((r) => r.rpm)) * UNIT.RPM,
   };

@@ -35,6 +35,7 @@ export const typhoon1b = {
     ratings: {
       combat: {
         rpm: sourced(3700, 'S24', 'F.S. supercharger climb at 3,700 rpm'),
+        boost: sourced(101325 + 9 * UNIT.PSI, 'S32', 'Maximum boost +9 lb/sq in (gauge, above one standard atmosphere)'),
         power: [
           sourced([0, 2180 * HP], 'S24'),
           estimate([1500, 2180 * HP], 'Sabre IIA power against height not found: rated power assumed held to a medium-supercharger (M.S.) full-throttle height of 1,500 m'),

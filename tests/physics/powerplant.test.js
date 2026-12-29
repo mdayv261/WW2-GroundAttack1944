@@ -66,3 +66,41 @@ describe('propeller', () => {
     expect(T).toBeGreaterThan(0.95 * (0.85e6 / 180));
   });
 });
+
+describe('boost gauge and rudder trim', async () => {
+  const { manifoldPressure } = await import('../../src/physics/engine.js');
+  const { fw190a8 } = await import('../../src/aircraft/fw190a8.js');
+  const { createFlightState, computeForces } = await import('../../src/physics/flightModel.js');
+  it('Fw 190: 1.32 ata at full climb-and-combat power, 1.42 ata on emergency, low height (S1)', () => {
+    const model = buildModel(fw190a8);
+    const engine = createEngine(model.engine);
+    const c = createControlInput();
+    c.throttle = 1;
+    engineStep(engine, c, 1000, 0, 0);
+    expect(manifoldPressure(engine, c, 1000, 0) / UNIT.ATA).toBeCloseTo(1.32, 3);
+    c.powerLevel = POWER.EMERGENCY;
+    engineStep(engine, c, 1000, 0, 0);
+    expect(manifoldPressure(engine, c, 1000, 0) / UNIT.ATA).toBeCloseTo(1.42, 3);
+    c.powerLevel = POWER.NORMAL;
+    c.throttle = 0;
+    engineStep(engine, c, 1000, 0, 0);
+    expect(manifoldPressure(engine, c, 1000, 0)).toBeLessThan(0.7 * UNIT.ATA);
+  });
+  it('boost falls above the full-throttle height', () => {
+    const model = buildModel(fw190a8);
+    const engine = createEngine(model.engine);
+    const c = createControlInput();
+    c.throttle = 1;
+    engineStep(engine, c, 9000, 0, 0);
+    expect(manifoldPressure(engine, c, 9000, 0) / UNIT.ATA).toBeLessThan(1.1);
+  });
+  it('rudder trim yaws the aircraft like rudder', () => {
+    const model = buildModel(fw190a8);
+    const s = createFlightState(model, { speed: 120 });
+    const c = createControlInput();
+    const base = computeForces(model, s, c, 0).moment.y;
+    c.rudderTrim = 1;
+    const trimmed = computeForces(model, s, c, 0).moment.y;
+    expect(trimmed).toBeLessThan(base); // nose right = negative yaw moment about +Y
+  });
+});

@@ -2,7 +2,46 @@
 
 Read this at the start of every session.
 
-## Current status: Phase 1 (flight models) built and validated, 29 Dec 2026: all 30 validation rows within 10%. First GitHub publication approved (D31). Mike's hands-on check is deferred until the joystick works (first item of Phase 2).
+## Current status: Phase 2 part A (joystick, trim, instruments) built, 29 Dec 2026. Ready for Mike's stick test after his go-ahead to push. Part B (views, blackout, airfield, ground handling, take-off and landing) is next.
+
+## Phase 2 part A: done
+- **Joystick:** the Logitech Extreme 3D Pro, using Dawn Patrol's tested joystick code (D33), and the F2 joystick screen (live axes and buttons, Flip, Learn, Back to defaults).
+  - Chrome on Mike's Mac found the stick with the expected axes.
+- **Input mapper:** keyboard and joystick together. Keys typed into the panel's boxes no longer move the controls (a Phase 1 known issue, fixed).
+- **Trim:**
+  - elevator trim on stick buttons 3 and 4;
+  - rudder trim on 11 and 12 (keys , and .). The Bf 109 has no rudder trim (S11).
+- **Instrument panel** along the bottom, in each nation's units: airspeed, horizon, altimeter, climb, compass, turn and slip, rpm, boost (in Hg, lb or ata), g.
+- **Tests:** 586 pass; the build succeeds.
+
+## What Mike should test (part A)
+1. **Start:** run `npm run dev` and open the address it prints (or the live site, after the push). Press the trigger once so Chrome sees the stick; the line under the title then says "joystick".
+2. **Check the stick (F2):**
+   - moving the stick, twist and slider moves the bars;
+   - "Flip" reverses an axis;
+   - "Learn" re-assigns one.
+3. **Fly each of the four from an air start** with the stick, the twist rudder and the slider throttle.
+4. **Stick buttons:**
+
+   | Button | Action |
+   |---|---|
+   | 3 / 4 | elevator trim |
+   | 5 | emergency power or MW 50 / water injection |
+   | 6 | flaps |
+   | 7 | gear |
+   | 8 | P-47 dive flaps |
+   | 9 | radiator flaps |
+   | 10 | restart |
+   | 11 / 12 | rudder trim |
+
+5. **Re-run the Phase 1 checks:**
+   - top speed;
+   - stall and wing drop;
+   - spin and recovery;
+   - the P-47 dive and its dive flaps;
+   - the g warnings.
+
+   Tell me how each aircraft feels.
 
 ## Phase 1: done
 - **Research (Step 0):** DB 605 AM data sheet (S42), Messerschmitt's calculated G-14/U4 performance with MW 50 (S43), War Thunder estimates for the Typhoon, 109 and 190 (S44-S46). The figures are recorded in AIRCRAFT_DATA.md.

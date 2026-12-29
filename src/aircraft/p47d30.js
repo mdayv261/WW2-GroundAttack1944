@@ -36,10 +36,12 @@ export const p47d30 = {
     ratings: {
       combat: {
         rpm: sourced(2700, 'S23'),
+        boost: sourced(65 * UNIT.INHG, 'S23', '65 inHg without water injection'),
         power: sourced([[0, 2000 * HP], [7620, 2000 * HP]], 'S23', 'Military 2,000 hp held by the turbocharger to 25,000 ft'),
       },
       boost: {
         rpm: sourced(2700, 'S23'),
+        boost: sourced(70 * UNIT.INHG, 'S23', '70 inHg with water injection'),
         power: [
           sourced([0, 2300 * HP], 'S23', 'With water injection'),
           estimate([6700, 2300 * HP], 'Turbocharger critical height with water injection not found; set so the speed peak with ram falls near S23\'s 23,200 ft'),

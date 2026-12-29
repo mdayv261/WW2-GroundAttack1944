@@ -73,6 +73,7 @@ export const SHARED = {
     aileron: estimate(5 * UNIT.DEG, 'Full aileron as an equivalent wing angle: about 15° deflection × 0.35 effectiveness'),
     rudder: estimate(10 * UNIT.DEG, 'Full rudder as an equivalent fin angle: about 25° deflection × 0.4 effectiveness'),
     trim: estimate(0.3, 'Elevator trim range as a fraction of full elevator'),
+    rudderTrim: estimate(0.25, 'Rudder trim range as a fraction of full rudder'),
     flapRate: estimate(0.25, 'Flap travel per second (full travel in about 4 s)'),
   },
   flaps: {
@@ -95,6 +96,7 @@ export const SHARED = {
   engineCommon: {
     ramRecovery: estimate(0.75, 'Share of dynamic pressure recovered as intake pressure (ram)'),
     idleFraction: estimate(0.05, 'Idle power as a fraction of climb-and-combat power'),
+    idleManifold: estimate(0.6 * UNIT.ATA, 'Manifold pressure at idle (absolute), for the boost gauge'),
     lapse: estimate(1.15, 'Above full-throttle height, power falls as intake density to this power: a gear-driven supercharger takes more work as the air thins. 1.15 brings the independent ceiling checks of all three gear-driven engines within tolerance'),
   },
   compressibility: {
@@ -107,4 +109,5 @@ export const SHARED = {
     ultimateFactor: estimate(1.5, 'Design (limit) load = break-up load ÷ 1.5, the usual ultimate safety factor'),
   },
   fuelDensity: estimate(0.72, 'Aviation petrol, kg per litre'),
+  hasRudderTrim: estimate(true, 'A pilot-adjustable rudder trim tab, usual on Allied and later German fighters; set per aircraft where a source says otherwise'),
 };

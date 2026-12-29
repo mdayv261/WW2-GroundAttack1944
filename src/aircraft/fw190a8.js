@@ -34,10 +34,12 @@ export const fw190a8 = {
     ratings: {
       combat: {
         rpm: sourced(2400, 'S1'),
+        boost: sourced(1.32 * UNIT.ATA, 'S1'),
         power: sourced([[0, 1580 * PS], [5200, 1360 * PS]], 'S2', 'Steig- u. Kampfleistung, 1.32 ata'),
       },
       emergency: {
         rpm: sourced(2700, 'S1'),
+        boost: sourced(1.42 * UNIT.ATA, 'S1'),
         power: [
           sourced([0, 1800 * PS], 'S2', 'Start- u. Notleistung, 1.42 ata'),
           estimate([5600, 1550 * PS], 'Full-throttle height and power not found; height set so the speed peak with ram falls near S3\'s 6.3 km, power scaled like the combat rating'),
@@ -45,6 +47,7 @@ export const fw190a8 = {
       },
       boost: {
         rpm: sourced(2700, 'S1'),
+        boost: sourced(1.65 * UNIT.ATA, 'S5', '1.65 ata in the second supercharger gear (1.58 in the first)'),
         power: [
           sourced([0, 1980 * PS], 'S29', 'Increased boost 1.65 ata'),
           estimate([4900, 1700 * PS], 'Full-throttle height and power not found; height set so the speed peak with ram falls near S3\'s 5.5 km'),

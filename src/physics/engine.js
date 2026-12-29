@@ -97,3 +97,22 @@ export function timeLeft(engine, name = engine.lastRating) {
   if (limit.totalSeconds !== undefined) left.push(limit.totalSeconds - t.total);
   return Math.max(0, Math.min(...left));
 }
+
+/**
+ * Manifold (boost) pressure, Pa absolute, for the boost gauge. The rating's sourced boost is
+ * held up to its full-throttle height; above it, boost falls with the intake pressure. Below
+ * full throttle it moves between idle and the rated boost with the throttle.
+ */
+export function manifoldPressure(engine, controls, h, q) {
+  const { desc } = engine;
+  const rating = desc.ratings[engine.lastRating] ?? desc.ratings.combat;
+  const rated = rating.boost ?? desc.ratings.combat.boost;
+  if (!rated) return null;
+  const table = rating.power;
+  const hFth = table[table.length - 1][0];
+  const pIntake = atmosphere(h).pressure + desc.ramRecovery * q;
+  const pFth = atmosphere(hFth).pressure;
+  const full = pressureAltitude(pIntake) <= hFth ? rated : rated * (pIntake / pFth);
+  if (engine.lastRating !== 'combat') return full;
+  return desc.idleManifold + Math.max(0, Math.min(1, controls.throttle)) * (full - desc.idleManifold);
+}

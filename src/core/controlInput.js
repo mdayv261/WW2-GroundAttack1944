@@ -17,6 +17,7 @@ export function createControlInput() {
     throttle: 0.8, // 0 idle .. 1 full climb-and-combat power
     powerLevel: POWER.NORMAL,
     pitchTrim: 0, // -1 .. +1, adds to the elevator
+    rudderTrim: 0, // -1 .. +1, adds to the rudder (aircraft with a cockpit rudder trim only)
     flaps: 0, // 0 up .. 1 fully down (landing)
     gearDown: false,
     diveFlaps: false, // P-47D-30 dive-recovery flaps

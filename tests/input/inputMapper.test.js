@@ -1,0 +1,104 @@
+import { describe, it, expect } from 'vitest';
+import { updateControls, RATES } from '../../src/input/inputMapper.js';
+import { applyAction, nextPowerLevel } from '../../src/input/actions.js';
+import { createKeyboard } from '../../src/input/keyboard.js';
+import { createControlInput, POWER } from '../../src/core/controlInput.js';
+import { buildModel } from '../../src/physics/aircraftModel.js';
+import { AIRCRAFT } from '../../src/aircraft/index.js';
+
+const p47 = buildModel(AIRCRAFT.p47d30);
+const fw = buildModel(AIRCRAFT.fw190a8);
+const bf = buildModel(AIRCRAFT.bf109g6);
+
+function fakeKeys(held = {}, actions = []) {
+  return { axis: (name) => held[name] ?? 0, takeActions: () => actions.splice(0) };
+}
+const joyReading = (over = {}) => ({ pull: 0, roll: 0, yaw: 0, throttle: null, held: new Set(), pressedNow: [], ...over });
+
+describe('input mapper', () => {
+  it('the joystick flies the aircraft when no key is held', () => {
+    const c = createControlInput();
+    updateControls(c, p47, fakeKeys(), joyReading({ pull: 0.4, roll: -0.2, yaw: 0.1 }), 1 / 60);
+    expect(c).toMatchObject({ pitch: 0.4, roll: -0.2, yaw: 0.1 });
+  });
+  it('a held key wins on its own axis only', () => {
+    const c = createControlInput();
+    updateControls(c, p47, fakeKeys({ roll: 1 }), joyReading({ pull: 0.4, roll: -0.5 }), 0.1);
+    expect(c.pitch).toBe(0.4);
+    expect(c.roll).toBeCloseTo(RATES.stick * 0.1, 9);
+  });
+  it('without a joystick the keyboard stick springs back to centre', () => {
+    const c = createControlInput();
+    c.roll = 0.5;
+    updateControls(c, p47, fakeKeys(), null, 0.1);
+    expect(c.roll).toBeCloseTo(0.5 - RATES.centre * 0.1, 9);
+    updateControls(c, p47, fakeKeys(), null, 1);
+    expect(c.roll).toBe(0);
+  });
+  it('the slider sets the throttle only when it reports a move; the keys adjust it', () => {
+    const c = createControlInput();
+    updateControls(c, p47, fakeKeys(), joyReading(), 0.1);
+    expect(c.throttle).toBe(0.8);
+    updateControls(c, p47, fakeKeys(), joyReading({ throttle: 0.3 }), 0.1);
+    expect(c.throttle).toBe(0.3);
+    updateControls(c, p47, fakeKeys({ throttle: 1 }), null, 0.5);
+    expect(c.throttle).toBeCloseTo(0.3 + RATES.throttle * 0.5, 9);
+  });
+  it('held trim buttons move the elevator and rudder trim at the trim rate', () => {
+    const c = createControlInput();
+    updateControls(c, p47, fakeKeys(), joyReading({ held: new Set(['trimUp', 'rudderTrimLeft']) }), 1);
+    expect(c.pitchTrim).toBeCloseTo(RATES.trim, 9);
+    expect(c.rudderTrim).toBeCloseTo(-RATES.trim, 9);
+  });
+  it('the Bf 109 has no rudder trim (S11), so rudder trim stays at zero', () => {
+    const c = createControlInput();
+    updateControls(c, bf, fakeKeys({ rudderTrim: 1 }), null, 1);
+    expect(c.rudderTrim).toBe(0);
+  });
+  it('one-shot buttons and keys go through the same actions; held buttons do not', () => {
+    const c = createControlInput();
+    const left = updateControls(c, p47, fakeKeys({}, ['gear', 'restart']), joyReading({ pressedNow: ['flaps', 'trimUp'] }), 0.01);
+    expect(c.gearDown).toBe(true);
+    expect(c.flaps).toBe(0.5);
+    expect(left).toEqual(['restart']);
+  });
+});
+
+describe('actions', () => {
+  it('power cycles through the levels each aircraft has', () => {
+    expect(nextPowerLevel(POWER.NORMAL, fw)).toBe(POWER.EMERGENCY);
+    expect(nextPowerLevel(POWER.EMERGENCY, fw)).toBe(POWER.BOOST);
+    expect(nextPowerLevel(POWER.BOOST, fw)).toBe(POWER.NORMAL);
+    expect(nextPowerLevel(POWER.NORMAL, bf)).toBe(POWER.BOOST);
+    expect(nextPowerLevel(POWER.NORMAL, buildModel(AIRCRAFT.typhoon1b))).toBe(POWER.NORMAL);
+  });
+  it('flaps step up → half → down → up', () => {
+    const c = createControlInput();
+    for (const want of [0.5, 1, 0]) {
+      applyAction('flaps', c, p47);
+      expect(c.flaps).toBe(want);
+    }
+  });
+});
+
+describe('keyboard', () => {
+  function fakeTarget() {
+    const handlers = {};
+    return {
+      addEventListener: (type, fn) => { handlers[type] = fn; },
+      send: (type, code, tagName = 'BODY') => handlers[type]({ code, repeat: false, target: { tagName }, preventDefault() {} }),
+    };
+  }
+  it('ignores keys typed into a text box or menu', () => {
+    const t = fakeTarget();
+    const k = createKeyboard(t);
+    t.send('keydown', 'KeyG', 'INPUT');
+    t.send('keydown', 'ArrowLeft', 'SELECT');
+    expect(k.takeActions()).toEqual([]);
+    expect(k.axis('roll')).toBe(0);
+    t.send('keydown', 'KeyG');
+    t.send('keydown', 'ArrowLeft');
+    expect(k.takeActions()).toEqual(['gear']);
+    expect(k.axis('roll')).toBe(-1);
+  });
+});

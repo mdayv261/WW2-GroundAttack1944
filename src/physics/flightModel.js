@@ -74,7 +74,8 @@ export function computeForces(model, state, controls, dt = 0) {
   const c = model.controls;
   const elevator = (-clamp(controls.pitch, -1, 1) - c.trim * clamp(controls.pitchTrim, -1, 1)) * c.elevator * comp.elevatorFactor;
   const aileron = clamp(controls.roll, -1, 1) * c.aileron + model.rigAileron; // stick plus fixed rigging tab
-  const rudder = -clamp(controls.yaw, -1, 1) * c.rudder;
+  const rudderTrim = model.hasRudderTrim ? c.rudderTrim * clamp(controls.rudderTrim ?? 0, -1, 1) : 0;
+  const rudder = -(clamp(controls.yaw, -1, 1) + rudderTrim) * c.rudder;
   const flapLift = (state.flaps * model.flaps.clAdd) / model.slope; // flap lift as an angle shift
   const downwash = (2 * state.wingCl) / (Math.PI * model.aspect);
   const flowBase = { vBody, omega: state.omega, rho: air.density, slipstream: slip, swirl: slip };
@@ -150,6 +151,7 @@ export function step(model, state, controls, dt) {
   const nz = force.y / (state.mass * G0);
   checkStructure(model, state, nz);
   state.out.nz = nz;
+  state.out.sideG = force.z / (state.mass * G0); // sideways force, for the slip ball
 
   // Fuel burn.
   const fuelUsed = model.engine.sfc * state.out.power * dt;

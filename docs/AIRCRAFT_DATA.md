@@ -197,6 +197,8 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | Engine cannon | 1 × MG 151/20, 200 rounds | 1x MG 151; "with 200 rpg" | S6, S11, S27 | high | Rounds from Wikipedia only (medium). G-6/U4: MK 108 with 65 rounds instead (S27) |
 | Underwing gondolas (optional) | 2 × MG 151/20, 135 rounds each | 2 x M.G. 151/20 m.m. cannon in under-wing gondolas; "with 135 rpg" | S11, S27 | medium | Speed loss about 7 mph (S10) |
 | Under-fuselage store | 250 kg bomb, 4 × 50 kg bombs or 300 l drop tank | "A 250 K.G. bomb may be carried … in place of the fuel tank" | S11, S27 | high | |
+| Rudder trim | none in the cockpit | "As there is no rudder trimming device, it is necessary to apply right rudder for take-off and left rudder at high speeds" | S11 | medium | AFDU, G-6/U-2. The game's Bf 109 has no rudder trim |
+| Boost with MW 50 (gauge only) | 166.7 kPa | about 1.70 ata | ASSUMPTION | estimate | Not found in the sources read; used only by the boost gauge |
 | WGr 21 rockets (optional) | 2 × 21 cm | "2 × 21 cm Wfr. Gr. 21 rockets (G-6 with BR21)" | S27 | medium | Anti-bomber weapon. Not offered in the game (D18) |
 | MW 50 in service | 1944 | "MW 50 power boost in 1944"; G-6/R2 "with MW 50" | S28 | medium | Supports S6. Power with MW 50 for the G-6 still not found (Wikipedia's 1,800 PS is in the G-14 paragraph) |
 | Why 1.42 ata was restricted | piston scaling, pre-ignition and detonation | "the primary reason that the full 1.42 ata manifold pressure was not permitted" | S40 | medium | Clearance date still not found |
@@ -441,6 +443,8 @@ Each number below is also in the aircraft data files with the same reason (src/a
 | Ram recovery at the intake | 0.75 of dynamic pressure | estimate | ASSUMPTION | estimate | Moves the speed peak above the static full-throttle height, as in the sources |
 | Moments of inertia | from mass and size | estimate | ASSUMPTION | estimate | Typical radii of gyration for single-engine propeller aircraft (Roskam, Airplane Design Part V). Not checked against a measured value |
 | Tail sizes | tail volume coefficients 0.5 (tailplane) and 0.045 (fin) | estimate | ASSUMPTION | estimate | Typical of WWII single-engine fighters; not from drawings |
+| Rudder trim range | ±25% of full rudder | estimate | ASSUMPTION | estimate | Pilot-adjustable rudder trim, assumed on all four except the Bf 109 (S11) |
+| Manifold pressure at idle (boost gauge) | 0.6 ata | estimate | ASSUMPTION | estimate | Display only |
 | Fixed aileron tab (rigging) | cancels the torque at 50% of sea-level combat power at 350 km/h IAS | estimate | ASSUMPTION | estimate | The aircraft flies straight at cruise; torque shows at full power and low speed (D27) |
 
 ## Open research gaps
