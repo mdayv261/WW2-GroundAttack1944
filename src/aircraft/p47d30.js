@@ -24,7 +24,7 @@ export const p47d30 = {
     wingArea: sourced(300 * UNIT.SQFT, 'S17'),
   },
   wing: {
-    clMax: estimate(1.4, 'No sourced stall speed for the P-47 (gap reported to Mike); typical clean maximum lift of a 1940s fighter wing'),
+    clMax: estimate(1.4, 'No sourced stall speed for the P-47; typical clean maximum lift of a 1940s fighter wing. Gives about 111 mph clean at 13,230 lb; accepted by the product owner (D30)'),
     cd0: calibrated(CAL.cd0, 'S23: 430 mph at 25,400 ft, military power, 13,230 lb'),
   },
   engine: {

@@ -400,7 +400,8 @@ Each number below is also in the aircraft data files with the same reason (src/a
 | Power lapse above full-throttle height, gear-driven superchargers | density^1.15 | estimate | ASSUMPTION | estimate | The supercharger needs more work as the air thins. Chosen once for all three gear-driven engines; ceilings remain independent checks |
 | Power lapse above critical height, P-47 turbocharger | density^1.0 | estimate | ASSUMPTION | estimate | Exhaust-driven turbocharger |
 | Radiator / cowl flaps open in the climb | +0.004 drag coefficient | estimate | ASSUMPTION | estimate | The German climb data state the flap setting for the climb (S43). Used for every climb, time-to-height and ceiling check |
-| Wing maximum lift, clean | 1.4 to 1.5 by type | estimate | ASSUMPTION | estimate | No sourced clean stall speed for any of the four |
+| Wing maximum lift, clean | 1.4 to 1.5 by type | estimate | ASSUMPTION | estimate | No sourced clean stall speed for any of the four. The P-47's 1.4 gives about 111 mph clean at 13,230 lb, accepted by the product owner (D30) |
+| Touchdown margin over the stall | 1.15 | estimate | ASSUMPTION | estimate | Touchdown is normally 10-20% above the stall. Converts the German landing speeds (S2, S6) into stall targets (D29) |
 | Landing-flap extra maximum lift | +0.6 | estimate | ASSUMPTION | estimate | Matches the Typhoon's 88 mph (taken as flaps down, D28) |
 | Propeller profile efficiency | 0.85 | estimate | ASSUMPTION | estimate | Momentum theory plus blade and swirl losses |
 | Ram recovery at the intake | 0.75 of dynamic pressure | estimate | ASSUMPTION | estimate | Moves the speed peak above the static full-throttle height, as in the sources |
@@ -423,7 +424,7 @@ Since D12 (Wikipedia allowed where other sources are lacking), every aircraft ha
 - Period documents to retry: the Typhoon IB Aircraft Data Sheet and the A&AEE reports.
 
 **P-47D:**
-- a stall speed (none found anywhere; the model uses an estimated wing maximum lift);
+- a stall speed (none found anywhere; the estimate of about 111 mph clean is accepted, D30);
 - period sources for the figures that are now only War Thunder estimates (rounds per gun, climb, fuel, speed limits);
 - dive limits and g limit from a period source (the game's -5/+12 g is not usable as a pilot limit);
 - stall speed;
@@ -447,14 +448,14 @@ Since D12 (Wikipedia allowed where other sources are lacking), every aircraft ha
 - outer-wing fuel.
 
 **Bf 109 G-6:**
-- a true stall speed (the data sheet gives a landing speed, see D28);
+- a true stall speed (the data sheet gives a landing speed; compared with a touchdown margin, D29);
 - MW 50 boost pressure (ata), and power and speed against height with MW 50;
 - the 1.42 ata clearance date;
 - the propeller rotation direction.
 
 **Fw 190 A-8:**
 - bomb load on the ETC 501;
-- a true stall speed (the data sheet gives a landing speed, see D28);
+- a true stall speed (the data sheet gives a landing speed; compared with a touchdown margin, D29);
 - the full-throttle height and power at emergency and increased boost (estimated).
 
 **Me 262 A-1a:**

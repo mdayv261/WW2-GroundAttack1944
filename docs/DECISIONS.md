@@ -231,3 +231,17 @@ AI pilot ────────────────────┘        
 - **Typhoon:** Wikipedia's 88 mph stall (S24) does not state the configuration. A clean stall at 11,400 lb would need an impossible lift coefficient (about 2.1), so it is taken as flaps and wheels down.
 - **German "Landegeschwindigkeit" (landing speed) is a touchdown speed, not a stall speed.** The model's flaps-down stalls (Bf 109 140 km/h, Fw 190 145 km/h) are 12-18% below the sheets' landing speeds (170 and 165 km/h). Awaiting Mike's decision on how to compare them.
 - **P-47D-30:** no stall speed found in any source. The model's estimate is about 111 mph clean at 13,230 lb.
+
+## D29. German landing speeds compared through a touchdown margin (29 Dec 2026, product owner, option a)
+- **Rule:** the German data sheets' landing speeds (Bf 109 G-6 170 km/h, S6; Fw 190 A-8 165 km/h at 3.8 t, S2) are turned into stall targets by dividing by 1.15. That is the midpoint of the usual 10-20% margin of touchdown over the stall (estimate).
+- **Targets:** 148 km/h for the Bf 109 and 143 km/h for the Fw 190, both with flaps and wheels down.
+- **Result:** the model gives 140 and 145 km/h, both within the 10% band.
+
+## D30. P-47D-30 stall speed estimate accepted (29 Dec 2026, product owner)
+- **No source:** no stall speed for the P-47 was found in any source.
+- **The estimate stands:** the model's estimate, from a typical wing maximum lift of 1.4, is about 111 mph clean at 13,230 lb. It is recorded as an estimate.
+- **No validation row:** the P-47 has no stall row, because there is no figure to check against.
+
+## D31. First publication (29 Dec 2026, product owner)
+- **Approved:** Mike approved creating the public repository `mdayv261/WW2-GroundAttack1944` and the first push, which publishes the game to GitHub Pages through the deploy workflow.
+- **Later pushes:** each later push still needs his go-ahead.

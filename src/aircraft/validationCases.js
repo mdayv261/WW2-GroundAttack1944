@@ -17,6 +17,13 @@ const KMH = UNIT.KMH;
 const MPH = UNIT.MPH;
 const FT = UNIT.FT;
 
+/**
+ * German data sheets give a landing (touchdown) speed, not a stall speed. Touchdown is normally
+ * 10-20% above the stall; the midpoint, 15%, is used to turn it into a stall target. Estimate,
+ * chosen by the product owner's option (a), D29.
+ */
+export const TOUCHDOWN_MARGIN = 1.15;
+
 export const validationCases = {
   p47d30: [
     { source: 'S23', label: 'Military power (D-40 specification)', mass: 13230 * UNIT.LB, setting: 'combat',
@@ -64,8 +71,8 @@ export const validationCases = {
         { kind: 'time', altitude: 6000, value: 7 * UNIT.MIN },
         { kind: 'ceiling', value: 11500 },
       ] },
-    { source: 'S6', label: 'Landing speed taken as the stall with flaps and wheels down', mass: 3200,
-      points: [{ kind: 'stall', flaps: 1, value: 170 * KMH, decision: 'Landing speed is a touchdown speed, not a stall speed (asked 29 Dec 2026)' }] },
+    { source: 'S6', label: 'Stall, flaps and wheels down: landing speed 170 km/h ÷ 1.15 touchdown margin (D29)', mass: 3200,
+      points: [{ kind: 'stall', flaps: 1, value: (170 * KMH) / TOUCHDOWN_MARGIN }] },
   ],
   fw190a8: [
     { source: 'S3', label: 'Climb-and-combat power, 2400 rpm, 1.32 ata', mass: 4300, setting: 'combat',
@@ -87,7 +94,7 @@ export const validationCases = {
       ] },
     { source: 'S2', label: 'Time to 8 km (rating not stated; climb-and-combat assumed)', mass: 4365, setting: 'combat',
       points: [{ kind: 'time', altitude: 8000, value: 13.4 * UNIT.MIN }] },
-    { source: 'S2', label: 'Landing speed at 3.8 t taken as the stall with flaps and wheels down', mass: 3800,
-      points: [{ kind: 'stall', flaps: 1, value: 165 * KMH, decision: 'Landing speed is a touchdown speed, not a stall speed (asked 29 Dec 2026)' }] },
+    { source: 'S2', label: 'Stall at 3.8 t, flaps and wheels down: landing speed 165 km/h ÷ 1.15 touchdown margin (D29)', mass: 3800,
+      points: [{ kind: 'stall', flaps: 1, value: (165 * KMH) / TOUCHDOWN_MARGIN }] },
   ],
 };

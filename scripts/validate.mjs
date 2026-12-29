@@ -45,7 +45,13 @@ S-numbers in \`docs/AIRCRAFT_DATA.md\`. Units follow the aircraft's nation (D19)
 - **Time to height:** adds the climb up in 100 m steps.
 - **Service ceiling:** where the best climb falls to 100 ft/min.
 - **Stall:** the 1 g speed at the wing's maximum lift, as equivalent airspeed.
-- **Calibration:** only one figure per aircraft is fitted (\`npm run calibrate\`): the zero-lift drag, to one level speed (marked **calibration point**). The Bf 109's gondola drag is fitted to S10's 7 mph loss (not a table row). Every other row is an independent check.
+- **Calibration (D25):** fitted with \`npm run calibrate\`; fitted rows are marked **calibration point**.
+  - The zero-lift drag of each aircraft, to one level speed.
+  - The Typhoon's estimated Sabre power in F.S. gear, to its one climb rate.
+  - The Bf 109's gondola drag, to S10's 7 mph loss (not a table row).
+  - Every other row is an independent check.
+- **Shared estimates (D26):** radiator or cowl flaps open in the climb; span efficiency 0.72; power above full-throttle height falling as density^1.15 (turbocharger 1.0).
+- **German landing speeds (D29):** divided by a 1.15 touchdown margin to give stall targets.
 - **Tolerance:** ±${TOLERANCE * 100}% (the product owner's acceptance band); calibration points ±1%.
 - **Estimate targets:** rows marked *(game estimate)* compare with a War Thunder value (D13), not a period figure.
 
@@ -64,6 +70,6 @@ for (const [id, data] of Object.entries(AIRCRAFT)) {
     md += `| ${r.source} | ${KIND[r.kind]} | ${height(model, r)} | ${cond} | ${fmt(model, r.kind, r.target)} | ${fmt(model, r.kind, r.model)} | ${err} | ${r.pass ? 'pass' : '**FAIL**'} |\n`;
   }
 }
-md += `\n## Summary\n\n${allPass ? 'All rows are within tolerance, apart from rows awaiting a decision.' : 'Some rows are outside tolerance (marked FAIL).'}\n`;
+md += `\n## Summary\n\n${allPass ? 'All rows are within tolerance.' : 'Some rows are outside tolerance (marked FAIL).'}\n`;
 writeFileSync(OUT, md);
 console.log(md);

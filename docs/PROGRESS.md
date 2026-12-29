@@ -2,7 +2,7 @@
 
 Read this at the start of every session.
 
-## Current status: Phase 1 (flight models) built and validated, 29 Dec 2026. Waiting for Mike's browser check, two decisions, and the go-ahead for the first GitHub push.
+## Current status: Phase 1 (flight models) built and validated, 29 Dec 2026: all 30 validation rows within 10%. First GitHub publication approved (D31). Waiting for Mike's browser check before Phase 2.
 
 ## Phase 1: done
 - **Research (Step 0):** DB 605 AM data sheet (S42), Messerschmitt's calculated G-14/U4 performance with MW 50 (S43), War Thunder estimates for the Typhoon, 109 and 190 (S44-S46). The figures are recorded in AIRCRAFT_DATA.md.
@@ -17,7 +17,7 @@ Read this at the start of every session.
   - the steady-flight solver.
   - Method: D24.
 - **Aircraft files (src/aircraft):** P-47D-30, Typhoon Mk Ib, Bf 109 G-6 (MW 50) and Fw 190 A-8. Every number is marked sourced, estimate or calibrated, and a test checks it.
-- **Validation (docs/FLIGHT_VALIDATION.md, `npm run validate`):** 28 rows pass within 10%. Two rows await a decision (D28).
+- **Validation (docs/FLIGHT_VALIDATION.md, `npm run validate`):** all 30 rows pass within 10%. The German landing speeds are compared through a 1.15 touchdown margin (D29). The P-47 stall is an accepted estimate (D30).
   - Every level speed passes, most within 3.5%, including the Bf 109's eight calculated G-14 figures with gondola guns.
   - The calibration rules and shared estimates are D25 and D26.
 - **Handling tests:**
@@ -45,9 +45,8 @@ Read this at the start of every session.
 6. **g.** Pull hard at speed: the g reading climbs. Above +6 g it warns that the pilot is blacking out. Past the airframe's limit it warns of overstress, then structural failure.
 
 ## Phase 1: left
-- **Mike's decisions:** see "Questions for Mike" below.
 - **Mike's browser check.**
-- **The first GitHub push:** creating the repository `mdayv261/WW2-GroundAttack1944` and pushing. This waits for Mike's go-ahead.
+- **First publication:** approved (D31); see the release notes below for the result.
 
 ## Phase 1: known issues
 - **Spin direction.** With right rudder, the P-47 and Bf 109 sometimes spin left: the left wing stalls first and its roll wins. Recovery works when the rudder opposes the actual rotation. To review with the Phase 2 handling work.
@@ -102,10 +101,10 @@ Read this at the start of every session.
 - **Bf 109 G-6:** with MW 50 boost (D16).
 - **G limits:** each airframe has its own structural limit (P-47D-30: -5/+12 g); pilots have no g-suit, so +6 g blackout and -2 g redout (D15).
 
-## Questions for Mike (Phase 1)
-1. **German landing speeds (D28).** The Fw 190 and Bf 109 sheets give a landing (touchdown) speed, not a stall speed. Options: (a) compare the model's stall with the landing speed divided by a typical touchdown margin; (b) find a true stall figure; (c) accept that these two aircraft have no stall check.
-2. **P-47 stall.** No stall speed was found for the P-47 in any source. Should the estimate (about 111 mph clean) stand, with a note?
-3. **GitHub.** May I create the public repository `mdayv261/WW2-GroundAttack1944` and push, which publishes the game to GitHub Pages?
+## Phase 1 decisions (29 Dec 2026)
+- **German landing speeds:** compared through a 1.15 touchdown margin (D29).
+- **P-47 stall:** the estimate of about 111 mph clean is accepted (D30).
+- **GitHub:** the repository is created and the first push published (D31).
 
 ## Phase 0 questions
 All answered (29 Dec 2026):

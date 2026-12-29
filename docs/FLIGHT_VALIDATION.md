@@ -51,7 +51,7 @@ S-numbers in `docs/AIRCRAFT_DATA.md`. Units follow the aircraft's nation (D19).
 | S43 | Level speed | 5.0 km | G-14/U4 with gondola guns, MW 50 (calculated) | 652 km/h | 652 km/h | -0.0% | pass |
 | S6 | Time to height | 6.0 km | G-6, climb-and-combat power | 7.0 min | 6.4 min | -8.0% | pass |
 | S6 | Service ceiling | — | G-6, climb-and-combat power | 11.50 km | 11.48 km | -0.2% | pass |
-| S6 | Stall (EAS) | — | Landing speed taken as the stall with flaps and wheels down *(awaiting decision: Landing speed is a touchdown speed, not a stall speed (asked 29 Dec 2026))* | 170 km/h | 140 km/h | -17.6% | **FAIL** |
+| S6 | Stall (EAS) | — | Stall, flaps and wheels down: landing speed 170 km/h ÷ 1.15 touchdown margin (D29) | 148 km/h | 140 km/h | -5.2% | pass |
 
 ### Focke-Wulf Fw 190 A-8
 
@@ -65,8 +65,8 @@ S-numbers in `docs/AIRCRAFT_DATA.md`. Units follow the aircraft's nation (D19).
 | S3 | Best climb rate | 5.5 km | Climb-and-combat power | 9.6 m/s | 10.5 m/s | +8.9% | pass |
 | S3 | Service ceiling | — | Climb-and-combat power | 9.95 km | 9.87 km | -0.8% | pass |
 | S2 | Time to height | 8.0 km | Time to 8 km (rating not stated; climb-and-combat assumed) | 13.4 min | 13.7 min | +2.3% | pass |
-| S2 | Stall (EAS) | — | Landing speed at 3.8 t taken as the stall with flaps and wheels down *(awaiting decision: Landing speed is a touchdown speed, not a stall speed (asked 29 Dec 2026))* | 165 km/h | 145 km/h | -12.1% | **FAIL** |
+| S2 | Stall (EAS) | — | Stall at 3.8 t, flaps and wheels down: landing speed 165 km/h ÷ 1.15 touchdown margin (D29) | 143 km/h | 145 km/h | +1.0% | pass |
 
 ## Summary
 
-All rows are within tolerance, apart from rows awaiting a decision.
+All rows are within tolerance.
