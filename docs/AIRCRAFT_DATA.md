@@ -91,6 +91,7 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | S45 | War Thunder wiki, "Bf 109 G-6", read 29 Dec 2026 (Realistic, fully upgraded) | https://wiki.warthunder.com/unit/bf-109g-6 | Game website: last resort, always `estimate` (D13) |
 | S46 | War Thunder wiki, "Fw 190 A-8", read 29 Dec 2026 (Realistic, fully upgraded) | https://wiki.warthunder.com/unit/fw-190a-8 | Game website: last resort, always `estimate` (D13) |
 | S47 | HQ Air Materiel Command, Wright Field, Summary Report F-SU-1111-ND, "Me 262 A-1 Pilot's Handbook" (F. D. Van Wart), 10 Jan 1946; pp. 95-108, 18 pages. A US translation of the German handbook, made for the captured aircraft; this copy is retyped | Copy supplied by the product owner (Manual_Me_262A-1.pdf); not published | Period pilot's handbook (official USAAF report; retyped copy) |
+| S48 | War Thunder wiki, "Me 262 A-1a", read 29 Dec 2026 (Realistic, fully upgraded) | https://wiki.warthunder.com/unit/me-262a-1a | Game website: last resort, always `estimate` (D13) |
 
 ## Focke-Wulf Fw 190 A-8
 
@@ -350,7 +351,12 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | Centre of gravity limits | 18.5% to 30% of the mean chord; mean chord 76.06 in (1.932 m) | as printed | S47 | medium | Past 30% the aircraft becomes unstable in pitch and stalls in a turn |
 | Take-off distance (concrete) | 1143-1326 m with 475 gal; 1326-1509 m with 528 gal | 3,750-4,350 ft; 4,350-4,950 ft | S47 | medium | Grass: 4,350-5,250 ft and 4,950-5,850 ft |
 | Rate of climb, sea level | about 16.8 m/s | about 3,300 ft/min (Fig. 1) | S18 | medium | About 2,000 ft/min at 15,000 ft |
-| Guns | 4 × 30 mm MK 108 | "four 30-mm cannons" | S19, S30 | high | Rounds per gun not yet found |
+| Guns | 4 × 30 mm MK 108 | "four 30-mm cannons" | S19, S30 | high | |
+| Ammunition, total | 360 rounds | 360 rounds | S48 | estimate | Game website (D13); value may be tuned for gameplay. The handbook's armament section reads "not applicable" because the captured aircraft were unarmed (S47) |
+| Ammunition per gun | 100 rounds in each of the two upper (inner) guns, 80 in each of the two lower (outer) guns | 100 / 80 | ASSUMPTION | estimate | From a summary the product owner found (29 Dec 2026) whose sources are a forum, Facebook, YouTube and a fighter database, all excluded. Not in Wikipedia revision 1393581675. Used because it adds up to S48's 360 total. Replace when a period source is found |
+| Rate of fire, all four guns | about 44 rounds/s | "at about 650 rounds/min this gave around 44 rounds per second from all four guns" | S30, S36 | high | S48 game value 600 rounds/min per gun |
+| Variants (not modelled) | A-1a/U1: 2 × MG 151/20, 2 × MK 103, 2 × MK 108 (single prototype); A-1a/U5: 6 × MK 108 | as printed | S30 | medium | Recorded for completeness; the game models the standard A-1a |
+| Top speed, game (cross-check only) | 240.3 m/s at 6000 m | 865 km/h at 6,000 m | S48 | estimate | Game website (D13); value may be tuned for gameplay. Between the handbook's 830 km/h (S47) and Wikipedia's 900 km/h (S30); close to RAE's 853 km/h (S18) |
 | Max speed (Wikipedia) | 250 m/s | 900 km/h | S30 | medium | Height not stated. RAE measured about 530 mph (853 km/h) (S18) |
 | KG 51 in France, 1944 | in France from 20 Jul 1944; Creil by 15 Aug; Juvincourt about 27 Aug; back in Germany 30 Aug | "sent to France as Einsatzkommando 51 on 20 July. It retreated to Creil by 15 August and twelve days later to Juvincourt" | S31 | medium | Fighter-bomber detachment. Supports the accepted deviation D9 |
 | Throttle handling | Slow, careful throttle movement needed to avoid compressor stall | "as long as the pilot used care in moving the throttles to avoid an engine compressor stall" | S19, S47 | high | The handbook gives the same warning |
@@ -396,6 +402,7 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | 20 mm Hispano (HS.404 family), rate and velocity | 10-14 rounds/s; 840-880 m/s | 600-850 rounds per minute; 840-880 m/s depending on barrel | S34 | medium | British Mk V lighter with a higher rate. Exact Mk II figures still to pin down |
 | MG 131, rate / velocity / mass | 15 rounds/s; 750 m/s; 16.6 kg | 900 round/min; 750 m/s; 16.6 kg | S35, S21 | high | Velocity agrees with the Rechlin table |
 | MK 108, rate / velocity / mass | 10.8 rounds/s; 500 m/s; 58 kg | 650 rounds/min; 500 m/s; 58 kg | S36, S21 | high | Velocity agrees with the Rechlin table |
+| MK 108 mine shell explosive | 0.085 kg in a 0.330 kg shell | "its 85g RDX-load (in a 330g shell)" | S36, S21 | high | Shell mass agrees with S21. Wikipedia: about four hits to down a heavy bomber, one for a fighter |
 | RP-3, motor mass and speed with 60 lb head | 17.2-17.9 kg motor; 230 m/s | 35 lb (Mk 1 motor 17.9 kg, Mk 2-4 17.2 kg); 230 m/s with 60 lb warhead | S37 | medium | 380 m/s with the 25 lb head |
 | M8 4.5 in rocket | 17.2 kg total; 1.95 kg filling; 268 m/s; 114 mm | 38 lb; 4.3 lb; 880 ft/s; 114 mm | S38 | medium | |
 | US GP bombs, total mass | AN-M57 250 lb 117.9 kg; AN-M64A1 500 lb 242.6 kg; AN-M65A1 1000 lb 500.8 kg | as listed | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference"). Filling masses not given |
@@ -486,7 +493,8 @@ Since D12 (Wikipedia allowed where other sources are lacking), every aircraft ha
 - the full-throttle height and power at emergency and increased boost (estimated).
 
 **Me 262 A-1a:**
-- rounds per MK 108 (the handbook's armament section says "not applicable": its aircraft were unarmed);
+- a period source for the rounds per MK 108 (360 in total from War Thunder; the 100/80 split is an assumption);
+- whether the guns fire in pairs or all four together (the trigger arrangement);
 - the exact critical Mach number (the handbook gives the effects at 950-1000 km/h);
 - the height of the 830 km/h maximum speed;
 - the Jumo 004 B's acceleration time from idle to full speed.
