@@ -4,6 +4,9 @@
 
 import { POWER } from '../core/controlInput.js';
 
+/** Flap lever stops: up, half (take-off), down (landing). */
+const FLAP_STOP = 0.5;
+
 /** Apply `action` to the controls. Returns the action name if main.js must handle it. */
 export function applyAction(action, controls, model) {
   switch (action) {
@@ -11,7 +14,13 @@ export function applyAction(action, controls, model) {
       controls.powerLevel = nextPowerLevel(controls.powerLevel, model);
       return null;
     case 'flaps':
-      controls.flaps = controls.flaps >= 1 ? 0 : controls.flaps + 0.5;
+      controls.flaps = controls.flaps >= 1 ? 0 : controls.flaps + FLAP_STOP;
+      return null;
+    case 'flapsDown':
+      controls.flaps = Math.min(1, controls.flaps + FLAP_STOP);
+      return null;
+    case 'flapsUp':
+      controls.flaps = Math.max(0, controls.flaps - FLAP_STOP);
       return null;
     case 'gear':
       controls.gearDown = !controls.gearDown;

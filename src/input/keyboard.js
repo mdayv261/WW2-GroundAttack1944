@@ -11,6 +11,7 @@ export const AXIS_KEYS = {
   throttle: [['Minus', 'NumpadSubtract'], ['Equal', 'NumpadAdd']],
   pitchTrim: [['BracketLeft'], ['BracketRight']],
   rudderTrim: [['Comma'], ['Period']],
+  brake: [[], ['Space']], // wheel brakes, held (Phase 2 part B)
 };
 
 /** One-shot keys and the action each one triggers (see actions.js). */
@@ -23,6 +24,7 @@ export const KEY_ACTIONS = {
   KeyR: 'restart',
   KeyP: 'pause',
   KeyV: 'view',
+  KeyJ: 'joystickPanel',
   F2: 'joystickPanel',
   F3: 'readout',
 };
@@ -42,7 +44,7 @@ export const KEY_HELP = [
   ['C', 'radiator / cowl flaps'],
   ['R', 'restart'],
   ['P', 'pause'],
-  ['F2', 'joystick screen'],
+  ['J / F2', 'joystick screen'],
   ['F3', 'flight data'],
 ];
 

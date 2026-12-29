@@ -10,14 +10,14 @@ import { buildModel } from './physics/aircraftModel.js';
 import { createFlightState, step } from './physics/flightModel.js';
 import { levelTrim } from './physics/performance.js';
 import { createKeyboard } from './input/keyboard.js';
-import { attachJoystick } from './input/joystick.js';
+import { Joystick } from './input/joystick.js';
 import { updateControls } from './input/inputMapper.js';
 import { createAircraftPlaceholder } from './render/aircraftPlaceholder.js';
 import { createChaseCamera } from './render/chaseCamera.js';
 import { createDebugOverlay } from './ui/debugOverlay.js';
 import { createTestPanel } from './ui/testPanel.js';
 import { createInstruments } from './ui/instruments.js';
-import { createJoystickPanel } from './ui/joystickPanel.js';
+import { JoystickPanel } from './ui/joystickPanel.js';
 
 const START_THROTTLE = 0.7;
 const NOTICE_SECONDS = 4;
@@ -36,8 +36,9 @@ function notice(text) {
   noticeEl.style.display = 'block';
   noticeUntil = performance.now() + NOTICE_SECONDS * 1000;
 }
-const joystick = attachJoystick({ onNotice: notice });
-const joystickPanel = createJoystickPanel(document.getElementById('joypanel'), joystick);
+const joystick = new Joystick();
+const joystickPanel = new JoystickPanel(joystick);
+let joystickSeen = false;
 
 const sim = { model: null, state: null, controls: createControlInput(), mesh: null, start: null, paused: false };
 
@@ -81,7 +82,9 @@ let fps = 0;
 function frame(nowMs) {
   const dt = Math.min(0.1, (nowMs - lastMs) / 1000);
   lastMs = nowMs;
-  const joy = joystick.poll();
+  const joy = joystick.reading(sim.controls);
+  if (joy && !joystickSeen) notice('Joystick found (J shows its controls)');
+  joystickSeen = Boolean(joy);
   for (const action of updateControls(sim.controls, sim.model, keyboard, joy, dt)) handle(action);
   loop.advance(dt);
 
@@ -94,7 +97,7 @@ function frame(nowMs) {
     overlay.update(sim.model, sim.state, sim.controls);
     instruments.update(sim.model, sim.state, sim.controls);
   }
-  joystickPanel.render();
+  joystickPanel.update();
   renderer.render(scene, camera);
 
   frames += 1;

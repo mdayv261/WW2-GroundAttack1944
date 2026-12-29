@@ -9,7 +9,7 @@
 
 import { clamp } from '../core/math3.js';
 import { applyAction } from './actions.js';
-import { HELD_BUTTONS } from './joystickMapping.js';
+import { HELD_BUTTONS } from './joystick.js';
 
 export const RATES = Object.freeze({
   stick: 2.5, // keyboard: full stick travel per second while a key is held
@@ -40,7 +40,9 @@ export function updateControls(controls, model, keys, joy, dt) {
   controls.pitchTrim = clamp(controls.pitchTrim + clamp(pitchTrim, -1, 1) * RATES.trim * dt, -1, 1);
   if (model?.hasRudderTrim) controls.rudderTrim = clamp(controls.rudderTrim + clamp(rudderTrim, -1, 1) * RATES.trim * dt, -1, 1);
 
-  // Held buttons (trim, fire) act while held, above; only one-shot buttons become actions.
+  controls.brake = keys.axis('brake') > 0 || held.has('brake') ? 1 : 0;
+
+  // Held buttons (trim, fire, brake) act while held, above; only one-shot buttons become actions.
   const actions = [...keys.takeActions(), ...(joy?.pressedNow ?? []).filter((a) => !HELD_BUTTONS.has(a))];
   return actions.map((a) => applyAction(a, controls, model)).filter(Boolean);
 }

@@ -1,207 +1,230 @@
-// Browser wiring for the USB joystick (Logitech Extreme 3D Pro) through the
-// Gamepad API. Adapted from Dawn Patrol (WW1) with the product owner's approval (D33).
+// Joystick support through the Gamepad API (Logitech Extreme 3D Pro): stick, twist rudder, throttle
+// slider, the hat (to look around, Phase 2 part B) and buttons.
 //
-// poll() is called once per frame by main.js; it returns the
-// current stick reading and calls the one-shot button handlers. The logic is in
-// joystickMath.js (tested); the mapping and its saved copy are in
-// joystickMapping.js.
-//
-// Chrome only reports a joystick after a button press or axis movement while
-// the page has focus, so the connect notice asks for a trigger press.
+// Adapted from Battle of Britain 1940 (src/input/joystick.js) with the product owner's approval (D35),
+// replacing the Dawn Patrol joystick code of D33. Kept from Battle of Britain:
+//   - the mapping is editable in the joystick panel (J or F2) and kept in this browser's storage;
+//   - the throttle slider only takes over after it is first moved in each flight, so a parked slider
+//     does not snap the throttle away from the start's setting;
+//   - neutral calibration: an axis that does not read 0 when centred (the product owner's twist read
+//     0.15 hands off) can have its centre set in the panel, for axes 0-5. It then reads 0 there and
+//     still reaches ±1 at full travel each way;
+//   - sensitivity: roll, pitch and rudder each have a response curve, output = sign(x)·|x|^k after the
+//     dead zone. Full stick always gives full control;
+//   - dead zone: each flight axis has its own band around neutral that gives no input (5% unless
+//     chosen); outside it the travel is stretched, so full stick still gives full control.
+// Changed for this game: the storage key, the WW2 button list, and reading() returns the joystick's
+// reading for the input mapper (src/input/inputMapper.js) instead of writing Battle of Britain's input.
 
-import { BUTTON_LABELS, DEFAULT_MAPPING, HELD_BUTTONS, STORE_KEY, assignButton, mergeMapping } from './joystickMapping.js';
-import { AxisLearner, ButtonLearner, HatLearner, choosePad, createMemory, decodeHat, describePads, readJoystick } from './joystickMath.js';
+import { clamp } from '../core/math3.js';
 
-function load() {
-  try {
-    return mergeMapping(JSON.parse(localStorage.getItem(STORE_KEY)));
-  } catch {
-    return mergeMapping(null);
-  }
+const STORAGE_KEY = 'groundAttack1944.joystick';
+const DEADZONE = 0.05; // the default dead zone
+export const DEADZONES = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3]; // dead zone choices for the flight axes
+export const CALIBRATED_AXES = [0, 1, 2, 3, 4, 5]; // the stick, twist and spare axes; not the slider (6) or hat (9)
+// Sensitivity choices for the flight-control axes: the curve's exponent k (feel choices, not aircraft data).
+export const SENSITIVITIES = [['Very high', 0.6], ['High', 0.8], ['Normal', 1], ['Low', 1.5], ['Lower', 2], ['Lowest', 2.5]];
+export const FLIGHT_AXES = ['roll', 'pitch', 'yaw'];
+const SLIDER_MOVE = 0.05; // the slider takes over the throttle once moved this far (of its -1..1 range)
+
+// The product owner's Extreme 3D Pro in Chrome on macOS, as set in Battle of Britain's panel: stick X axis 0,
+// stick Y axis 1, twist axis 5, throttle slider axis 6 (reversed), hat axis 9. Buttons are numbered from 0
+// here, one less than the number printed on the stick (and shown in the panel). Battle of Britain's layout
+// (product owner, 29 Dec 2026): trigger 1 machine guns, thumb 2 cannon, trim nose down 3, flaps up 4, trim
+// nose up 5, flaps down 6, view 10, undercarriage 11, brakes 12. WW2-only commands: power / MW 50 on 7 and the
+// P-47 dive flaps on 9; button 8 is kept free (bail-out in Battle of Britain). -1 = unassigned.
+export const MAPPING_VERSION = 1;
+export const DEFAULT_MAPPING = {
+  version: MAPPING_VERSION,
+  roll: { axis: 0, invert: false, curve: 1, deadzone: DEADZONE },
+  pitch: { axis: 1, invert: false, curve: 1, deadzone: DEADZONE }, // pulling back gives +1 on this axis
+  yaw: { axis: 5, invert: false, curve: 1, deadzone: DEADZONE },
+  throttle: { axis: 6, invert: true },
+  hat: { axis: 9 },
+  buttons: {
+    fireMg: 0, fireCannon: 1, trimDown: 2, flapsUp: 3, trimUp: 4, flapsDown: 5, power: 6, diveFlaps: 8,
+    view: 9, gear: 10, brake: 11, cooling: -1, rudderTrimLeft: -1, rudderTrimRight: -1, restart: -1,
+  },
+  centres: {}, // the reading of each calibrated axis at its neutral, by axis number
+};
+
+/** Commands that work while their button is held; the others act once per press. */
+export const HELD_BUTTONS = new Set(['fireMg', 'fireCannon', 'trimUp', 'trimDown', 'brake', 'rudderTrimLeft', 'rudderTrimRight']);
+
+/**
+ * A raw axis reading made to read 0 at its centre c: each side is stretched separately, so full travel still
+ * reaches -1 and +1.
+ */
+export function centred(v, c = 0) {
+  if (!c) return v;
+  return v >= c ? (v - c) / (1 - c) : (v - c) / (1 + c);
 }
 
-function save(mapping) {
-  try {
-    localStorage.setItem(STORE_KEY, JSON.stringify(mapping));
-  } catch {
-    // storage unavailable (private window): the mapping lasts for this visit only
-  }
+/**
+ * Direction of a hat reported as one axis: -1 is up, then each step of 2/7 turns 45 degrees clockwise;
+ * values beyond about 1.1 mean the hat is centred. Returns 0 (up) to 7 (up-left), or null.
+ */
+export function hatDirection(v) {
+  if (v === undefined || Math.abs(v) > 1.1) return null;
+  return ((Math.round((v + 1) * 3.5) % 8) + 8) % 8;
 }
 
-const SEEN_KEY = 'groundAttack1944.joystickSeen';
-function seenBefore() {
+function loadMapping() {
   try {
-    return localStorage.getItem(SEEN_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-function markSeen() {
-  try {
-    localStorage.setItem(SEEN_KEY, '1');
-  } catch {
-    // storage unavailable: no hint memory, nothing else lost
-  }
-}
-
-const AXIS_NAMES = { roll: 'Roll', pitch: 'Pitch', yaw: 'Rudder', throttle: 'Throttle' };
-
-// handlers: { onNotice(text), onAction(action) } - onAction does a one-shot command (view,
-// gear, flaps, ...) when its button is pressed.
-// getPads defaults to the browser's; tests and dev automation can pass their own.
-export function attachJoystick(handlers, getPads = () => navigator.getGamepads?.() ?? []) {
-  let mapping = load();
-  let memory = createMemory();
-  let padId = null;
-  let learner = null; // { kind, axes | hat | button }; kind 'button:<action>' for a button
-  let prompt = '';
-  let message = ''; // the result of the last change, for the Controls screen
-
-  window.addEventListener('gamepadconnected', () => handlers.onNotice?.('Joystick found (F2 shows its controls)'));
-  window.addEventListener('gamepaddisconnected', () => handlers.onNotice?.('Joystick unplugged'));
-
-  function finishLearn(text) {
-    learner = null;
-    prompt = '';
-    message = text;
-    save(mapping);
-    handlers.onNotice?.(text);
-  }
-
-  // The buttons down now count as already pressed, so the one just learned does not act.
-  function holdCurrent(pad) {
-    for (const [action, i] of Object.entries(mapping.buttons)) if (i !== null && pad.buttons?.[i]?.pressed) memory.held.add(action);
-  }
-
-  function feedLearner(pad) {
-    if (learner.kind.startsWith('button:')) {
-      const i = learner.button.feed(pad);
-      if (i === null) return;
-      const action = learner.kind.slice(7);
-      const moved = assignButton(mapping, action, i);
-      holdCurrent(pad);
-      finishLearn(`${BUTTON_LABELS[action]} is now button ${i + 1}${moved ? ` (taken from ${BUTTON_LABELS[moved].toLowerCase()})` : ''}`);
-      return;
-    }
-    if (learner.kind === 'hat') {
-      const r = learner.hat.feed(pad);
-      prompt = r.prompt;
-      if (r.hat) {
-        mapping.hat = r.hat;
-        finishLearn('Hat assigned');
-      }
-      return;
-    }
-    const i = learner.axes.feed(pad);
-    if (i === null) return;
-    mapping.axes[learner.kind].index = i;
-    finishLearn(`${AXIS_NAMES[learner.kind]} is now axis ${i}`);
-  }
-
-  return {
-    // The current stick reading, or null when no joystick is reported.
-    poll() {
-      const pad = choosePad(getPads());
-      if (!pad) {
-        padId = null;
-        return null;
-      }
-      if (pad.id !== padId) {
-        padId = pad.id;
-        memory = createMemory();
-        markSeen();
-      }
-      if (learner) {
-        feedLearner(pad);
-        return null; // the stick does not fly the aircraft while it is being set up
-      }
-      const joy = readJoystick(pad, mapping, memory);
-      for (const action of joy.pressedNow) if (!HELD_BUTTONS.has(action)) handlers.onAction?.(action);
-      return joy;
-    },
-
-    get pad() {
-      return choosePad(getPads());
-    },
-    // True once a stick has been seen in this browser (so a missing one is worth a hint).
-    get seenBefore() {
-      return seenBefore();
-    },
-    // What the browser is showing the page, in words.
-    describe() {
-      return describePads(getPads());
-    },
-    get mapping() {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && saved.roll && saved.pitch && saved.yaw && saved.throttle) {
+      const mapping = { ...structuredClone(DEFAULT_MAPPING), ...saved };
+      // Buttons added to the defaults since this copy was saved start at their default, or unassigned (-1)
+      // if the owner already uses that number for something else.
+      const taken = new Set(Object.values(saved.buttons ?? {}));
+      const added = Object.entries(DEFAULT_MAPPING.buttons).filter(([key]) => !(key in (saved.buttons ?? {})))
+        .map(([key, b]) => [key, taken.has(b) ? -1 : b]);
+      mapping.buttons = { ...Object.fromEntries(added), ...saved.buttons };
+      mapping.version = MAPPING_VERSION;
       return mapping;
-    },
-    get learning() {
-      return learner ? prompt || 'Move the control you want to assign' : '';
-    },
-    // What learning is waiting for ('roll', 'hat', 'button:fire'...), or ''.
-    get learningKind() {
-      return learner?.kind ?? '';
-    },
-    // The last change made (for the Controls screen), or ''.
-    get message() {
-      return message;
-    },
+    }
+  } catch {
+    // storage blocked or corrupt: use the defaults
+  }
+  return structuredClone(DEFAULT_MAPPING);
+}
 
-    hat() {
-      return decodeHat(choosePad(getPads()), mapping.hat);
-    },
+/**
+ * The joystick among the connected devices: the Logitech stick by name first, then any device with at least four
+ * axes, then the first. Battle of Britain took the first device; on the product owner's Mac that is the receiver
+ * of a Keychron keyboard ("Keychron Link"), which Chrome also lists as a gamepad (found 29 Dec 2026).
+ */
+export function choosePad(pads) {
+  const list = [...(pads ?? [])].filter((p) => p && p.connected !== false);
+  return list.find((p) => /extreme 3d|logitech|joystick/i.test(p.id ?? ''))
+    ?? list.find((p) => (p.axes?.length ?? 0) >= 4)
+    ?? list[0] ?? null;
+}
 
-    // kind: 'roll' | 'pitch' | 'yaw' | 'throttle' | 'hat' | 'button:<action>'
-    startLearn(kind) {
-      const pad = choosePad(getPads());
-      if (!pad) {
-        message = 'No joystick found: press the trigger once';
-        return handlers.onNotice?.(message);
-      }
-      if (kind.startsWith('button:')) {
-        learner = { kind, button: new ButtonLearner(pad) };
-        prompt = `Press the button for ${BUTTON_LABELS[kind.slice(7)].toLowerCase()}`;
-      } else if (kind === 'hat') {
-        learner = { kind, hat: new HatLearner(pad) };
-        prompt = learner.hat.prompt;
-      } else {
-        learner = { kind, axes: new AxisLearner(pad) };
-        prompt = `Move the ${AXIS_NAMES[kind].toLowerCase()} control through its full range`;
-      }
-    },
-    cancelLearn() {
-      learner = null;
-      prompt = '';
-    },
-    // Take a command off its button.
-    clearButton(action) {
-      assignButton(mapping, action, null);
-      message = `${BUTTON_LABELS[action]}: no button`;
-      save(mapping);
-    },
+/** An axis reading with a dead zone of `dz` about its neutral: 0 inside, the rest of the travel stretched to ±1. */
+export const shape = (v, dz = DEADZONE) => (Math.abs(v) < dz ? 0 : Math.sign(v) * ((Math.abs(v) - dz) / (1 - dz)));
 
-    // Panel settings. Each saves at once.
-    toggleInvert(name) {
-      mapping.axes[name].invert = !mapping.axes[name].invert;
-      save(mapping);
-    },
-    // Set a dead zone (an axis name) or the curve ('expo') directly (the Controls screen's sliders).
-    set(setting, value) {
-      const v = Math.round(Math.min(setting === 'expo' ? 1 : 0.5, Math.max(0, value)) * 100) / 100;
-      if (setting === 'expo') mapping.expo = v;
-      else mapping.axes[setting].deadzone = v;
-      save(mapping);
-    },
-    adjust(setting, step) {
-      const clamp = (v, hi) => Math.round(Math.min(hi, Math.max(0, v)) * 100) / 100;
-      if (setting === 'expo') mapping.expo = clamp(mapping.expo + step, 1);
-      else mapping.axes[setting].deadzone = clamp(mapping.axes[setting].deadzone + step, 0.5);
-      save(mapping);
-    },
-    reset() {
-      mapping = mergeMapping(DEFAULT_MAPPING);
-      learner = null;
-      message = 'Joystick settings back to the defaults';
-      save(mapping);
-    },
-  };
+/** A flight-control input (-1 to 1, after the dead zone) through the sensitivity curve of exponent k. */
+export const sensitivity = (v, k = 1) => Math.sign(v) * Math.abs(v) ** k;
+
+export class Joystick {
+  constructor() {
+    this.mapping = loadMapping();
+    this.pad = null;
+    this.throttleLive = false;
+    this.throttleStart = null;
+    this.wasPressed = {};
+    this.output = { roll: 0, pitch: 0, yaw: 0 }; // what the flight controls last received, for the panel
+    // Chrome shows a joystick only after a button press or stick movement while the page is listening for
+    // gamepads: listen from the start, so a press on any screen connects it.
+    if (typeof window !== 'undefined') window.addEventListener('gamepadconnected', () => this.poll());
+  }
+
+  /** "Logitech Extreme 3D Pro connected", or how to connect one. */
+  status() {
+    const pad = this.poll();
+    if (!pad) return 'Joystick: none seen yet. Press a joystick button to connect it.';
+    return `Joystick: ${pad.id.replace(/\s*\(.*$/, '')} connected.`;
+  }
+
+  saveMapping() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.mapping));
+    } catch {
+      // storage blocked: the mapping lasts for this visit only
+    }
+  }
+
+  /** The joystick among the connected gamepads, refreshed each frame (Chrome hands out snapshots). */
+  poll() {
+    const pads = typeof navigator !== 'undefined' && navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+    const pad = choosePad(pads);
+    if (!pad) {
+      this.pad = null;
+      this.throttleLive = false;
+      this.throttleStart = null;
+      return null;
+    }
+    this.pad = pad;
+    return pad;
+  }
+
+  /** A raw axis's reading, calibrated to its stored neutral. */
+  axis(i) {
+    const v = this.pad?.axes[i] ?? 0;
+    return CALIBRATED_AXES.includes(i) ? centred(v, this.mapping.centres?.[i]) : v;
+  }
+
+  read(name) {
+    const m = this.mapping[name];
+    const v = this.axis(m.axis);
+    return m.invert ? -v : v;
+  }
+
+  /** Takes an axis's present reading (hands off) as its neutral, and saves it (kept within ±0.9, so each side
+   * keeps some travel to stretch). */
+  setCentre(i) {
+    const v = this.pad?.axes[i];
+    if (v === undefined || !CALIBRATED_AXES.includes(i)) return;
+    this.mapping.centres = { ...this.mapping.centres, [i]: Math.max(-0.9, Math.min(0.9, v)) };
+    this.saveMapping();
+  }
+
+  /** Removes every stored neutral, and saves. */
+  clearCentres() {
+    this.mapping.centres = {};
+    this.saveMapping();
+  }
+
+  /** True while a mapped button is held. */
+  held(name) {
+    return !!this.pad?.buttons[this.mapping.buttons[name]]?.pressed;
+  }
+
+  /** True once for each press of a mapped button. */
+  pressed(name) {
+    const now = this.held(name);
+    const was = this.wasPressed[name];
+    this.wasPressed[name] = now;
+    return now && !was;
+  }
+
+  /**
+   * The joystick's reading for this frame, for the input mapper, or null with no joystick:
+   * { pull, roll, yaw (-1..1 after dead zone and sensitivity), throttle (0..1 once the slider has moved this
+   * flight, else null), held (Set of held commands), pressedNow (one-shot commands pressed this frame),
+   * hat (0-7 or null) }. `flight` identifies the current flight (the ControlInput object): a new flight keeps
+   * its own throttle until the slider is moved again.
+   */
+  reading(flight) {
+    if (!this.poll()) return null;
+    if (flight !== this.flight) {
+      this.flight = flight;
+      this.throttleLive = false;
+      this.throttleStart = null;
+    }
+    for (const name of FLIGHT_AXES) {
+      const m = this.mapping[name];
+      this.output[name] = sensitivity(clamp(shape(this.read(name), m.deadzone ?? DEADZONE), -1, 1), m.curve ?? 1);
+    }
+    const slider = this.read('throttle');
+    if (this.throttleStart === null) this.throttleStart = slider;
+    if (Math.abs(slider - this.throttleStart) > SLIDER_MOVE) this.throttleLive = true;
+    const held = new Set();
+    const pressedNow = [];
+    for (const name of Object.keys(this.mapping.buttons)) {
+      if (HELD_BUTTONS.has(name)) {
+        if (this.held(name)) held.add(name);
+      } else if (this.pressed(name)) pressedNow.push(name);
+    }
+    return {
+      pull: this.output.pitch,
+      roll: this.output.roll,
+      yaw: this.output.yaw,
+      throttle: this.throttleLive ? clamp((slider + 1) / 2, 0, 1) : null,
+      held,
+      pressedNow,
+      hat: hatDirection(this.pad.axes[this.mapping.hat.axis]),
+    };
+  }
 }

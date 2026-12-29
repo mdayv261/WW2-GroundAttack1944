@@ -21,13 +21,6 @@
       #panel table td { padding: 0 8px 0 0; vertical-align: top; }
       #instruments { position: fixed; left: 50%; transform: translateX(-50%); bottom: 22px; }
       #notice { position: fixed; top: 40%; left: 50%; transform: translateX(-50%); display: none; font-size: 16px; }
-      #joypanel { top: 12px; left: 50%; transform: translateX(-50%); max-height: 80vh; overflow: auto; z-index: 5; display: none; }
-      #joypanel table td { padding: 2px 8px 2px 0; }
-      #joypanel tr.down td { color: #ffcf5a; }
-      #joypanel .warn { color: #ffcf5a; font-weight: 600; }
-      .jbar { display: inline-block; position: relative; width: 120px; height: 8px; background: #333; border-radius: 4px; }
-      .jbar span { position: absolute; top: -2px; width: 4px; height: 12px; margin-left: -2px; background: #ffcf5a; }
-      .jhead { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
       @media (max-width: 700px) { #flightdata { font-size: 11px; max-width: calc(100vw - 32px); } #panel { top: auto; bottom: 40px; } }
     </style>
   </head>
@@ -37,7 +30,6 @@
     <div id="status" class="overlay">starting…</div>
     <div id="flightdata" class="box"></div>
     <div id="panel" class="box"></div>
-    <div id="joypanel" class="box"></div>
     <div id="notice" class="box"></div>
     <canvas id="instruments"></canvas>
     <div id="credits" class="overlay">

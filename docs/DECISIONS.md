@@ -275,3 +275,31 @@ AI pilot ────────────────────┘        
   - Boost readings are the sourced rated boosts: Fw 190 1.32 / 1.42 / 1.65 ata; Bf 109 1.30 ata; P-47 65 / 70 inHg; Typhoon +9 lb.
   - The Bf 109's MW 50 boost (about 1.70 ata) and the idle pressure are display-only estimates.
 - **First stick check:** Chrome on Mike's Mac found his stick ("Logitech Extreme 3D Pro, Vendor 046d Product c215") with the axes as expected.
+
+## D35. Battle of Britain's joystick code and screen replace Dawn Patrol's (29 Dec 2026, Phase 2, product owner)
+- **Mike's preference:** he prefers Battle of Britain's joystick configuration screen. It only works with Battle of Britain's own joystick code, so both were adapted, with his approval:
+  - `src/input/joystick.js`;
+  - `src/ui/joystickPanel.js`, opened with J or F2.
+- **Removed:** the Dawn Patrol joystick files of D33. The input mapper and the J/F2 screen use the new code.
+- **Kept from Battle of Britain:**
+  - "Set neutral" calibration for axes 0-5 (his twist read about 0.15 hands-off);
+  - sensitivity and dead-zone choices per flight axis;
+  - axis and button choice by menu;
+  - the slider taking over the throttle only once moved in each flight.
+- **Button layout as in Battle of Britain (Mike's choice):**
+
+  | Button | Action |
+  |---|---|
+  | 1 trigger | machine guns |
+  | 2 thumb | cannon |
+  | 3 | trim nose down |
+  | 4 | flaps up |
+  | 5 | trim nose up |
+  | 6 | flaps down |
+  | 10 | view |
+  | 11 | undercarriage |
+  | 12 | brakes |
+
+  - **WW2-only commands:** power / MW 50 / water injection on 7, the P-47 dive flaps on 9. Button 8 is kept free (bail-out in Battle of Britain).
+  - **Unassigned until Mike chooses:** radiator flaps, rudder trim, restart. They are on the keyboard.
+- **Fix found on Mike's Mac:** Chrome also lists his Keychron keyboard's receiver ("Keychron Link") as a gamepad, before the stick. Battle of Britain's code took the first device, so it read the keyboard receiver. The game now picks the Logitech stick by name, then any device with at least four axes (`choosePad`, tested).
