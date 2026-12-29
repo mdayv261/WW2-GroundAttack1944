@@ -116,13 +116,17 @@ export function groundForces(uc, state, controls, surface) {
 }
 
 /**
- * Brake on one main wheel, 0..1. The pilot's brake lever, steered by the rudder pedals: full
- * right rudder brakes only the right wheel, full left only the left, centred both equally.
+ * Brake on one main wheel, 0..1. Two ways to brake, whichever is harder wins:
+ *   - the brake lever, steered by the rudder pedals (as in British and German fighters): full right
+ *     rudder brakes only the right wheel, full left only the left, centred both equally;
+ *   - a separate left and right brake (toe brakes, as in US fighters; D41).
  */
 export function wheelBrake(controls, side) {
   const b = clamp(controls.brake ?? 0, 0, 1);
   const yaw = clamp(controls.yaw ?? 0, -1, 1);
-  return side === 'right' ? b * Math.min(1, 1 + yaw) : b * Math.min(1, 1 - yaw);
+  const lever = side === 'right' ? b * Math.min(1, 1 + yaw) : b * Math.min(1, 1 - yaw);
+  const own = clamp((side === 'right' ? controls.brakeRight : controls.brakeLeft) ?? 0, 0, 1);
+  return Math.max(lever, own);
 }
 
 /** Height of the centre of gravity that puts the aircraft at rest on its wheels at its ground attitude. */

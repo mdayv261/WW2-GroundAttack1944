@@ -127,4 +127,21 @@ describe('ground crashes and gear', () => {
     expect(wheelBrake({ brake: 1, yaw: 0 }, 'left')).toBe(1);
     expect(wheelBrake({ brake: 0, yaw: 1 }, 'right')).toBe(0);
   });
+  it('the left and right brakes work one wheel each, whatever the rudder (D41)', () => {
+    expect(wheelBrake({ brakeLeft: 1, yaw: 1 }, 'left')).toBe(1);
+    expect(wheelBrake({ brakeLeft: 1, yaw: 1 }, 'right')).toBe(0);
+    expect(wheelBrake({ brakeRight: 1 }, 'right')).toBe(1);
+    expect(wheelBrake({ brake: 1, yaw: -1, brakeRight: 0.5 }, 'right')).toBe(0.5);
+  });
+  it('the Mosquito turns towards the wheel braked on its own', () => {
+    const m = buildModel(AIRCRAFT.mosquitofb6);
+    for (const [side, sign] of [['brakeRight', 1], ['brakeLeft', -1]]) {
+      const { s, c } = parked(m);
+      c.throttle = 0.15;
+      c[side] = 1;
+      run(m, s, c, 5);
+      expect(Math.sign(heading(s))).toBe(sign);
+      expect(Math.abs(heading(s))).toBeGreaterThan(20);
+    }
+  });
 });

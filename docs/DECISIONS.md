@@ -374,3 +374,8 @@ The P-38 manual's power-off indicated stall speeds (S15: 105 mph clean, 78 mph f
 - **Fix:** the Mosquito's fin takes no swirl (estimate 0, reason in the data file). It now taxis nearly straight (about 6° in 5 s at low power, a castoring tailwheel's mild wander).
 - **Unaffected:** the P-38's counter-rotating swirl cancels, and the jet has none. In the air the rudder always worked (full rudder about 7° of heading in 2 s); validation rows unchanged, single-engine table within 0.1%.
 - **Tailwheel, now sourced:** S26 says the prototype's tailwheel jammed and failed to castor, and a Dowty castoring unit was fitted from mid-1941. So on the ground the Mosquito steers as the real one did: the brake (Space or button 12) with rudder in the direction wanted. Rudder alone has little effect at taxi speed, because the fin is outside the slipstreams; it takes hold as the speed builds on the take-off run.
+
+## D41. Separate left and right wheel brakes (29 Dec 2026, product owner's request)
+- **The request:** the product owner could not keep the Mosquito straight on take-off without differential braking, and asked for a left and a right brake.
+- **What every aircraft now has:** a left brake (U) and a right brake (I), held down. The two joystick buttons are unassigned by default and are set in the J screen (product owner's choice).
+- **The existing brake is unchanged:** Space or button 12, shared between the wheels by the rudder, as on British and German fighters. Each wheel takes whichever brake is harder.

@@ -67,7 +67,10 @@ export function createDebugOverlay(element) {
     if (s.overstressed) lines.push('<span class="warn">AIRFRAME OVERSTRESSED</span>');
     if (s.broken) lines.push('<span class="warn">STRUCTURAL FAILURE: wings have failed</span>');
     if (state.crashed) lines.push(`<span class="warn">CRASHED: ${state.crashReason ?? 'ground contact'}. Press R to restart</span>`);
-    else if (state.onGround) lines.push(`On the ground · brakes ${controls.brake ? 'ON' : 'off'}`);
+    else if (state.onGround) {
+      const brakes = controls.brake ? 'ON' : controls.brakeLeft && controls.brakeRight ? 'ON (both)' : controls.brakeLeft ? 'LEFT' : controls.brakeRight ? 'RIGHT' : 'off';
+      lines.push(`On the ground · brakes ${brakes}`);
+    }
     element.innerHTML = lines.join('<br>');
   }
   return { update, toggle: () => show(!visible) };

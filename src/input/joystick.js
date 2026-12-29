@@ -44,13 +44,13 @@ export const DEFAULT_MAPPING = {
   buttons: {
     fireMg: 0, fireCannon: 1, trimDown: 2, flapsUp: 3, trimUp: 4, flapsDown: 5, power: 6, diveFlaps: 8,
     view: 9, gear: 10, brake: 11, cooling: -1, rudderTrimLeft: -1, rudderTrimRight: -1, restart: -1,
-    engineSelect: -1, engineRun: -1, feather: -1,
+    engineSelect: -1, engineRun: -1, feather: -1, brakeLeft: -1, brakeRight: -1,
   },
   centres: {}, // the reading of each calibrated axis at its neutral, by axis number
 };
 
 /** Commands that work while their button is held; the others act once per press. */
-export const HELD_BUTTONS = new Set(['fireMg', 'fireCannon', 'trimUp', 'trimDown', 'brake', 'rudderTrimLeft', 'rudderTrimRight']);
+export const HELD_BUTTONS = new Set(['fireMg', 'fireCannon', 'trimUp', 'trimDown', 'brake', 'brakeLeft', 'brakeRight', 'rudderTrimLeft', 'rudderTrimRight']);
 
 /**
  * A raw axis reading made to read 0 at its centre c: each side is stretched separately, so full travel still

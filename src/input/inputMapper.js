@@ -41,6 +41,8 @@ export function updateControls(controls, model, keys, joy, dt) {
   if (model?.hasRudderTrim) controls.rudderTrim = clamp(controls.rudderTrim + clamp(rudderTrim, -1, 1) * RATES.trim * dt, -1, 1);
 
   controls.brake = keys.axis('brake') > 0 || held.has('brake') ? 1 : 0;
+  controls.brakeLeft = keys.axis('brakeLeft') > 0 || held.has('brakeLeft') ? 1 : 0;
+  controls.brakeRight = keys.axis('brakeRight') > 0 || held.has('brakeRight') ? 1 : 0;
 
   // Held buttons (trim, fire, brake) act while held, above; only one-shot buttons become actions.
   const actions = [...keys.takeActions(), ...(joy?.pressedNow ?? []).filter((a) => !HELD_BUTTONS.has(a))];

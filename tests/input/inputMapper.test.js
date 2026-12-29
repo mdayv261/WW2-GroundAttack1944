@@ -16,6 +16,13 @@ function fakeKeys(held = {}, actions = []) {
 const joyReading = (over = {}) => ({ pull: 0, roll: 0, yaw: 0, throttle: null, held: new Set(), pressedNow: [], ...over });
 
 describe('input mapper', () => {
+  it('U and I, or their joystick buttons, hold the left and right wheel brakes (D41)', () => {
+    const c = createControlInput();
+    updateControls(c, p47, fakeKeys({ brakeLeft: 1 }), null, 0.1);
+    expect(c).toMatchObject({ brakeLeft: 1, brakeRight: 0, brake: 0 });
+    updateControls(c, p47, fakeKeys(), joyReading({ held: new Set(['brakeRight']) }), 0.1);
+    expect(c).toMatchObject({ brakeLeft: 0, brakeRight: 1 });
+  });
   it('the joystick flies the aircraft when no key is held', () => {
     const c = createControlInput();
     updateControls(c, p47, fakeKeys(), joyReading({ pull: 0.4, roll: -0.2, yaw: 0.1 }), 1 / 60);

@@ -11,7 +11,7 @@ import { DEFAULT_MAPPING, CALIBRATED_AXES, SENSITIVITIES, DEADZONES, FLIGHT_AXES
 const FUNCTIONS = [['roll', 'Roll'], ['pitch', 'Pitch (pull back = +)'], ['yaw', 'Rudder (twist)'], ['throttle', 'Throttle slider']];
 const BUTTONS = [
   ['fireMg', 'Machine guns (hold; Phase 5)'], ['fireCannon', 'Cannon (hold; Phase 5)'],
-  ['trimUp', 'Elevator trim nose up (hold)'], ['trimDown', 'Elevator trim nose down (hold)'], ['brake', 'Brakes (hold; Phase 2 part B)'],
+  ['trimUp', 'Elevator trim nose up (hold)'], ['trimDown', 'Elevator trim nose down (hold)'], ['brake', 'Brakes (hold; rudder steers them)'], ['brakeLeft', 'Left wheel brake (hold)'], ['brakeRight', 'Right wheel brake (hold)'],
   ['flapsUp', 'Flaps up a stop'], ['flapsDown', 'Flaps down a stop'], ['gear', 'Undercarriage'], ['view', 'Change view (Phase 2 part B)'],
   ['power', 'Power: emergency / MW 50 / water injection'], ['diveFlaps', 'Dive-recovery flaps (P-47)'], ['cooling', 'Radiator / cowl flaps'],
   ['rudderTrimLeft', 'Rudder trim left (hold)'], ['rudderTrimRight', 'Rudder trim right (hold)'], ['restart', 'Restart'],

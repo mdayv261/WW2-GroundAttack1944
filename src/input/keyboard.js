@@ -12,6 +12,8 @@ export const AXIS_KEYS = {
   pitchTrim: [['BracketLeft'], ['BracketRight']],
   rudderTrim: [['Comma'], ['Period']],
   brake: [[], ['Space']], // wheel brakes, held (Phase 2 part B)
+  brakeLeft: [[], ['KeyU']], // left wheel brake alone, held (D41)
+  brakeRight: [[], ['KeyI']], // right wheel brake alone, held
 };
 
 /** One-shot keys and the action each one triggers (see actions.js). */
@@ -46,6 +48,7 @@ export const KEY_HELP = [
   ['B', 'dive-recovery flaps (P-47)'],
   ['C', 'radiator / cowl flaps'],
   ['Space', 'wheel brakes (hold; rudder steers the braking)'],
+  ['U / I', 'left / right wheel brake alone (hold)'],
   ['V', 'view: cockpit → chase → free look (drag with the mouse)'],
   ['K', 'twins and jet: throttle moves both engines → left → right'],
   ['L', 'stop or start the selected engines (jet: relight below 4 km, about 300 km/h)'],

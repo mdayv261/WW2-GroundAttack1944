@@ -20,7 +20,9 @@ export function createControlInput() {
     rudderTrim: 0, // -1 .. +1, adds to the rudder (aircraft with a cockpit rudder trim only)
     flaps: 0, // 0 up .. 1 fully down (landing)
     gearDown: false,
-    brake: 0, // wheel brakes, 0 off .. 1 on (Phase 2 part B)
+    brake: 0, // wheel brakes, 0 off .. 1 on (Phase 2 part B); the rudder shares it between the wheels
+    brakeLeft: 0, // left wheel brake on its own, 0 .. 1 (D41)
+    brakeRight: 0, // right wheel brake on its own, 0 .. 1
     diveFlaps: false, // P-47D-30 dive-recovery flaps
     coolingFlaps: 0, // radiator / cowl flaps: 0 closed (fast flight) .. 1 open (climb, taxi)
   };
