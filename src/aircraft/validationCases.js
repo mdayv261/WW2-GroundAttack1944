@@ -146,8 +146,8 @@ export const validationCases = {
       ] },
     { source: 'S15', label: 'Stall, power off, 19,000 lb (indicated airspeed)', mass: 19000 * UNIT.LB,
       points: [
-        { kind: 'stall', flaps: 0, value: 105 * MPH, decision: 'the manual\'s indicated stall speeds imply a lift coefficient of 2.0 clean and 3.7 with flaps down, beyond any 1940s wing: probably a large airspeed-indicator error near the stall. Reported, not counted, until the product owner decides (D38)' },
-        { kind: 'stall', flaps: 1, value: 78 * MPH, decision: 'as above (D38)' },
+        { kind: 'stall', flaps: 0, value: 105 * MPH, reportOnly: 'the manual\'s indicated stall speeds imply a lift coefficient of 2.0 clean and 3.7 with flaps down, beyond any 1940s wing (probably airspeed-indicator error near the stall); the product owner accepted the model\'s higher figures (D39)' },
+        { kind: 'stall', flaps: 1, value: 78 * MPH, reportOnly: 'as above; model figure accepted by the product owner (D39)' },
       ] },
     { source: 'S15', label: 'Lowest speed on one engine, landing gear up ("reduce power to gain directional control")', mass: 16597 * UNIT.LB, setting: 'emergency',
       points: [{ kind: 'minOneEngine', value: 130 * MPH }] },

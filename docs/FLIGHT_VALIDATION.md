@@ -57,8 +57,8 @@ S-numbers in `docs/AIRCRAFT_DATA.md`. Units follow the aircraft's nation (D19).
 | S51 | Best climb rate | 0 ft | P-38J-15 43-28392, 60 in Hg, 3,000 rpm (weight not stated; 16,597 lb assumed) | 3570 ft/min | 3486 ft/min | -2.4% | pass |
 | S51 | Level speed | 24000 ft | P-38J-15 43-28392, 60 in Hg, 3,000 rpm (weight not stated; 16,597 lb assumed) | 413.0 mph | 413.6 mph | +0.1% | pass |
 | S51 | Level speed | 19800 ft | P-38J-15 43-28392, 60 in Hg, 3,000 rpm (weight not stated; 16,597 lb assumed) | 402.5 mph | 396.1 mph | -1.6% | pass |
-| S15 | Stall (EAS) | — | Stall, power off, 19,000 lb (indicated airspeed) *(awaiting decision: the manual's indicated stall speeds imply a lift coefficient of 2.0 clean and 3.7 with flaps down, beyond any 1940s wing: probably a large airspeed-indicator error near the stall. Reported, not counted, until the product owner decides (D38))* | 105.0 mph | 121.0 mph | +15.2% | **FAIL** |
-| S15 | Stall (EAS) | — | Stall, power off, 19,000 lb (indicated airspeed) *(awaiting decision: as above (D38))* | 78.0 mph | 94.3 mph | +20.9% | **FAIL** |
+| S15 | Stall (EAS) | — | Stall, power off, 19,000 lb (indicated airspeed) *(reported, not counted: the manual's indicated stall speeds imply a lift coefficient of 2.0 clean and 3.7 with flaps down, beyond any 1940s wing (probably airspeed-indicator error near the stall); the product owner accepted the model's higher figures (D39))* | 105.0 mph | 121.0 mph | +15.2% | **FAIL** |
+| S15 | Stall (EAS) | — | Stall, power off, 19,000 lb (indicated airspeed) *(reported, not counted: as above; model figure accepted by the product owner (D39))* | 78.0 mph | 94.3 mph | +20.9% | **FAIL** |
 | S15 | Lowest speed on one engine | — | Lowest speed on one engine, landing gear up ("reduce power to gain directional control") | 130.0 mph | 118.7 mph | -8.7% | pass |
 
 ### de Havilland Mosquito FB Mk VI

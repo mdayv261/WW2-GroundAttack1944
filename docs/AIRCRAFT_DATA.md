@@ -270,7 +270,7 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | Max speed | over 187.8 m/s | "over 420 mph" | S15 | medium | No altitude given. NASM quotes 420+ mph at 25-30,000 ft for the P-38L |
 | Operational ceiling | 9144 m | 30,000 feet | S15 | medium | |
 | Stall, power off, flaps and gear up, 19,000 lb | 46.9 m/s IAS | 105 mph | S15 | medium | OCR lost the lighter-weight values |
-| Stall, power off, flaps and gear down | 30.8 / 33.1 / 34.9 m/s IAS | 69 / 74 / 78 mph at 15,000 / 17,000 / 19,000 lb | S15 | medium | |
+| Stall, power off, flaps and gear down | 30.8 / 33.1 / 34.9 m/s IAS | 69 / 74 / 78 mph at 15,000 / 17,000 / 19,000 lb | S15 | medium | Implies impossible lift (indicator error near the stall); the model's 121 mph clean and 94 mph flaps down at 19,000 lb are accepted (D39) |
 | Red-line IAS, up to 10,000 ft | 187.8 m/s | 420 mph | S15 | medium | Decreasing with height |
 | Red-line IAS at 30,000 ft | 129.6 m/s | 290 mph | S15 | medium | |
 | Power-boosted ailerons | from P-38J-25 | "installed in all Lightnings beginning with version J-25" | S16, S25 | high | Museum record; Wikipedia agrees (hydraulically boosted) |

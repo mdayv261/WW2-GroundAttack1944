@@ -2,7 +2,7 @@
 
 Read this at the start of every session.
 
-## Current status: Phase 3 built, 29 Dec 2026: P-38J-25, Mosquito FB VI and Me 262 A-1a flyable, with engine-out flying and the jet's handling rules. Waiting for Mike's go-ahead to push. Mike's Phase 2 circuit test is still to come (he chose to start Phase 3 alongside it).
+## Current status: Phase 3 built, 29 Dec 2026: P-38J-25, Mosquito FB VI and Me 262 A-1a flyable, with engine-out flying and the jet's handling rules. Pushed and live. Waiting for Mike's test. Mike's Phase 2 circuit test is still to come (he chose to start Phase 3 alongside it).
 
 ## Phase 3: done
 - **Three new aircraft**, each validated against period sources (FLIGHT_VALIDATION.md). Every counted row is within 10%:
@@ -33,8 +33,8 @@ Read this at the start of every session.
    - at 10 km close the throttle: flame-out. Below 4 km and at about 300 km/h, press L (twice if needed: off, then on) to relight.
 4. **Tell me:** how the twins feel on one engine, and whether the jet's slow throttle feels right.
 
-## Decision needed
-- **P-38 stall (D38):** the manual's stall speeds imply lift no wing of the period could give. Accept the model's higher figures (121 mph clean, 94 mph flaps down at 19,000 lb), or tell me what you'd prefer.
+## Decisions
+- **P-38 stall:** Mike accepted the model's figures, 121 mph clean and 94 mph flaps down at 19,000 lb (D39).
 
 ## Phase 2 part B: done
 - **Ground handling:** wheels on springs, tyre grip, differential brakes (Space or button 12, steered with the rudder), steerable tailwheel, gear that takes time to move and stays down with weight on the wheels. Crashes: belly, wingtip, propeller, or too hard a landing (D36).
