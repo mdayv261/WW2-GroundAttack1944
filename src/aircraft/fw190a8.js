@@ -57,6 +57,10 @@ export const fw190a8 = {
     },
   },
   propeller: { diameter: sourced(3.3, 'S2'), blades: sourced(3, 'S2') },
+  gear: {
+    track: estimate(3.5, 'Wide-tracked undercarriage (S29); width not found'),
+    maxSink: sourced(4.5, 'S29', 'Designed to withstand a sink rate of 4.5 m/s'),
+  },
   compressibility: { mcrit: estimate(0.74, 'Critical Mach number not found; typical for a thin-section 1940s fighter wing') },
   structure: {
     designPositive: sourced(6.0, 'S4', 'Abfanglastvielfaches at 4450 kg'),

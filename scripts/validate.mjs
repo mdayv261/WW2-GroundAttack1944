@@ -21,14 +21,16 @@ function fmt(model, kind, v) {
     case 'climb': return a ? `${(v / UNIT.FPM).toFixed(0)} ft/min` : `${v.toFixed(1)} m/s`;
     case 'time': return `${(v / 60).toFixed(1)} min`;
     case 'ceiling': return a ? `${(v / UNIT.FT).toFixed(0)} ft` : `${(v / 1000).toFixed(2)} km`;
+    case 'takeoffRun':
+    case 'takeoff20': return a ? `${(v / UNIT.FT).toFixed(0)} ft` : `${v.toFixed(0)} m`;
     default: return String(v);
   }
 }
 
-const KIND = { speed: 'Level speed', climb: 'Best climb rate', time: 'Time to height', ceiling: 'Service ceiling', stall: 'Stall (EAS)' };
+const KIND = { speed: 'Level speed', climb: 'Best climb rate', time: 'Time to height', ceiling: 'Service ceiling', stall: 'Stall (EAS)', takeoffRun: 'Take-off run', takeoff20: 'Take-off to 20 m' };
 
 function height(model, r) {
-  if (r.kind === 'ceiling' || r.kind === 'stall') return '—';
+  if (['ceiling', 'stall', 'takeoffRun', 'takeoff20'].includes(r.kind)) return '—';
   return allied(model) ? `${(r.altitude / UNIT.FT).toFixed(0)} ft` : `${(r.altitude / 1000).toFixed(1)} km`;
 }
 
@@ -64,8 +66,8 @@ for (const [id, data] of Object.entries(AIRCRAFT)) {
   const rows = validateAircraft(model, validationCases[id]);
   md += `\n### ${model.name}\n\n| Source | Check | Height | Conditions | Source value | Model | Error | Result |\n|---|---|---|---|---|---|---|---|\n`;
   for (const r of rows) {
-    if (!r.decision) allPass &&= r.pass;
-    const cond = `${r.label}${r.calibration ? ` **(calibration point: ${r.calibration})**` : ''}${r.estimateTarget ? ' *(game estimate)*' : ''}${r.decision ? ` *(awaiting decision: ${r.decision})*` : ''}`;
+    if (!r.decision && !r.reportOnly) allPass &&= r.pass;
+    const cond = `${r.label}${r.calibration ? ` **(calibration point: ${r.calibration})**` : ''}${r.estimateTarget ? ' *(game estimate)*' : ''}${r.decision ? ` *(awaiting decision: ${r.decision})*` : ''}${r.reportOnly ? ` *(reported, not counted: ${r.reportOnly})*` : ''}`;
     const err = r.error === null ? '—' : `${r.error >= 0 ? '+' : ''}${(r.error * 100).toFixed(1)}%`;
     md += `| ${r.source} | ${KIND[r.kind]} | ${height(model, r)} | ${cond} | ${fmt(model, r.kind, r.target)} | ${fmt(model, r.kind, r.model)} | ${err} | ${r.pass ? 'pass' : '**FAIL**'} |\n`;
   }

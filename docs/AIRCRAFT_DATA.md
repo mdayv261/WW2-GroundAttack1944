@@ -134,6 +134,7 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | Guns, fuselage | 2 × MG 131, 475 rounds each | 2 MG 131 je 475 Schuß | S1, S4 | high | |
 | Guns, wing roots | 2 × MG 151/20, 250 rounds each | 2 MG 151 je 250 Schuß | S1, S4 | high | |
 | Guns, outer wings | 2 × MG 151/20, 140 rounds each | 2 MG 151 außen je 140 Schuß | S1, S4 | high | A-8/R-2: 2 × MK 108 with 55 rounds instead (S4) |
+| Undercarriage strength | takes a 4.5 m/s sink rate | "designed to withstand a sink rate of 4.5 m/s, double the strength factor usually required" | S29 | medium | Wide-tracked, inward-retracting; hydraulic wheel brakes |
 | Bomb rack | ETC 501 (moved 200 mm forward), later ETC 504 | Rüstsatz ETC 501 / ETC 504 | S4 | medium | Load not stated in the pages read |
 | Top speed, game (cross-check only) | 181.1 m/s at 5500 m | 652 km/h at 5,500 m | S46 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded. Matches S3's increased-boost figure exactly (652 km/h at 5.5 km) |
 | Structural g limit, game | about -6 / +13 g | ≈ -6/13 G | S46 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded. Break-up reference (D15). The design load factor 6.0 at 4450 kg (S4) is the sourced limit |
@@ -198,6 +199,7 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | Underwing gondolas (optional) | 2 × MG 151/20, 135 rounds each | 2 x M.G. 151/20 m.m. cannon in under-wing gondolas; "with 135 rpg" | S11, S27 | medium | Speed loss about 7 mph (S10) |
 | Under-fuselage store | 250 kg bomb, 4 × 50 kg bombs or 300 l drop tank | "A 250 K.G. bomb may be carried … in place of the fuel tank" | S11, S27 | high | |
 | Rudder trim | none in the cockpit | "As there is no rudder trimming device, it is necessary to apply right rudder for take-off and left rudder at high speeds" | S11 | medium | AFDU, G-6/U-2. The game's Bf 109 has no rudder trim |
+| Start- und Notleistung (1.42 ata), 2800 rpm | 1085 kW at sea level | 1475 PS | S6, S7 | high | Added as the G-6's emergency rating (take-off power, and the fall-back when MW 50 runs out). Power at height estimated (1420 PS at 5.7 km) |
 | Boost with MW 50 (gauge only) | 166.7 kPa | about 1.70 ata | ASSUMPTION | estimate | Not found in the sources read; used only by the boost gauge |
 | WGr 21 rockets (optional) | 2 × 21 cm | "2 × 21 cm Wfr. Gr. 21 rockets (G-6 with BR21)" | S27 | medium | Anti-bomber weapon. Not offered in the game (D18) |
 | MW 50 in service | 1944 | "MW 50 power boost in 1944"; G-6/R2 "with MW 50" | S28 | medium | Supports S6. Power with MW 50 for the G-6 still not found (Wikipedia's 1,800 PS is in the G-14 paragraph) |
@@ -385,6 +387,7 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | Service ceiling | 9693 m | 31,800 ft | S24 | medium | |
 | Rate of climb | 13.9 m/s at 4359 m | 2,740 ft/min, F.S. supercharger, 3,700 rpm, 14,300 ft | S24 | medium | |
 | Drop tanks | 2 × 205 l | two 45 imp gal | S24 | medium | |
+| Main-wheel track | 4.13 m | 13 ft 6 3/4 in ("a wide track") | S24 | medium | |
 | Guns | 4 × 20 mm Hispano Mk II, 140 rounds each | "four belt-fed 20 mm Hispano Mk II cannon, with 140 rounds per gun" | S24 | medium | Stated for prototype P5216, "the prototype of the Typhoon IB series" |
 | Bombs | 2 × 500 lb or 2 × 1,000 lb | as printed | S24 | medium | |
 | Rockets | 8 × RP-3 | as printed | S24 | medium | |
@@ -443,6 +446,11 @@ Each number below is also in the aircraft data files with the same reason (src/a
 | Ram recovery at the intake | 0.75 of dynamic pressure | estimate | ASSUMPTION | estimate | Moves the speed peak above the static full-throttle height, as in the sources |
 | Moments of inertia | from mass and size | estimate | ASSUMPTION | estimate | Typical radii of gyration for single-engine propeller aircraft (Roskam, Airplane Design Part V). Not checked against a measured value |
 | Tail sizes | tail volume coefficients 0.5 (tailplane) and 0.045 (fin) | estimate | ASSUMPTION | estimate | Typical of WWII single-engine fighters; not from drawings |
+| Undercarriage geometry | centre of gravity 1.6 m above the main-wheel contact (P-47 2.0, Typhoon 1.8, Bf 109 1.5); main wheels 17° ahead; tailwheel at 43% of length behind; tail-down attitude 12°; track 3.5 m (P-47 4.7, Bf 109 2.0) | estimate | ASSUMPTION | estimate | Not found except the Typhoon's track (S24). The Bf 109's narrow and the Fw 190's wide track are described but not measured (S27, S29) |
+| Undercarriage legs and tyres | static compression 0.12 m; damping 0.5 of critical; side grip 0.7, full at 6° slip angle; brakes 0.3; rolling 0.025 concrete, 0.06 grass | estimate | ASSUMPTION | estimate | Typical values; brakes set so full brakes at taxi speed do not tip the aircraft onto its nose |
+| Undercarriage retraction time | 8 s | estimate | ASSUMPTION | estimate | Not found in the sources; a typical hydraulic or electric retraction |
+| Touchdown sink-rate limit | 3 m/s (Fw 190 4.5 m/s, S29) | estimate | ASSUMPTION | estimate | S29 says the Fw 190's 4.5 m/s was double the usual requirement |
+| Propeller efficiency at rest | 0.75, rising to the cruise 0.85 by 60 m/s | estimate | ASSUMPTION | estimate | Typical static figure of merit. Not fitted (D36) |
 | Rudder trim range | ±25% of full rudder | estimate | ASSUMPTION | estimate | Pilot-adjustable rudder trim, assumed on all four except the Bf 109 (S11) |
 | Manifold pressure at idle (boost gauge) | 0.6 ata | estimate | ASSUMPTION | estimate | Display only |
 | Fixed aileron tab (rigging) | cancels the torque at 50% of sea-level combat power at 350 km/h IAS | estimate | ASSUMPTION | estimate | The aircraft flies straight at cruise; torque shows at full power and low speed (D27) |

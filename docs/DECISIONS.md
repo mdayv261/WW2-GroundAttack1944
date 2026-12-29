@@ -303,3 +303,37 @@ AI pilot ────────────────────┘        
   - **WW2-only commands:** power / MW 50 / water injection on 7, the P-47 dive flaps on 9. Button 8 is kept free (bail-out in Battle of Britain).
   - **Unassigned until Mike chooses:** radiator flaps, rudder trim, restart. They are on the keyboard.
 - **Fix found on Mike's Mac:** Chrome also lists his Keychron keyboard's receiver ("Keychron Link") as a gamepad, before the stick. Battle of Britain's code took the first device, so it read the keyboard receiver. The game now picks the Logitech stick by name, then any device with at least four axes (`choosePad`, tested).
+
+## D36. Ground handling and take-off checks (29 Dec 2026, Phase 2 part B)
+- **Undercarriage** (`src/physics/undercarriage.js`):
+  - **Wheels:** two main wheels and a tailwheel, each a spring and damper.
+  - **Tyres:** rolling resistance; brakes worked by a brake lever and the rudder (differential braking, as on the real aircraft); side grip that grows with the slip angle.
+  - **Tailwheel:** steerable with the rudder.
+  - **Crashes:** a wingtip, the propeller, the belly or the tail touching; or a touchdown faster than the gear's sink-rate limit (Fw 190 4.5 m/s, S29; others estimated 3 m/s).
+  - **Gear movement:** the gear takes time to move and will not retract while the wheels carry weight.
+  - **Geometry:** estimated, except the Typhoon's 4.13 m track (S24).
+- **Tyre model, first version rejected:** full side grip at a slide of 0.3 m/s made the take-off swing violent (51° in the P-47). Real tyres build side force with the slip angle, so the model now reaches full grip at about 6°. Take-off swing is now about 4°, held with rudder.
+- **Brakes:** a grip of 0.45 tipped three aircraft onto their noses when braking from taxi speed; set to 0.3 (estimate).
+- **Propeller at rest:** less efficient than in cruise (static figure of merit 0.75, estimate, rising to 0.85 by 60 m/s).
+- **Scripted take-off pilot** (`src/physics/scriptedPilot.js`):
+  1. full take-off power, half flaps;
+  2. tail up from half the stall speed, rotate at 1.1 × the stall speed;
+  3. hold the attitude to 3 m, then wheels up;
+  4. climb out at 1.3 × the stall speed.
+- **Take-off rows are reported only, not counted.** The sources' distances depend mostly on unrecorded technique (flap setting, lift-off speed), and the Fw 190's two sources disagree by 20% (S2 350 m, S3 430 m). Fitting the propeller to one of them would have hidden that, so it was not done. Results:
+
+  | Aircraft | Run | To 20 m | Figure (run / to 20 m) |
+  |---|---|---|---|
+  | Fw 190 | 365 m | 741 m | S3 430 / 715 m; S2 350 / 650 m |
+  | Bf 109 | 260 m | 554 m | S6 300 / 585 m |
+
+## D37. Views, blackout effects, temporary airfield (29 Dec 2026, Phase 2 part B)
+- **Views:** cockpit (pilot's eye; the hat looks around), chase, and free look (orbit by mouse drag or hat). V or the thumb button changes view.
+  - The cockpit view shows a simplified Revi (German) or ring-and-bead (Allied) sight and slim windscreen posts.
+  - The real cockpits and target and weapon-release views come later.
+- **Blackout and redout** (`src/physics/pilot.js`, shared by player and AI):
+  - vision greys from 4.5 g and blacks out at +6 g;
+  - it reddens from −1 g and reds out at −2 g (D15);
+  - the effect builds over 3 s and clears over 4 s. These are estimates, for Mike to adjust after flying.
+- **Temporary airfield:** a 1,600 × 50 m paved runway running north from the start point, a 1,200 × 80 m grass strip beside it, a windsock, hangars and trees, on the flat ground. The France map and the real 1944 airfields replace it in Phase 4.
+- **Bf 109 G-6 take-off power:** it gains its sourced Start- und Notleistung, 1,475 PS at 1.42 ata (S6, S7), as its emergency rating. It is used for take-off, and is what the engine falls back to when MW 50 runs out.

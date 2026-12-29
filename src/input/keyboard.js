@@ -42,6 +42,8 @@ export const KEY_HELP = [
   ['G', 'undercarriage'],
   ['B', 'dive-recovery flaps (P-47)'],
   ['C', 'radiator / cowl flaps'],
+  ['Space', 'wheel brakes (hold; rudder steers the braking)'],
+  ['V', 'view: cockpit → chase → free look (drag with the mouse)'],
   ['R', 'restart'],
   ['P', 'pause'],
   ['J / F2', 'joystick screen'],

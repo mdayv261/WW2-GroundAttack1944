@@ -38,7 +38,7 @@ const APPLY = {
 const result = structuredClone(CALIBRATION);
 const modelWith = (id) => {
   const m = buildModel(AIRCRAFT[id]);
-  for (const [k, x] of Object.entries(result[id])) APPLY[k]?.set(m, x);
+  for (const [k, x] of Object.entries({ ...result.shared, ...result[id] })) APPLY[k]?.set(m, x);
   return m;
 };
 
@@ -55,7 +55,8 @@ for (let round = 0; round < 3; round += 1) {
         };
         // Direction: does the checked quantity rise with the value? Test the two ends.
         const rising = f(how.hi) > f(how.lo);
-        result[id][p.calibration] = Number(solve(f, p.value, how.lo, how.hi, rising).toFixed(how.digits));
+        const target = how.shared ? result.shared : result[id];
+        target[p.calibration] = Number(solve(f, p.value, how.lo, how.hi, rising).toFixed(how.digits));
       }
     }
   }

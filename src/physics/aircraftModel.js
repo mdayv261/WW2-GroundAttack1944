@@ -6,6 +6,7 @@ import { unwrap, SHARED } from '../aircraft/common.js';
 import { vec } from '../core/math3.js';
 import { liftSlope } from './aero.js';
 import { UNIT } from '../core/units.js';
+import { buildUndercarriage } from './undercarriage.js';
 
 /** Deep merge: values in `over` replace those in `base`. */
 function merge(base, over) {
@@ -124,6 +125,8 @@ export function buildModel(data) {
     cd0: d.wing.cd0,
     flaps: d.flaps,
     gearDrag: d.gearDrag,
+    undercarriage: buildUndercarriage(d, d.mass.reference, span, length, d.propeller.diameter),
+    runway: d.runway,
     coolingDrag: d.coolingDrag,
     controls: d.controls,
     engine: {
@@ -141,6 +144,8 @@ export function buildModel(data) {
       diameter: d.propeller.diameter,
       blades: d.propeller.blades,
       profileEfficiency: d.propeller.profileEfficiency,
+      staticEfficiency: d.propeller.staticEfficiency,
+      fullEfficiencySpeed: d.propeller.fullEfficiencySpeed,
       inertia: d.propeller.inertia,
     },
     compressibility: {

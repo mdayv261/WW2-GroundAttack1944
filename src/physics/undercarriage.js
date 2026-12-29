@@ -1,0 +1,115 @@
+// Undercarriage and ground contact. Each wheel (two mains, a tailwheel) is a spring and damper
+// (the oleo leg and tyre) that pushes up when it touches the ground, with tyre friction:
+//   - rolling resistance along the wheel, plus the wheel brake (differential: rudder pedal
+//     direction decides which wheel brakes harder, as on the real aircraft's brake lever);
+//   - side grip across the wheel, growing with the tyre's slip angle (the angle between where the
+//     wheel points and where it is going) up to full grip at a few degrees, as real tyres do. A
+//     castoring tailwheel gives no side grip; a steerable one turns with the rudder.
+// Ground loops, nose-overs and weathercocking come from these forces, not from scripts.
+// Crash rules: a wingtip, the propeller or the belly touching the ground, or touching down on
+// the wheels faster than the gear can take.
+// The ground is the flat plane y = 0 until the France terrain arrives (Phase 4).
+
+import { vec, add, scale, cross, dot, rotate, rotateInv, normalize, clamp } from '../core/math3.js';
+
+/** Body-axis wheel and crash-point positions, and spring rates, from the gear data. */
+export function buildUndercarriage(d, mass, span, length, propDiameter) {
+  const g = d.gear;
+  const h = g.cgHeight;
+  const xMain = h * Math.tan(g.mainRake);
+  const xTail = -g.tailArm * length;
+  const yTail = -h + (xMain - xTail) * Math.tan(g.threePoint); // both touch with the nose up by threePoint
+  const wheels = [
+    { name: 'left', pos: vec(xMain, -h, -g.track / 2), share: 0.45, main: true },
+    { name: 'right', pos: vec(xMain, -h, g.track / 2), share: 0.45, main: true },
+    { name: 'tail', pos: vec(xTail, yTail, 0), share: 0.1, main: false },
+  ];
+  const weight = mass * 9.80665;
+  for (const w of wheels) {
+    w.k = (w.share * weight) / g.staticStroke; // spring: static share compresses it by the static stroke
+    w.c = g.damping * 2 * Math.sqrt(w.k * w.share * mass); // damper as a fraction of critical
+  }
+  const crashPoints = [
+    { name: 'left wingtip', pos: vec(0, -h * 0.35, -span / 2) },
+    { name: 'right wingtip', pos: vec(0, -h * 0.35, span / 2) },
+    { name: 'propeller', pos: vec(length * 0.5, -propDiameter / 2, 0) },
+    { name: 'belly', pos: vec(0, -h * 0.55, 0) },
+    { name: 'tail', pos: vec(xTail * 1.05, yTail + 0.1, 0) },
+  ];
+  return { ...g, wheels, crashPoints, xMain };
+}
+
+/** World position and velocity of a body point. */
+function pointState(state, r) {
+  const p = add(state.pos, rotate(state.q, r));
+  const v = add(state.vel, rotate(state.q, cross(state.omega, r)));
+  return { p, v };
+}
+
+/**
+ * Ground forces and moments (body axes, about the centre of gravity) for the current state.
+ * gearPos 0 (up) .. 1 (down and locked): the wheels touch only when locked down.
+ * Returns { force, moment, onGround (any wheel loaded), loads: [N per wheel], sink (m/s at the
+ * first wheel touching), crash (reason or null) }.
+ */
+export function groundForces(uc, state, controls, surface) {
+  let force = vec();
+  let moment = vec();
+  const loads = [];
+  let maxSink = 0;
+  let crash = null;
+  const forward = rotate(state.q, vec(1, 0, 0));
+  const fh = normalize(vec(forward.x, 0, forward.z));
+
+  if (state.gearPos >= 1) {
+    for (const w of uc.wheels) {
+      const { p, v } = pointState(state, w.pos);
+      if (p.y >= 0) { loads.push(0); continue; }
+      maxSink = Math.max(maxSink, -v.y);
+      const n = Math.max(0, w.k * -p.y - w.c * v.y);
+      // Rolling direction: the nose's heading; a steerable tailwheel turns with the rudder.
+      let roll = fh;
+      if (!w.main && uc.tailwheel === 'steerable') {
+        const a = -clamp(controls.yaw ?? 0, -1, 1) * uc.steerAngle; // right rudder turns the nose right
+        roll = vec(fh.x * Math.cos(a) - fh.z * Math.sin(a), 0, fh.x * Math.sin(a) + fh.z * Math.cos(a));
+      }
+      const side = vec(-roll.z, 0, roll.x);
+      const vLong = dot(v, roll);
+      const vSide = dot(v, side);
+      const brake = w.main ? wheelBrake(controls, w.name) : 0;
+      const mu = surface.rolling + brake * uc.brakeFriction;
+      const fLong = -mu * n * Math.tanh(vLong / uc.slipSpeed);
+      const sideGrip = !w.main && uc.tailwheel === 'castor' ? 0 : uc.sideFriction;
+      const slipAngle = Math.atan2(vSide, Math.abs(vLong) + uc.slipSpeed);
+      const fSide = -sideGrip * n * Math.tanh(slipAngle / uc.slipAngle);
+      const fWorld = add(add(vec(0, n, 0), scale(roll, fLong)), scale(side, fSide));
+      const fBody = rotateInv(state.q, fWorld);
+      force = add(force, fBody);
+      moment = add(moment, cross(w.pos, fBody));
+      loads.push(n);
+    }
+  }
+  const onGround = loads.some((n) => n > 0);
+  if (onGround && maxSink > uc.maxSink) crash = 'hard landing: the undercarriage collapsed';
+  for (const c of uc.crashPoints) {
+    if (state.gearPos >= 1 && c.name === 'tail') continue; // the tailwheel takes the tail's weight
+    if (pointState(state, c.pos).p.y < 0) crash ??= `the ${c.name} struck the ground`;
+  }
+  return { force, moment, onGround, loads, sink: maxSink, crash };
+}
+
+/**
+ * Brake on one main wheel, 0..1. The pilot's brake lever, steered by the rudder pedals: full
+ * right rudder brakes only the right wheel, full left only the left, centred both equally.
+ */
+export function wheelBrake(controls, side) {
+  const b = clamp(controls.brake ?? 0, 0, 1);
+  const yaw = clamp(controls.yaw ?? 0, -1, 1);
+  return side === 'right' ? b * Math.min(1, 1 + yaw) : b * Math.min(1, 1 - yaw);
+}
+
+/** Height of the centre of gravity that puts the aircraft at rest on its wheels in the three-point attitude. */
+export function restingHeight(uc, q) {
+  const main = rotate(q, uc.wheels[0].pos);
+  return -main.y;
+}

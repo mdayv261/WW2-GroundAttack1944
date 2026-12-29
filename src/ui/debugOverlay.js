@@ -38,7 +38,7 @@ export function createDebugOverlay(element) {
       `Thrust ${(o.thrust / 1000).toFixed(1)} kN · Lift ${(o.lift / 1000).toFixed(1)} kN · Drag ${(o.drag / 1000).toFixed(1)} kN`,
       `Power ${f(o.power, u.power)} (${RATING_NAMES[o.rating]}) · ${o.rpm} rpm · throttle ${(controls.throttle * 100).toFixed(0)}%`,
       `Selected: ${POWER_NAMES[controls.powerLevel]}${left !== null ? ` · ${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')} left` : ''}`,
-      `Trim ${(controls.pitchTrim * 100).toFixed(0)}% · Flaps ${(state.flaps * 100).toFixed(0)}% · Gear ${state.gearDown ? 'down' : 'up'}${model.compressibility.hasDiveFlaps ? ` · Dive flaps ${controls.diveFlaps ? 'OUT' : 'in'}` : ''} · Cooling ${controls.coolingFlaps ? 'open' : 'closed'}`,
+      `Trim ${(controls.pitchTrim * 100).toFixed(0)}% · Flaps ${(state.flaps * 100).toFixed(0)}% · Gear ${state.gearPos >= 1 ? 'down' : state.gearPos <= 0 ? 'up' : `moving ${(state.gearPos * 100).toFixed(0)}%`}${model.compressibility.hasDiveFlaps ? ` · Dive flaps ${controls.diveFlaps ? 'OUT' : 'in'}` : ''} · Cooling ${controls.coolingFlaps ? 'open' : 'closed'}`,
       `Mass ${state.mass.toFixed(0)} kg`,
     ];
     if (o.stalled > 0.3) lines.push('<span class="warn">STALL</span>');
@@ -46,7 +46,8 @@ export function createDebugOverlay(element) {
     if (s.pilot === 'redout') lines.push('<span class="warn">PILOT REDDING OUT (below −2 g)</span>');
     if (s.overstressed) lines.push('<span class="warn">AIRFRAME OVERSTRESSED</span>');
     if (s.broken) lines.push('<span class="warn">STRUCTURAL FAILURE: wings have failed</span>');
-    if (state.crashed) lines.push('<span class="warn">GROUND CONTACT: press R to restart</span>');
+    if (state.crashed) lines.push(`<span class="warn">CRASHED: ${state.crashReason ?? 'ground contact'}. Press R to restart</span>`);
+    else if (state.onGround) lines.push(`On the ground · brakes ${controls.brake ? 'ON' : 'off'}`);
     element.innerHTML = lines.join('<br>');
   }
   return { update, toggle: () => show(!visible) };

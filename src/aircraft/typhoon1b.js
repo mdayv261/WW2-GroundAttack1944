@@ -48,6 +48,7 @@ export const typhoon1b = {
     diameter: estimate(14 * UNIT.FT, 'Diameter not found; typical four-blade de Havilland/Rotol propeller of the period'),
     blades: sourced(4, 'S24'),
   },
+  gear: { track: sourced(13 * UNIT.FT + 6.75 * UNIT.IN, 'S24', 'Wide track of 13 ft 6 3/4 in'), cgHeight: estimate(1.8, 'Tall undercarriage under a thick wing; not found') },
   compressibility: { mcrit: estimate(0.7, 'Critical Mach number not found; thick wing section, low figure; S44 game Mach limit 0.81') },
   structure: {
     breakPositive: estimate(11, 'S44 game value ≈ +11 g (D13, D15)'),

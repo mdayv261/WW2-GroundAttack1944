@@ -50,6 +50,7 @@ export const p47d30 = {
     },
   },
   propeller: { diameter: sourced(13 * UNIT.FT, 'S23'), blades: sourced(4, 'S17') },
+  gear: { track: estimate(4.7, 'Wide-track undercarriage; width not found'), cgHeight: estimate(2.0, 'Long legs for the 13 ft propeller; not found') },
   compressibility: {
     mcrit: estimate(0.72, 'Critical Mach number not found; thick-section wing, typical figure'),
     diveFlapRelief: estimate(0.8, 'Share of the compressibility nose-down tuck removed by the dive-recovery flaps'),

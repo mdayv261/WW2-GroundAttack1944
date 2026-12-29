@@ -11,7 +11,13 @@ S-numbers in `docs/AIRCRAFT_DATA.md`. Units follow the aircraft's nation (D19).
 - **Time to height:** adds the climb up in 100 m steps.
 - **Service ceiling:** where the best climb falls to 100 ft/min.
 - **Stall:** the 1 g speed at the wing's maximum lift, as equivalent airspeed.
-- **Calibration:** only one figure per aircraft is fitted (`npm run calibrate`): the zero-lift drag, to one level speed (marked **calibration point**). The Bf 109's gondola drag is fitted to S10's 7 mph loss (not a table row). Every other row is an independent check.
+- **Calibration (D25):** fitted with `npm run calibrate`; fitted rows are marked **calibration point**.
+  - The zero-lift drag of each aircraft, to one level speed.
+  - The Typhoon's estimated Sabre power in F.S. gear, to its one climb rate.
+  - The Bf 109's gondola drag, to S10's 7 mph loss (not a table row).
+  - Every other row is an independent check.
+- **Shared estimates (D26):** radiator or cowl flaps open in the climb; span efficiency 0.72; power above full-throttle height falling as density^1.15 (turbocharger 1.0).
+- **German landing speeds (D29):** divided by a 1.15 touchdown margin to give stall targets.
 - **Tolerance:** ±10% (the product owner's acceptance band); calibration points ±1%.
 - **Estimate targets:** rows marked *(game estimate)* compare with a War Thunder value (D13), not a period figure.
 
@@ -24,6 +30,7 @@ S-numbers in `docs/AIRCRAFT_DATA.md`. Units follow the aircraft's nation (D19).
 | S23 | Level speed | 25400 ft | Military power (D-40 specification) **(calibration point: cd0)** | 430.0 mph | 430.0 mph | -0.0% | pass |
 | S23 | Level speed | 23200 ft | Water injection, 70 inHg (D-40 specification) | 444.0 mph | 445.1 mph | +0.2% | pass |
 | S23 | Service ceiling | — | Service ceiling (D-40 specification) | 42000 ft | 39565 ft | -5.8% | pass |
+| S41 | Take-off run | — | Game take-off run (conditions not stated), military power *(game estimate)* *(reported, not counted: game value, no period figure found; take-off distances depend mostly on pilot technique (flap setting, lift-off speed), which the sources do not state (D36))* | 2297 ft | 1371 ft | -40.3% | **FAIL** |
 | S41 | Best climb rate | 0 ft | Game climb rate, military power (height not stated; sea level assumed) *(game estimate)* | 3071 ft/min | 3169 ft/min | +3.2% | pass |
 
 ### Hawker Typhoon Mk Ib
@@ -32,6 +39,7 @@ S-numbers in `docs/AIRCRAFT_DATA.md`. Units follow the aircraft's nation (D19).
 |---|---|---|---|---|---|---|---|
 | S24 | Level speed | 12500 ft | Sabre IIA, 4-blade propeller **(calibration point: cd0)** | 422.0 mph | 422.0 mph | +0.0% | pass |
 | S24 | Best climb rate | 14300 ft | F.S. supercharger, 3,700 rpm **(calibration point: fsPower)** | 2740 ft/min | 2740 ft/min | +0.0% | pass |
+| S44 | Take-off run | — | Game take-off run (conditions not stated) *(game estimate)* *(reported, not counted: game value, no period figure found; take-off distances depend mostly on pilot technique (flap setting, lift-off speed), which the sources do not state (D36))* | 1903 ft | 906 ft | -52.4% | **FAIL** |
 | S24 | Service ceiling | — | Service ceiling | 31800 ft | 34422 ft | +8.2% | pass |
 | S24 | Stall (EAS) | — | Stall (configuration not stated; taken as flaps and wheels down) | 88.0 mph | 88.3 mph | +0.3% | pass |
 
@@ -51,6 +59,8 @@ S-numbers in `docs/AIRCRAFT_DATA.md`. Units follow the aircraft's nation (D19).
 | S43 | Level speed | 5.0 km | G-14/U4 with gondola guns, MW 50 (calculated) | 652 km/h | 652 km/h | -0.0% | pass |
 | S6 | Time to height | 6.0 km | G-6, climb-and-combat power | 7.0 min | 6.4 min | -8.0% | pass |
 | S6 | Service ceiling | — | G-6, climb-and-combat power | 11.50 km | 11.48 km | -0.2% | pass |
+| S6 | Take-off run | — | Take-off on Startleistung 1.42 ata, half flaps (scripted pilot) *(reported, not counted: take-off distances depend mostly on pilot technique (flap setting, lift-off speed), which the sources do not state (D36))* | 300 m | 260 m | -13.4% | **FAIL** |
+| S6 | Take-off to 20 m | — | Take-off on Startleistung 1.42 ata, half flaps (scripted pilot) *(reported, not counted: take-off distances depend mostly on pilot technique (flap setting, lift-off speed), which the sources do not state (D36))* | 585 m | 554 m | -5.3% | pass |
 | S6 | Stall (EAS) | — | Stall, flaps and wheels down: landing speed 170 km/h ÷ 1.15 touchdown margin (D29) | 148 km/h | 140 km/h | -5.2% | pass |
 
 ### Focke-Wulf Fw 190 A-8
@@ -65,6 +75,10 @@ S-numbers in `docs/AIRCRAFT_DATA.md`. Units follow the aircraft's nation (D19).
 | S3 | Best climb rate | 5.5 km | Climb-and-combat power | 9.6 m/s | 10.5 m/s | +8.9% | pass |
 | S3 | Service ceiling | — | Climb-and-combat power | 9.95 km | 9.87 km | -0.8% | pass |
 | S2 | Time to height | 8.0 km | Time to 8 km (rating not stated; climb-and-combat assumed) | 13.4 min | 13.7 min | +2.3% | pass |
+| S3 | Take-off run | — | Take-off on concrete, Start- u. Notleistung, half flaps (scripted pilot) *(reported, not counted: take-off distances depend mostly on pilot technique (flap setting, lift-off speed), which the sources do not state (D36))* | 430 m | 365 m | -15.2% | **FAIL** |
+| S3 | Take-off to 20 m | — | Take-off on concrete, Start- u. Notleistung, half flaps (scripted pilot) *(reported, not counted: take-off distances depend mostly on pilot technique (flap setting, lift-off speed), which the sources do not state (D36))* | 715 m | 741 m | +3.6% | pass |
+| S2 | Take-off run | — | Take-off (surface not stated), half flaps (scripted pilot); S2 and S3 disagree by 20% *(reported, not counted: take-off distances depend mostly on pilot technique (flap setting, lift-off speed), which the sources do not state (D36))* | 350 m | 378 m | +7.9% | pass |
+| S2 | Take-off to 20 m | — | Take-off (surface not stated), half flaps (scripted pilot); S2 and S3 disagree by 20% *(reported, not counted: take-off distances depend mostly on pilot technique (flap setting, lift-off speed), which the sources do not state (D36))* | 650 m | 766 m | +17.8% | **FAIL** |
 | S2 | Stall (EAS) | — | Stall at 3.8 t, flaps and wheels down: landing speed 165 km/h ÷ 1.15 touchdown margin (D29) | 143 km/h | 145 km/h | +1.0% | pass |
 
 ## Summary

@@ -23,7 +23,7 @@ describe('piston engine', () => {
   it('ram pressure at speed restores power above full-throttle height', () => {
     expect(ratingPower(rating, 7000, 15000, 0.75, 1.15)).toBeGreaterThan(ratingPower(rating, 7000, 0, 0.75, 1.15));
   });
-  it('Bf 109 MW 50 runs 10 minutes, twice, then falls back to combat power (S6)', () => {
+  it('Bf 109 MW 50 runs 10 minutes, twice, then falls back to emergency power, 1.42 ata (S6)', () => {
     const model = buildModel(bf109g6);
     const engine = createEngine(model.engine);
     const c = createControlInput();
@@ -34,7 +34,7 @@ describe('piston engine', () => {
     for (let t = 0; t < 599; t += dt) r = engineStep(engine, c, 0, 0, dt);
     expect(r.rating).toBe('boost');
     for (let t = 0; t < 5; t += dt) r = engineStep(engine, c, 0, 0, dt);
-    expect(r.rating).toBe('combat');
+    expect(r.rating).toBe('emergency');
     c.powerLevel = POWER.NORMAL;
     engineStep(engine, c, 0, 0, dt); // pilot switches MW 50 off
     c.powerLevel = POWER.BOOST;
@@ -45,7 +45,7 @@ describe('piston engine', () => {
     engineStep(engine, c, 0, 0, dt);
     c.powerLevel = POWER.BOOST;
     r = engineStep(engine, c, 0, 0, dt);
-    expect(r.rating).toBe('combat'); // no third use
+    expect(r.rating).toBe('emergency'); // no third use of MW 50
   });
   it('DB 605 AM with MW 50 gives 1800 PS at sea level (S42)', () => {
     const model = buildModel(bf109g6);

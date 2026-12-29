@@ -38,6 +38,14 @@ export const bf109g6 = {
         boost: sourced(1.30 * UNIT.ATA, 'S7', 'Steig- und Kampfleistung 1.30 ata (DB 605 A)'),
         power: sourced([[0, 1275 * PS], [5800, 1250 * PS]], 'S42', 'Kurzleistung'),
       },
+      emergency: {
+        rpm: sourced(2800, 'S7'),
+        boost: sourced(1.42 * UNIT.ATA, 'S7', 'Start- und Notleistung 1.42 ata'),
+        power: [
+          sourced([0, 1475 * PS], 'S6', 'Startleistung 1475 PS (also S7)'),
+          estimate([5700, 1420 * PS], 'Full-throttle height and power at 1.42 ata not found; shaped like the sourced combat rating'),
+        ],
+      },
       boost: {
         rpm: sourced(2800, 'S42'),
         boost: estimate(1.70 * UNIT.ATA, 'Boost with MW 50 not found in the sources read; display only'),
@@ -50,6 +58,7 @@ export const bf109g6 = {
     },
   },
   propeller: { diameter: sourced(3.0, 'S6'), blades: sourced(3, 'S6') },
+  gear: { track: estimate(2.0, 'Narrow track, fuselage-mounted legs (S27); width not found'), cgHeight: estimate(1.5, 'Smaller aircraft; not found') },
   hasRudderTrim: sourced(false, 'S11', 'AFDU: "As there is no rudder trimming device, it is necessary to apply right rudder for take-off and left rudder at high speeds"'),
   compressibility: { mcrit: estimate(0.75, 'Critical Mach number not found; a dive test reached M 0.805 (archive site 109 G page), so drag rise starts below that') },
   structure: {

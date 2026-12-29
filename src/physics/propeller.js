@@ -5,10 +5,21 @@
 // accelerate the air through it by an induced velocity v, and the power needed is T (V + v).
 // A "profile efficiency" (below 1) covers blade drag and the energy left in the slipstream's swirl.
 // At rest this gives the static thrust; at speed, thrust ≈ efficiency × power ÷ speed.
+// A propeller at rest or slow is less efficient than in cruise (its blades work at high angles,
+// near their own stall), so the profile efficiency rises from a static value to the cruise value
+// as the speed builds up (desc.staticEfficiency, desc.fullEfficiencySpeed).
 
 /** Induced velocity (m/s) through a disc of area A making thrust T at speed V in air of density rho. */
 export function inducedVelocity(T, V, rho, A) {
   return 0.5 * (-V + Math.sqrt(V * V + (2 * T) / (rho * A)));
+}
+
+/** Profile efficiency at forward speed V: from the static value to the cruise value, smoothly. */
+export function profileEfficiency(desc, V) {
+  if (desc.staticEfficiency === undefined) return desc.profileEfficiency;
+  const t = Math.min(1, Math.max(0, V / desc.fullEfficiencySpeed));
+  const smooth = t * t * (3 - 2 * t);
+  return desc.staticEfficiency + (desc.profileEfficiency - desc.staticEfficiency) * smooth;
 }
 
 /**
@@ -17,7 +28,7 @@ export function inducedVelocity(T, V, rho, A) {
  */
 export function propellerThrust(desc, P, V, rho) {
   const A = (Math.PI * desc.diameter * desc.diameter) / 4;
-  const Puse = Math.max(0, P) * desc.profileEfficiency;
+  const Puse = Math.max(0, P) * profileEfficiency(desc, V);
   if (Puse === 0) return 0;
   const v = Math.max(0, V);
   // Solve T (v + vi(T)) = Puse by Newton's method from the high-speed estimate.

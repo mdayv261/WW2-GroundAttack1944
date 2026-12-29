@@ -2,6 +2,9 @@
 // reports each row with its error. Used by scripts/validate.mjs and tests/physics/validation.test.js.
 
 import { levelSpeed, bestClimb, timeToHeight, serviceCeiling, stallSpeed } from './performance.js';
+import { scriptedTakeoff } from './scriptedPilot.js';
+
+const takeoffCache = new WeakMap(); // one scripted take-off per case and model
 
 /** Mike's acceptance band (brief section 9): within 10% for speed, climb, stall and ceiling. */
 export const TOLERANCE = 0.10;
@@ -15,8 +18,17 @@ export function modelValue(model, c, p) {
     case 'time': return timeToHeight(model, p.altitude, c.mass, c.setting);
     case 'ceiling': return serviceCeiling(model, c.mass, c.setting);
     case 'stall': return stallSpeed(model, c.mass, p.flaps ?? 0);
+    case 'takeoffRun': return takeoff(model, c).groundRun;
+    case 'takeoff20': return takeoff(model, c).distance20;
     default: throw new Error(`unknown validation kind ${p.kind}`);
   }
+}
+
+function takeoff(model, c) {
+  let byCase = takeoffCache.get(model);
+  if (!byCase) takeoffCache.set(model, (byCase = new Map()));
+  if (!byCase.has(c)) byCase.set(c, scriptedTakeoff(model, { mass: c.mass, setting: c.setting }));
+  return byCase.get(c);
 }
 
 /** All rows for one aircraft: { source, label, kind, altitude, target, model, error, pass, ... }. */
@@ -30,7 +42,7 @@ export function validateAircraft(model, cases) {
       rows.push({
         source: c.source, label: c.label, setting: c.setting, mass: c.mass, kind: p.kind,
         altitude: p.altitude, flaps: p.flaps, target: p.value, model: value, error,
-        calibration: p.calibration ?? false, estimateTarget: Boolean(p.estimateTarget), decision: p.decision,
+        calibration: p.calibration ?? false, estimateTarget: Boolean(p.estimateTarget), decision: p.decision, reportOnly: p.reportOnly,
         pass: error !== null && Math.abs(error) <= tol,
       });
     }

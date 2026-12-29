@@ -69,7 +69,8 @@ describe('actions', () => {
     expect(nextPowerLevel(POWER.NORMAL, fw)).toBe(POWER.EMERGENCY);
     expect(nextPowerLevel(POWER.EMERGENCY, fw)).toBe(POWER.BOOST);
     expect(nextPowerLevel(POWER.BOOST, fw)).toBe(POWER.NORMAL);
-    expect(nextPowerLevel(POWER.NORMAL, bf)).toBe(POWER.BOOST);
+    expect(nextPowerLevel(POWER.NORMAL, bf)).toBe(POWER.EMERGENCY); // 1.42 ata (S6, S7)
+    expect(nextPowerLevel(POWER.EMERGENCY, bf)).toBe(POWER.BOOST); // MW 50
     expect(nextPowerLevel(POWER.NORMAL, buildModel(AIRCRAFT.typhoon1b))).toBe(POWER.NORMAL);
   });
   it('flaps step up → half → down → up', () => {

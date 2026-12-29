@@ -2,7 +2,30 @@
 
 Read this at the start of every session.
 
-## Current status: Phase 2 part A (joystick, trim, instruments) built, 29 Dec 2026. Ready for Mike's stick test after his go-ahead to push. Part B (views, blackout, airfield, ground handling, take-off and landing) is next.
+## Current status: Phase 2 part B built, 29 Dec 2026: views, blackout and redout, temporary airfield, ground handling, runway and grass starts. Waiting for Mike's go-ahead to push, then his Phase 2 exit test: a circuit in each aircraft.
+
+## Phase 2 part B: done
+- **Ground handling:** wheels on springs, tyre grip, differential brakes (Space or button 12, steered with the rudder), steerable tailwheel, gear that takes time to move and stays down with weight on the wheels. Crashes: belly, wingtip, propeller, or too hard a landing (D36).
+- **Runway and grass-strip starts** in the panel, beside the air start.
+- **Views (V or thumb button):** cockpit with a simplified gunsight (the hat looks around), chase, and free look (mouse drag or hat) (D37).
+- **Blackout and redout:** grey from 4.5 g, black at +6 g; red at −2 g; builds over 3 s, clears over 4 s (D37).
+- **Temporary airfield:** paved runway, grass strip, windsock, hangars, trees.
+- **Bf 109:** gains its 1.42 ata take-off power (S6, S7).
+- **Take-off checks:** reported in FLIGHT_VALIDATION.md, not counted (D36).
+- **Tests:** 630 pass; all counted validation rows within 10%.
+
+## What Mike should test (Phase 2 exit: a circuit in each aircraft)
+1. **Choose and start:** pick an aircraft, set Start to "Runway (paved)" or "Grass strip", and press Start. Press the trigger once so the stick is seen.
+2. **Before take-off:** hold the brakes (button 12, or Space) and set flaps down one stop for take-off (button 6). Set full throttle on the slider; for the German aircraft, button 7 for take-off or emergency power.
+3. **Take-off run:** release the brakes. Keep straight with the twist rudder; the aircraft swings left as the tail comes up. Ease the stick forward to raise the tail, then back gently to lift off at about 180-200 km/h (110-125 mph).
+4. **Climb out:** gear up (button 11), flaps up (button 4).
+5. **Circuit:** a left-hand circuit at about 300 m (1,000 ft). V changes view; the hat looks around in the cockpit.
+6. **Approach and landing:** gear down, flaps down. Approach at about 1.3 × the stall speed (roughly 220 km/h / 140 mph), close the throttle over the runway, and hold the nose up for a three-point landing. Brakes (button 12) to stop; the rudder steers the brakes.
+7. **Watch for:** a ground loop if the rudder is late; nosing over if you brake hard at speed; a crash message if you land too hard.
+
+Tell me how each one handles on the ground and in the circuit.
+
+## Phase 2 part A: done (earlier)
 
 ## Phase 2 part A: done
 - **Joystick:** the Logitech Extreme 3D Pro, using Battle of Britain's joystick code and screen (J or F2), at Mike's request (D35). It replaces the Dawn Patrol code (D33).

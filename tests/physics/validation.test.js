@@ -9,7 +9,7 @@ import { validateAircraft } from '../../src/physics/validation.js';
 
 describe.each(Object.keys(AIRCRAFT))('validation: %s', (id) => {
   const rows = validateAircraft(buildModel(AIRCRAFT[id]), validationCases[id]);
-  it.each(rows.filter((r) => !r.decision).map((r) => [`${r.source} ${r.kind} ${r.altitude ?? ''} ${r.label}`, r]))('%s', (_, r) => {
+  it.each(rows.filter((r) => !r.decision && !r.reportOnly).map((r) => [`${r.source} ${r.kind} ${r.altitude ?? ''} ${r.label}`, r]))('%s', (_, r) => {
     expect(r.model, 'no solution').not.toBeNull();
     expect(r.pass, `error ${(r.error * 100).toFixed(1)}%`).toBe(true);
   });

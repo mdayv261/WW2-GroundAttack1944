@@ -16,28 +16,44 @@ import { createEngine, engineStep } from './engine.js';
 import { propellerThrust, slipstreamVelocity } from './propeller.js';
 import { compressibility } from './compressibility.js';
 import { checkStructure } from './structure.js';
+import { groundForces, restingHeight } from './undercarriage.js';
+import { createPilot, updatePilot } from './pilot.js';
+
+/** Below this height (m) the wheels and crash points are checked against the ground. */
+const GROUND_CHECK_HEIGHT = 20;
+/** The undercarriage stays locked down until the wheels have been off the ground this long (s). */
+const WEIGHT_ON_WHEELS_DELAY = 1;
 
 /**
- * New flight state. options: { altitude (m), speed (m/s true), heading (rad), mass (kg),
- * stores: ['gondolas', ...] }.
+ * New flight state. options: { altitude (m), speed (m/s true), heading (rad), pitch, bank, mass (kg),
+ * stores: ['gondolas', ...], onGround (runway start: at rest on the wheels), x, z (m), surface }.
  */
 export function createFlightState(model, options = {}) {
   const heading = options.heading ?? 0;
-  const q = qFromHeadingPitchBank(heading, options.pitch ?? 0, options.bank ?? 0);
-  const speed = options.speed ?? 100;
+  const onGround = Boolean(options.onGround);
+  const pitch = onGround ? model.undercarriage.threePoint : options.pitch ?? 0;
+  const q = qFromHeadingPitchBank(heading, pitch, options.bank ?? 0);
+  const speed = onGround ? 0 : options.speed ?? 100;
   const forward = rotate(q, vec(1, 0, 0));
+  // A runway start begins settled on the legs (compressed by their static stroke).
+  const altitude = onGround ? restingHeight(model.undercarriage, q) - model.undercarriage.staticStroke : options.altitude ?? 3000;
   return {
-    pos: vec(0, options.altitude ?? 3000, 0),
+    pos: vec(options.x ?? 0, altitude, options.z ?? 0),
     vel: scale(forward, speed),
     q,
     omega: vec(),
     mass: options.mass ?? model.mass.reference,
     stores: options.stores ?? [],
     flaps: 0,
-    gearDown: false,
+    gearPos: onGround ? 1 : 0, // 0 up .. 1 down and locked
+    surface: options.surface ?? 'paved',
+    onGround,
+    sinceOnGround: onGround ? 0 : Infinity, // seconds since the wheels last carried weight
+    crashReason: null,
     engine: createEngine(model.engine),
     wingCl: 0.3, // last wing lift coefficient, for downwash at the tail
     structure: { overstressCount: 0, overstressed: false, broken: false, maxG: 1, minG: 1 },
+    pilot: createPilot(), // vision: grey (blackout) and red (redout), 0..1
     crashed: false,
     time: 0,
     out: {}, // readouts for the display and tests (see computeForces)
@@ -102,15 +118,24 @@ export function computeForces(model, state, controls, dt = 0) {
 
   // Parasite drag of the whole aircraft, along the airflow, at the centre of gravity.
   const cdParasite = model.cd0 + comp.cd
-    + state.flaps * model.flaps.cd + (state.gearDown ? model.gearDrag : 0)
+    + state.flaps * model.flaps.cd + state.gearPos * model.gearDrag
     + clamp(controls.coolingFlaps ?? 0, 0, 1) * model.coolingDrag;
   const dragArea = cdParasite * model.wingArea + storeLoad(model, state);
   if (speed > 0.5) force = add(force, scale(vBody, (-qDyn * dragArea) / speed));
   // Compressibility tuck: nose-down pitching moment above the critical Mach number.
   moment = add(moment, vec(0, 0, comp.cm * qDyn * model.wingArea * model.chord));
 
+  // Wheels and crash points near the ground.
+  let ground = null;
+  if (state.pos.y < GROUND_CHECK_HEIGHT) {
+    ground = groundForces(model.undercarriage, state, controls, model.runway[state.surface] ?? model.runway.paved);
+    force = add(force, ground.force);
+    moment = add(moment, ground.moment);
+  }
+
   const wingCl = (parts.wingLeft.cl + parts.wingRight.cl) / 2;
   state.out = {
+    ground,
     air, vBody, speed, mach, qDyn, thrust, power: eng.power, rating: eng.rating, rpm: eng.rpm,
     alpha: Math.atan2(-vBody.y, vBody.x), beta: Math.asin(clamp(vBody.z / Math.max(speed, 1e-6), -1, 1)),
     wingCl, stalled: Math.max(parts.wingLeft.stalled, parts.wingRight.stalled), slip, torque, propOmega,
@@ -124,11 +149,15 @@ export function computeForces(model, state, controls, dt = 0) {
 /** Advance one fixed step dt (s). Changes `state`. */
 export function step(model, state, controls, dt) {
   if (state.crashed) return state;
-  // Flaps move at a finite rate; gear and dive flaps switch directly in Phase 1.
+  // Flaps and undercarriage move at a finite rate. The gear will not retract with weight on the
+  // wheels (the real aircraft had a safety switch or simply could not lift the weight).
   const flapTarget = clamp(controls.flaps, 0, 1);
   const flapStep = model.controls.flapRate * dt;
   state.flaps += clamp(flapTarget - state.flaps, -flapStep, flapStep);
-  state.gearDown = Boolean(controls.gearDown);
+  const weightOnWheels = state.sinceOnGround < WEIGHT_ON_WHEELS_DELAY;
+  const gearTarget = controls.gearDown || weightOnWheels ? 1 : 0;
+  const gearStep = dt / model.undercarriage.retractTime;
+  state.gearPos += clamp(gearTarget - state.gearPos, -gearStep, gearStep);
 
   const { force, moment, wingCl, propOmega } = computeForces(model, state, controls, dt);
   state.wingCl = wingCl;
@@ -150,6 +179,7 @@ export function step(model, state, controls, dt) {
   // Load factor felt by the pilot and the airframe: non-gravity force along body "up", in g.
   const nz = force.y / (state.mass * G0);
   checkStructure(model, state, nz);
+  updatePilot(state.pilot, nz, dt);
   state.out.nz = nz;
   state.out.sideG = force.z / (state.mass * G0); // sideways force, for the slip ball
 
@@ -157,12 +187,16 @@ export function step(model, state, controls, dt) {
   const fuelUsed = model.engine.sfc * state.out.power * dt;
   state.mass = Math.max(model.mass.empty, state.mass - fuelUsed);
 
-  // Phase 1 ground: a flat plane at height 0; touching it ends the flight.
-  if (state.pos.y <= 0) {
-    state.pos = vec(state.pos.x, 0, state.pos.z);
+  // Ground: the wheels carry the aircraft; anything else touching ends the flight.
+  const ground = state.out.ground;
+  state.onGround = Boolean(ground?.onGround);
+  state.sinceOnGround = state.onGround ? 0 : state.sinceOnGround + dt;
+  const crash = ground?.crash ?? (state.pos.y < 0 ? 'the aircraft struck the ground' : null);
+  if (crash) {
+    state.crashed = true;
+    state.crashReason = crash;
     state.vel = vec();
     state.omega = vec();
-    state.crashed = true;
   }
   state.time += dt;
   return state;
