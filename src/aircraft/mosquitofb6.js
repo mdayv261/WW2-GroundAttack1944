@@ -85,9 +85,10 @@ export const mosquitofb6 = {
   slipstream: {
     wingShare: estimate(0.3, 'Share of each half-wing in its propeller\'s slipstream: about the disc diameter over the half span, less the nacelle'),
     tailShare: estimate(0.15, 'The tailplane sits behind the fuselage, mostly outside the two slipstreams'),
+    swirlShare: estimate(0, 'The fin stands on the centre line, outside both propellers\' slipstreams (hubs 2.6 m out), so their swirl does not reach it; the shared figure is for a propeller on the nose (D40)'),
   },
   gear: {
-    tailwheel: estimate('castor', 'Castoring tailwheel; the Mosquito steered on the ground with differential brakes; not found in the sources read'),
+    tailwheel: sourced('castor', 'S26', 'Castoring tailwheel: the prototype\'s jammed and failed to castor; a Dowty castoring unit was fitted from mid-1941. Steered on the ground with the differential brakes'),
     cgHeight: estimate(1.9, 'Centre of gravity above the main-wheel contact, m; not found'),
     track: estimate(5.0, 'Main wheels under the engine nacelles; not found'),
   },

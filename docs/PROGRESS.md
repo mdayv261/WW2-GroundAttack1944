@@ -21,7 +21,7 @@ Read this at the start of every session.
 
 ## What Mike should test (Phase 3 exit)
 1. **Each new aircraft:** a runway start, take-off, circuit and landing.
-   - **P-38 and Me 262:** they have nosewheels. Keep straight with the brakes (button 12 with rudder) at low speed; the Me 262's rudder does nothing on the ground.
+   - **Mosquito, P-38 and Me 262:** their tail or nose wheels castor. Steer on the ground with the brakes: hold button 12 and push the rudder the way you want to go (D40). The Me 262's rudder does nothing on the ground (S47); the Mosquito's rudder takes hold as the take-off run builds speed.
 2. **Twin engine failure** (P-38 or Mosquito, air start):
    - press K until the readout says "throttle moves L", then L to stop the left engine;
    - hold the heading with right rudder and rudder trim;

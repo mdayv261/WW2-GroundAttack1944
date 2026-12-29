@@ -66,12 +66,12 @@ S-numbers in `docs/AIRCRAFT_DATA.md`. Units follow the aircraft's nation (D19).
 | Source | Check | Height | Conditions | Source value | Model | Error | Result |
 |---|---|---|---|---|---|---|---|
 | S13 | Level speed | 12000 ft | HJ.679, F.S. gear, +18 lb, drop tanks off **(calibration point: cd0)** | 368.0 mph | 368.0 mph | +0.0% | pass |
-| S13 | Level speed | 11900 ft | HJ.679, +18 lb, with drop tanks **(calibration point: dropTankDragArea)** | 363.0 mph | 363.0 mph | +0.0% | pass |
+| S13 | Level speed | 11900 ft | HJ.679, +18 lb, with drop tanks **(calibration point: dropTankDragArea)** | 363.0 mph | 363.0 mph | -0.0% | pass |
 | S13 | Level speed | 4700 ft | HJ.679, +18 lb, with drop tanks | 351.0 mph | 349.0 mph | -0.6% | pass |
 | S14 | Level speed | 12500 ft | HX.809, F.S. gear, +18 lb (stores not stated; clean assumed) | 363.0 mph | 370.2 mph | +2.0% | pass |
 | S14 | Level speed | 7200 ft | HX.809, +25 lb (150 grade fuel) | 369.0 mph | 378.4 mph | +2.5% | pass |
 | S14 | Level speed | 0 ft | HX.809, +25 lb (150 grade fuel) | 354.0 mph | 360.4 mph | +1.8% | pass |
-| S13 | Best climb rate | 10400 ft | HJ.679 climb, +9 lb, 2,850 rpm, drop tanks, 21,020 lb | 1740 ft/min | 1605 ft/min | -7.8% | pass |
+| S13 | Best climb rate | 10400 ft | HJ.679 climb, +9 lb, 2,850 rpm, drop tanks, 21,020 lb | 1740 ft/min | 1604 ft/min | -7.8% | pass |
 | S13 | Time to height | 20000 ft | HJ.679 climb, +9 lb, 2,850 rpm, drop tanks, 21,020 lb | 12.8 min | 14.0 min | +9.0% | pass |
 | S13 | Service ceiling | — | HJ.679 climb, +9 lb, 2,850 rpm, drop tanks, 21,020 lb | 29800 ft | 27934 ft | -6.3% | pass |
 | S26 | Stall (EAS) | — | Stall (Pilot's Notes; weight not stated, 20,000 lb assumed) | 120.0 mph | 115.1 mph | -4.1% | pass |
@@ -136,7 +136,7 @@ Left engine stopped, right engine at full climb-and-combat power, at 1,000 m, re
 | Aircraft | Best climb, feathered | Best climb, windmilling | Minimum control speed (windmilling, full power, sea level) |
 |---|---|---|---|
 | Lockheed P-38J-25 Lightning | 913 ft/min at 152.1 mph | 566 ft/min at 138.7 mph | 141.5 mph |
-| de Havilland Mosquito FB Mk VI | 271 ft/min at 152.1 mph | -47 ft/min at 134.2 mph | 134.5 mph |
+| de Havilland Mosquito FB Mk VI | 278 ft/min at 152.1 mph | -36 ft/min at 134.2 mph | 129.9 mph |
 | Messerschmitt Me 262 A-1a | 2.1 m/s at 346 km/h | no propeller (same) | 245 km/h |
 
 ## Summary
