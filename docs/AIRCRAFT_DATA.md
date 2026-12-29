@@ -36,7 +36,7 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | Typhoon Mk Ib | Sabre IIA, four-blade propeller | Wikipedia's top speed is for the Sabre IIA with a 4-blade propeller (S24) | Medium |
 | P-38J | J-25 (power-boosted ailerons, dive-recovery flaps) | The final 210 J models; both features from this block (S16, S25) | High |
 | Mosquito | FB Mk VI with Merlin 25s | A&AEE tested FB VIs with Merlin 25s (S13, S14); Pilot's Notes give Merlin 25 limits (S12) | Medium |
-| Bf 109 G-6 | G-6 with DB 605 A and MW 50 (the GL/C-E2 sheet's G-6 column is "2 × 10 min Methanol") | S6, dated 20 Aug 1944 | **Decision needed**: plain G-6 at 1.42 ata, or MW 50 |
+| Bf 109 G-6 | **G-6 with MW 50** (DB 605 A with MW 50, known as DB 605 AM) | RLM sheet's G-6 column "2 × 10 min Methanol" (S6, 20 Aug 1944); DB 605 AM up to 1,800 PS (S40) | **Decided** by the product owner, 29 Dec 2026 (D16) |
 | Fw 190 A-8 | BMW 801 D-2, with the March 1944 increased boost (1.58/1.65 ata) for fighters | S5. The C3-injection version was for fighter-bombers only | Medium |
 | Me 262 | A-1a, two Jumo 004 B | Product owner's choice. Historical role deviation recorded in DECISIONS.md D9 | Accepted |
 
@@ -150,7 +150,10 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | Max rpm, level and climb | 2800 rpm | 2800 U/min | S7 | medium | |
 | Max rpm in a dive | 3000 rpm | 3000 U/min | S7 | medium | S8 gives 2800 U/min in a dive. Disagreement to resolve |
 | Crankshaft rotation | left (anticlockwise), seen in the direction of flight | Drehsinn der Kurbelwelle: links | S7 | medium | Propeller direction after the reduction gear still to be confirmed |
-| MW 50 use | 2 × 10 min | Einsatzfall 2 × 10 min Methanol | S6 | medium | Small print on the scan. Power with MW 50 not yet found |
+| MW 50 use | 2 × 10 min | Einsatzfall 2 × 10 min Methanol | S6 | medium | Small print on the scan |
+| Engine with MW 50 | DB 605 AM (DB 605 A with MW 50) | "DB 605AM: 605A with MW-50 system, up to 1800 PS" | S40 | medium | |
+| Take-off and emergency power with MW 50 | 1324 kW | up to 1,800 PS for take-off | S40, S28 | medium | S28 gives the same 1,800 PS for the G-14 (the standardised G-6 with MW 50). Boost pressure (ata) and the power at full-throttle height with MW 50 are not yet found |
+| Fuel with MW 50 | C3 at first; B4 plus MW 50 from mid-1944 | "In mid-1944, the requirement for C3 was dropped and standard B4 fuel with MW-50 was used" | S40 | medium | |
 | Propeller | VDM 9-12087, 3 blades, 3.0 m | VDM 3,0 / 3 | S6, S10 | high | |
 | Internal fuel | 400 l | Kraftstoff 0,3 t = 400 l | S6 | medium | |
 | Max speed, combat power, sea level | 137.5 m/s | 495 km/h | S6 | medium | S10 (tropical G-6, fully equipped): 304-306 mph = 489-492 km/h |
@@ -387,7 +390,7 @@ Since D12 (Wikipedia allowed where other sources are lacking), every aircraft ha
 - outer-wing fuel.
 
 **Bf 109 G-6:**
-- MW 50 power;
+- MW 50 boost pressure (ata), and power and speed against height with MW 50;
 - the 1.42 ata clearance date;
 - the propeller rotation direction.
 
@@ -412,7 +415,7 @@ Since D12 (Wikipedia allowed where other sources are lacking), every aircraft ha
 1. **Me 262 role.** The KG 51 detachment (Einsatzkommando 51) flew fighter-bomber sorties from France between 20 July and about 30 August 1944, ending at Creil and Juvincourt (S31). NASM says about 30% of airframes were completed as A-2a fighter-bombers (S19). The game flies the A-1a as an interceptor: accepted deviation D9.
 2. **P-38J dive flaps.** Only the final 210 J models (J-25) had factory dive flaps. In March 1944, 200 dive-flap kits meant for P-38Js in Europe were lost when their transport was shot down in error (S25). Many P-38Js over France in mid-1944 probably lacked dive flaps. Modelling the J-25 gives them dive flaps: to be flagged as typical-or-not.
 3. **P-38J rockets.** All rocket evidence is for the P-38L in 1945 (S15, S25). Rockets on a J in mid-1944 would be a deviation.
-4. **Bf 109 G-6 emergency power.** 1.42 ata was restricted because of engine problems (S40) and "temporarily barred" in April 1943 (S7). MW 50 came into service in 1944 (S28), and the August 1944 RLM sheet lists the G-6 with MW 50 (S6). A choice is needed for June-August 1944.
+4. **Bf 109 G-6 emergency power.** 1.42 ata was restricted because of engine problems (S40) and "temporarily barred" in April 1943 (S7). MW 50 came into service in 1944 (S28), and the August 1944 RLM sheet lists the G-6 with MW 50 (S6). The game models the G-6 with MW 50 (D16). Not every G-6 over France in mid-1944 had MW 50; the G-14, the standardised G-6 with MW 50, "arrived in July 1944 at the invasion front over France" (S28).
 5. **Fw 190 A-8 boost.** In March 1944 the fighter boost increase was "not yet approved by Rechlin" (S5). The October 1944 Focke-Wulf table quotes it (S3). Whether it was in service by June-August 1944 still needs confirming.
 6. **WGr 21 rockets** were an anti-bomber weapon (S27). Proposed: leave them out (open question).
 7. **P-47D-30 dive flaps** (S17). The D-25 bubble-top had none. The game models the D-30 (D14). When the D-30 first reached France in 1944 is not yet sourced; if it was after August, this is a deviation to record.

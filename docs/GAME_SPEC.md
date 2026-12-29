@@ -25,7 +25,7 @@ All seven are flyable by the player and by the AI. Variants are confirmed in doc
 | Hawker Typhoon Mk Ib | Allied | 1 × Napier Sabre | 4 × 20 mm; 8 × 60 lb RP-3 OR 2 bombs up to 1,000 lb |
 | Lockheed P-38J Lightning | Allied | 2 × Allison V-1710, counter-rotating | nose 1 × 20 mm + 4 × .50 cal; bombs; rockets only if period-correct |
 | de Havilland Mosquito FB Mk VI | Allied | 2 × Merlin 25 | 4 × .303 + 4 × 20 mm; 2 × 500 lb internal + 2 × 500 lb under wings |
-| Messerschmitt Bf 109 G-6 | German | 1 × DB 605 A | 2 × MG 131, 1 × MG 151/20; optional gondolas |
+| Messerschmitt Bf 109 G-6 (MW 50; D16) | German | 1 × DB 605 A with MW 50 (DB 605 AM) | 2 × MG 131, 1 × MG 151/20; optional gondolas |
 | Focke-Wulf Fw 190 A-8 | German | 1 × BMW 801 D-2 | 2 × MG 131, 4 × MG 151/20 |
 | Messerschmitt Me 262 A-1a | German | 2 × Jumo 004 B | 4 × MK 108 |
 

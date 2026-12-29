@@ -139,3 +139,12 @@ AI pilot ────────────────────┘        
   - how fast the vision effects build up and recover (greying before full blackout, and time at g);
   - whether the AI pilots get the same effects. The default is yes, because the AI must follow the same rules as the player (D3).
 - **To check:** whether any P-47 or P-38 units over France already used early g-suits in mid-1944. If so, the no-g-suit rule is a deliberate simplification to record.
+
+## D16. Bf 109 G-6 with MW 50 (29 Dec 2026, Phase 0, product owner)
+- **Decision:** the game models the Bf 109 G-6 with MW 50 methanol-water injection (the DB 605 A with MW 50, known as the DB 605 AM).
+- **Sources:**
+  - **Use:** 2 × 10 minutes of MW 50 per sortie (S6, RLM sheet of 20 Aug 1944);
+  - **Power:** up to 1,800 PS for take-off and emergency (S40);
+  - **Speeds:** 570 km/h at sea level and 650 km/h at full-throttle height (S6).
+- **Historical note:** not every G-6 over France in June-August 1944 had MW 50. The G-14, the standardised G-6 with MW 50, reached the invasion front in July 1944 (S28). The game's G-6 therefore represents the better-equipped aircraft of that summer.
+- **Still to find:** the MW 50 boost pressure (ata), and the power and speed against height with MW 50. These are needed for Phase 1 validation.

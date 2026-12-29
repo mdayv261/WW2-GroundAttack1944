@@ -33,7 +33,7 @@ Read this at the start of every session.
 - **Build:** `npm run build` makes a 524 KB site.
 
 ## Phase 0: left
-1. **Variant decisions** (Questions 1-2).
+1. **Variant decisions:** done (D14, D16).
 2. **Smaller gaps.** These are listed in AIRCRAFT_DATA.md "Open research gaps": dive and g limits for the Allied fighters, rounds per gun for the P-47, Mosquito and Me 262, and the P-38J engine ratings. They can be filled at the start of Phase 1 or Phase 3, when each aircraft is built.
 3. **Exit check.** "Every figure sourced; test runs" is now met: every recorded figure has a source, and the 218 tests pass.
 
@@ -45,11 +45,12 @@ Read this at the start of every session.
 
 ## Decided 29 Dec 2026
 - **P-47:** the D-30 with dive-recovery flaps (D14).
+- **Bf 109 G-6:** with MW 50 boost (D16).
 - **G limits:** each airframe has its own structural limit (P-47D-30: -5/+12 g); pilots have no g-suit, so +6 g blackout and -2 g redout (D15).
 
 ## Questions for Mike
 1. ~~P-47D variant~~ **Decided:** the D-30 with dive-recovery flaps (D14).
-2. **Bf 109 G-6 engine.** Should it be the plain G-6 at 1.42 ata, or the G-6 with MW 50 (the August 1944 RLM sheet lists the G-6 with 2 × 10 min methanol)?
+2. ~~Bf 109 G-6 engine~~ **Decided:** the G-6 with MW 50 (D16).
 3. **P-38J rockets.** Leave them off, or offer them as a flagged deviation? The rocket evidence is from 1945 (P-38L).
 4. **German WGr 21 rockets.** These were anti-bomber weapons. Leave them off, or offer them as a flagged option?
 5. **Display units.** Should the default follow the aircraft's nation (Allied mph/ft, German km/h/m, as in Battle of Britain), or be one global setting?
