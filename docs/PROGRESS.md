@@ -46,7 +46,11 @@ Read this at the start of every session.
 
 ## Phase 1: left
 - **Mike's browser check.**
-- **First publication:** approved (D31); see the release notes below for the result.
+- **First publication (29 Dec 2026):** done.
+  - Repository: https://github.com/mdayv261/WW2-GroundAttack1944 (public).
+  - Live game: https://mdayv261.github.io/WW2-GroundAttack1944/
+  - GitHub Actions run 52492745561 tested, built and deployed. The live page serves the same build as the local one (index-DEH7_cyT.js) and was checked in Chrome: it flies, with no console errors.
+  - GitHub gives a notice (not a failure) that its standard actions move from Node.js 20 to 24.
 
 ## Phase 1: known issues
 - **Spin direction.** With right rudder, the P-47 and Bf 109 sometimes spin left: the left wing stalls first and its roll wins. Recovery works when the rudder opposes the actual rotation. To review with the Phase 2 handling work.
