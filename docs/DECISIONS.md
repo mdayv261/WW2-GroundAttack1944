@@ -245,3 +245,13 @@ AI pilot ────────────────────┘        
 ## D31. First publication (29 Dec 2026, product owner)
 - **Approved:** Mike approved creating the public repository `mdayv261/WW2-GroundAttack1944` and the first push, which publishes the game to GitHub Pages through the deploy workflow.
 - **Later pushes:** each later push still needs his go-ahead.
+
+## D32. Me 262 A-1 Pilot's Handbook added as source S47 (29 Dec 2026)
+- **The source:** Mike supplied the USAAF Air Materiel Command's "Me 262 A-1 Pilot's Handbook" (Wright Field report F-SU-1111-ND, 10 January 1946). It is a US translation of the German handbook, made for the captured aircraft. All 18 pages were read.
+- **Status:** a period pilot's handbook, so it ranks above Wikipedia and the game website.
+- **Disagreements it resolves:**
+  - length 10.59 m (NASM's 12.1 m is not used);
+  - normal take-off weight 6,474 kg (agrees with Wikipedia).
+- **What it adds for Phase 3:** engine time limits, jet throttle-handling rules, speed limits, stall, single-engine and climb speeds.
+- **The PDF itself is not put in the repository:** it is Mike's copy, kept in his Downloads folder. AIRCRAFT_DATA.md cites it by title and report number.
+- **Not to be confused with German service limits:** its "no spins, no aerobatics, no high-speed dives" were US test restrictions on captured aircraft. The game models the physics and does not forbid these.

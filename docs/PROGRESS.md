@@ -52,6 +52,9 @@ Read this at the start of every session.
   - GitHub Actions run 52492745561 tested, built and deployed. The live page serves the same build as the local one (index-DEH7_cyT.js) and was checked in Chrome: it flies, with no console errors.
   - GitHub gives a notice (not a failure) that its standard actions move from Node.js 20 to 24.
 
+## Added after Phase 1
+- **Me 262 A-1 Pilot's Handbook** (USAAF, Wright Field, 10 Jan 1946), supplied by Mike: recorded as S47 (D32). It settles the Me 262's length and weight, and gives the engine limits, jet throttle rules, speed limits, stall, single-engine and climb speeds for Phase 3.
+
 ## Phase 1: known issues
 - **Spin direction.** With right rudder, the P-47 and Bf 109 sometimes spin left: the left wing stalls first and its roll wins. Recovery works when the rudder opposes the actual rotation. To review with the Phase 2 handling work.
 - **Slow left roll.** Hands-off at cruise all four roll slowly left (about 1-2° per second). The pilot holds a touch of right stick; rudder and aileron trim come in Phase 2.

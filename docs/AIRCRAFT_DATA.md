@@ -90,6 +90,7 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | S44 | War Thunder wiki, "Typhoon Mk Ib", game version 2.63, read 29 Dec 2026 (first of four values: Realistic, fully upgraded) | https://wiki.warthunder.com/unit/typhoon_mk1b | Game website: last resort, always `estimate` (D13) |
 | S45 | War Thunder wiki, "Bf 109 G-6", read 29 Dec 2026 (Realistic, fully upgraded) | https://wiki.warthunder.com/unit/bf-109g-6 | Game website: last resort, always `estimate` (D13) |
 | S46 | War Thunder wiki, "Fw 190 A-8", read 29 Dec 2026 (Realistic, fully upgraded) | https://wiki.warthunder.com/unit/fw-190a-8 | Game website: last resort, always `estimate` (D13) |
+| S47 | HQ Air Materiel Command, Wright Field, Summary Report F-SU-1111-ND, "Me 262 A-1 Pilot's Handbook" (F. D. Van Wart), 10 Jan 1946; pp. 95-108, 18 pages. A US translation of the German handbook, made for the captured aircraft; this copy is retyped | Copy supplied by the product owner (Manual_Me_262A-1.pdf); not published | Period pilot's handbook (official USAAF report; retyped copy) |
 
 ## Focke-Wulf Fw 190 A-8
 
@@ -304,30 +305,56 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 
 | Quantity | SI value | Original figure | Source | Confidence | Notes |
 |---|---|---|---|---|---|
-| Wing span | 12.5 m | 12.5 m (40 ft 11 in) | S19, S30 | high | Wikipedia: 12.6 m |
-| Length | 10.6 m | 10.6 m | S30 | medium | NASM gives 12.1 m (39 ft 9 in, S19), which disagrees by 14%. To resolve; Wikipedia's figure is from Messerschmitt data |
-| Height | 3.5 m | 3.5 m | S30 | medium | NASM: 3.8 m (S19) |
+| Wing span | 12.5 m | 41 ft (handbook); 12.5 m (NASM) | S47, S19, S30 | high | Wikipedia: 12.6 m |
+| Length | 10.59 m | overall length 34 ft 9 in | S47, S30 | high | The handbook agrees with Wikipedia's 10.6 m. NASM's 12.1 m (S19) is not used |
+| Height (fin above ground) | 3.45 m | 11 ft 4 in | S47, S30 | high | Wikipedia 3.5 m. NASM 3.8 m (S19) |
 | Wing area | 21.0 m² | 226 sq ft | S18, S30 | high | Wikipedia: 21.7 m² |
 | Aspect ratio | 7.5 | 7.5 | S18 | medium | |
-| All-up weight (no ammunition) | 6681 kg | 14,730 lbs | S18 | medium | NASM gross 6,010 kg (S19): 10% lower. To resolve |
+| Normal take-off gross weight | 6474 kg | 14,272 lb: 10,154 lb basic plus 4,118 lb fuel, pilot and ballast | S47, S30 | high | Wikipedia gross 6,473 kg. RAE flew 14,730 lb without ammunition (S18). NASM's 6,010 kg (S19) is not used |
+| Basic (empty) weight | 4606 kg | 10,154 lb | S47 | medium | Wikipedia's empty 3,795 kg is lower; RAE "tanks empty" 11,120 lb includes more equipment |
 | Weight with tanks empty | 5044 kg | 11,120 lbs | S18 | medium | NASM empty weight 4,419 kg (S19) |
 | Engines | 2 × Junkers Jumo 004 B | Jumo 004B axial flow | S18, S19 | high | |
 | Static thrust, each | 8.8 kN | RAE: 2000 lb nominal; Wikipedia: 1,980 lbf (Jumo 004B-1) | S18, S30, S33 | high | Jumo article: B-0 1,848 lbf at 8,700 rpm; B-1 1,984 lbf |
 | Engine life | 10-25 hours | "life of only 10–25 hours, perhaps twice this in the hands of a careful pilot" | S33 | medium | |
 | Throttle response | sluggish; moving the throttle too quickly overheats the turbine | "sluggish throttle response … too much fuel could be injected … by moving the throttle too quickly" | S33, S19 | high | Basis for the slow-throttle and flame-out model |
-| Internal fuel | 2000 l | two 900 l tanks plus a 200 l ventral tank; J2 fuel | S30 | medium | Endurance 60-90 minutes |
+| Internal fuel | 2479 l | front main 240 gal, rear main 204 gal, front auxiliary 53 gal (200 l), rear auxiliary 158 gal (600 l); total 655 gal | S47 | medium | US gallons (the handbook pairs 53 gal with 200 l). Wikipedia gives 2,000 l (S30) |
+| Endurance | 45-90 min | 45-50 min below 10,000-12,000 ft; 60-90 min above 12,000 ft | S47, S30 | high | |
 | Weights (Wikipedia) | empty 3795 kg, gross 6473 kg, max 7130 kg | as printed | S30 | medium | RAE all-up weight 6681 kg without ammunition (S18) |
 | Service ceiling | 11450 m | 11,450 m | S30 | medium | |
-| Max engine speed | 8700 rpm | 8700 R.P.M. maximum | S18 | medium | Nozzle bullet moves above 8000 rpm or 300 mph ASI |
+| Max engine speed | 8700 rpm | 8700 R.P.M. maximum | S18, S47 | high | Nozzle bullet moves above 8000 rpm or 300 mph ASI (S18) |
+| Engine ratings | take-off 8700 ± 200 rpm, 5 min; military 8700 ± 200 rpm, 10 min; maximum continuous 8400 rpm (90%) | as printed | S47 | medium | Time limits for the game's engine timers |
+| Exhaust temperature limit | 650 °C | 650 Degree Celsius | S47 | medium | |
+| Throttle handling (handbook) | open very slowly to 7000 rpm; below 6000 rpm advance slowly to 7000 before opening wide; move throttles slowly in flight | "By opening throttles too fast up to 7000 rpm there is danger of causing cavitations in one of the compressor stages" | S47 | medium | Basis for the Phase 3 compressor-stall model |
+| Flame-out causes | throttle pulled back beyond idle; fuel stoppage; insufficient injection pressure at high altitude | as printed | S47 | medium | Throttle stops prevent accidental full closing |
+| Air restart limit | below 4 km, at 300 km/h | "Do not start above 4 km (13000 ft) because of fire hazard"; reduce airspeed to 300 km/h | S47 | medium | |
+| Taxiing | 4000-6000 rpm; rudder ineffective, steer with brakes | as printed | S47 | medium | Phase 2 ground handling |
 | Thrust lapse with height | proportional to (p/T)^n, n = 2 at top speed, 1.4 in the climb | as printed | S18 | medium | |
 | Profile drag at 100 ft/s | 295 N | 66 lb (66.3 estimated) | S18 | medium | Useful for drag calibration |
 | Max level speed, sea level | about 218 m/s | about 488 mph (read from Fig. 1) | S18 | medium | Read from a graph, ±5 mph |
 | Max level speed, best height | about 237 m/s at about 6700-7300 m | about 530 mph at 22,000-24,000 ft (Fig. 1) | S18 | medium | NASM: 870 km/h (540 mph), height not stated |
+| Max level speed (handbook) | 230.6 m/s | 830 km/h (515 mph) | S47 | medium | Height not stated. 3% below RAE's 853 km/h |
+| Cruising speed | 208.3 m/s | 750 km/h (465 mph) | S47 | medium | |
+| Maximum allowable airspeed | 263.9 m/s IAS | 950 km/h (590 mph) | S47 | medium | Reached in a 20-30° dive |
+| Compressibility | at 950-1000 km/h controls lose effect; some aircraft drop a wing and dive, others dive gradually | as printed | S47 | medium | Basis for the Phase 3 critical Mach number |
+| Stall, full fuel, wheels and flaps down | 56.1 m/s | 202 km/h (125 mph) | S47 | medium | Stall range 180-202 km/h. Phase 3 validation target |
+| Take-off speed, full load | 50.0-56.1 m/s | 180-202 km/h | S47 | medium | |
+| Landing approach | 69.4 m/s | 250 km/h (155 mph) | S47 | medium | |
+| Minimum single-engine speed | 72.2 m/s | 260 km/h (160 mph) | S47 | medium | Turn only towards the good engine below this |
+| Speed on one engine | 125-139 m/s | 450-500 km/h; best above 3 km | S47 | medium | Phase 3 engine-out check |
+| Best climbing speeds (true) | 125 / 139 / 153 / 167-181 m/s | 450 km/h to 4 km; 500 km/h 4-6 km; 550 km/h 6-8 km; 600-650 km/h 8-10 km | S47 | medium | The German airspeed indicator reads true airspeed above 400 km/h |
+| Gear-down speed limit | 111.1 m/s | do not lower above 400 km/h (248 mph) | S47 | medium | The nose rises sharply as the gear starts down |
+| Undercarriage drag | nose wheel down: 181-194 m/s; all gear down: 125-139 m/s | "405 to 435 mph … nose wheel is still down"; "280 to 310 mph … entire landing gear is still down" | S47 | medium | Speeds reached with the gear stuck down: usable to fit the gear drag |
+| Flaps | Handley-Page type, 0-50°; 20° for take-off | as printed | S47 | medium | |
+| Leading-edge slots | open automatically at 450 km/h in a climb or turn, 300 km/h in a glide | as printed | S47 | medium | Phase 3 |
+| Trim | whole tailplane moved by an electric motor; normal setting 0 to +1°, +2 to +3° with the auxiliary tank full; rudder tab adjustable in flight; aileron tabs ground-adjustable | as printed | S47 | medium | A small movement has a large effect, so it is not to be used entering or pulling out of a dive |
+| Centre of gravity limits | 18.5% to 30% of the mean chord; mean chord 76.06 in (1.932 m) | as printed | S47 | medium | Past 30% the aircraft becomes unstable in pitch and stalls in a turn |
+| Take-off distance (concrete) | 1143-1326 m with 475 gal; 1326-1509 m with 528 gal | 3,750-4,350 ft; 4,350-4,950 ft | S47 | medium | Grass: 4,350-5,250 ft and 4,950-5,850 ft |
 | Rate of climb, sea level | about 16.8 m/s | about 3,300 ft/min (Fig. 1) | S18 | medium | About 2,000 ft/min at 15,000 ft |
 | Guns | 4 × 30 mm MK 108 | "four 30-mm cannons" | S19, S30 | high | Rounds per gun not yet found |
 | Max speed (Wikipedia) | 250 m/s | 900 km/h | S30 | medium | Height not stated. RAE measured about 530 mph (853 km/h) (S18) |
 | KG 51 in France, 1944 | in France from 20 Jul 1944; Creil by 15 Aug; Juvincourt about 27 Aug; back in Germany 30 Aug | "sent to France as Einsatzkommando 51 on 20 July. It retreated to Creil by 15 August and twelve days later to Juvincourt" | S31 | medium | Fighter-bomber detachment. Supports the accepted deviation D9 |
-| Throttle handling | Slow, careful throttle movement needed to avoid compressor stall | "as long as the pilot used care in moving the throttles to avoid an engine compressor stall" | S19 | medium | |
+| Throttle handling | Slow, careful throttle movement needed to avoid compressor stall | "as long as the pilot used care in moving the throttles to avoid an engine compressor stall" | S19, S47 | high | The handbook gives the same warning |
+| Restrictions on the captured aircraft | no spins, no aerobatics, no high-speed dives; stalls good, with no tendency to spin | as printed | S47 | medium | US test restrictions for captured aircraft, not German service limits. The game models the physics and does not forbid these |
 
 ## Hawker Typhoon Mk Ib
 
@@ -459,10 +486,10 @@ Since D12 (Wikipedia allowed where other sources are lacking), every aircraft ha
 - the full-throttle height and power at emergency and increased boost (estimated).
 
 **Me 262 A-1a:**
-- rounds per MK 108;
-- Mach limit;
-- take-off run and landing speed;
-- resolving the length disagreement (10.6 m against NASM's 12.1 m).
+- rounds per MK 108 (the handbook's armament section says "not applicable": its aircraft were unarmed);
+- the exact critical Mach number (the handbook gives the effects at 950-1000 km/h);
+- the height of the 830 km/h maximum speed;
+- the Jumo 004 B's acceleration time from idle to full speed.
 
 **Weapons:**
 - .303 Browning (the Wikipedia article could not be fetched; Wikipedia's rate limit was hit);
