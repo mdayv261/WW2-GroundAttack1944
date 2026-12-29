@@ -23,10 +23,10 @@ All seven are flyable by the player and by the AI. Variants are confirmed in doc
 |---|---|---|---|
 | Republic P-47D-30 Thunderbolt (bubble canopy, dive-recovery flaps; D14) | Allied | 1 × P&W R-2800 | 8 × .50 cal; bombs; air-to-ground rockets (M8) |
 | Hawker Typhoon Mk Ib | Allied | 1 × Napier Sabre | 4 × 20 mm; 8 × 60 lb RP-3 OR 2 bombs up to 1,000 lb |
-| Lockheed P-38J Lightning | Allied | 2 × Allison V-1710, counter-rotating | nose 1 × 20 mm + 4 × .50 cal; bombs; rockets only if period-correct |
+| Lockheed P-38J-25 Lightning | Allied | 2 × Allison V-1710, counter-rotating | nose 1 × 20 mm + 4 × .50 cal; bombs; M8 rockets in M10 triple tubes (accepted deviation, D17) |
 | de Havilland Mosquito FB Mk VI | Allied | 2 × Merlin 25 | 4 × .303 + 4 × 20 mm; 2 × 500 lb internal + 2 × 500 lb under wings |
-| Messerschmitt Bf 109 G-6 (MW 50; D16) | German | 1 × DB 605 A with MW 50 (DB 605 AM) | 2 × MG 131, 1 × MG 151/20; optional gondolas |
-| Focke-Wulf Fw 190 A-8 | German | 1 × BMW 801 D-2 | 2 × MG 131, 4 × MG 151/20 |
+| Messerschmitt Bf 109 G-6 (MW 50; D16) | German | 1 × DB 605 A with MW 50 (DB 605 AM) | 2 × MG 131, 1 × MG 151/20; optional gondolas; no rockets (D18) |
+| Focke-Wulf Fw 190 A-8 | German | 1 × BMW 801 D-2 | 2 × MG 131, 4 × MG 151/20; no rockets (D18) |
 | Messerschmitt Me 262 A-1a | German | 2 × Jumo 004 B | 4 × MK 108 |
 
 Accepted historical deviation: in France in mid-1944 the Me 262 flew mainly as a fighter-bomber.
@@ -42,7 +42,8 @@ Here it is an interceptor (docs/DECISIONS.md D9).
 ### 4.2 German player: interception
 - Objective: shoot down the Allied fighter-bombers, preferably before they hit their targets.
 - AI Allied aircraft fly real attack runs on the ground targets.
-- Flow: briefing → scramble or air start → vectoring calls from ground control (bearing, distance, height) → intercept → return or end mission.
+- Flow: briefing → scramble or air start → vectoring calls from ground control in German (bearing, distance, height; D20) → intercept → return or end mission.
+- The attackers are lone fighter-bombers with no escort (D21).
 - Success: attackers shot down or driven off before the targets are destroyed.
 
 ### 4.3 Menu options
@@ -136,7 +137,7 @@ Here it is an interceptor (docs/DECISIONS.md D9).
 - **Controls:** keyboard, mouse and Logitech Extreme 3D Pro joystick, all rebindable.
 - **Views:** cockpit, chase, free look, target view and weapon-release view.
 - **Instruments:** cockpit instruments and an optional HUD.
-- **Units:** selectable, mph and feet or km/h and metres.
+- **Units:** follow the aircraft's nation by default (Allied mph/ft, US in Hg, British lb/sq in boost; German km/h/m/ata), with a menu override (D19).
 - **Sound:** synthesised engines, guns, rockets, bombs and warnings.
 - **Sky:** blue sky, sun, and scattered fair-weather and altocumulus cloud.
 - **Models:** low-polygon models and scenery built in code. 1944 markings, with Allied invasion stripes from June 1944.

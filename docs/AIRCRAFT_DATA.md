@@ -174,7 +174,7 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | Engine cannon | 1 × MG 151/20, 200 rounds | 1x MG 151; "with 200 rpg" | S6, S11, S27 | high | Rounds from Wikipedia only (medium). G-6/U4: MK 108 with 65 rounds instead (S27) |
 | Underwing gondolas (optional) | 2 × MG 151/20, 135 rounds each | 2 x M.G. 151/20 m.m. cannon in under-wing gondolas; "with 135 rpg" | S11, S27 | medium | Speed loss about 7 mph (S10) |
 | Under-fuselage store | 250 kg bomb, 4 × 50 kg bombs or 300 l drop tank | "A 250 K.G. bomb may be carried … in place of the fuel tank" | S11, S27 | high | |
-| WGr 21 rockets (optional) | 2 × 21 cm | "2 × 21 cm Wfr. Gr. 21 rockets (G-6 with BR21)" | S27 | medium | Anti-bomber weapon (open question) |
+| WGr 21 rockets (optional) | 2 × 21 cm | "2 × 21 cm Wfr. Gr. 21 rockets (G-6 with BR21)" | S27 | medium | Anti-bomber weapon. Not offered in the game (D18) |
 | MW 50 in service | 1944 | "MW 50 power boost in 1944"; G-6/R2 "with MW 50" | S28 | medium | Supports S6. Power with MW 50 for the G-6 still not found (Wikipedia's 1,800 PS is in the G-14 paragraph) |
 | Why 1.42 ata was restricted | piston scaling, pre-ignition and detonation | "the primary reason that the full 1.42 ata manifold pressure was not permitted" | S40 | medium | Clearance date still not found |
 
@@ -239,6 +239,7 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | Power-boosted ailerons | from P-38J-25 | "installed in all Lightnings beginning with version J-25" | S16, S25 | high | Museum record; Wikipedia agrees (hydraulically boosted) |
 | Dive-recovery flaps | fitted 1944 | "Lockheed installed dive recovery flaps under each wing in 1944" | S16 | high | Block not stated by NASM |
 | Guns | 4 × .50 cal, 500 rounds each; 1 × 20 mm Hispano M2, 150 rounds | manual: "Three hundred to 500 rounds … 150 rounds for the cannon"; Wikipedia: 500 rpg and 150 rounds | S15, S25 | high | Manual allows 300-500 per machine gun |
+| Rocket fit in the game (D17) | 4 × M10 triple-tube launchers with M8 4.5 in rockets (12 rockets) | "4× M10 three-tube 4.5 in (112 mm) M8 rocket launchers" | S25 | medium | Listed for the P-38L. Fitted to the game's P-38J-25 by the product owner's decision: a recorded deviation (D17) |
 | Stores (1945 manual) | 2 bombs up to 907 kg each; 10 rockets | "2 bombs up to 2000 lbs each"; "Installations to carry 10 rockets" | S15, S25 | medium | 1945 (P-38L). Wikipedia's P-38L list adds 4 × M10 triple-tube M8 launchers or 10 HVARs. Not evidence for rockets on a J in mid-1944 |
 
 ## Republic P-47D Thunderbolt
@@ -414,10 +415,10 @@ Since D12 (Wikipedia allowed where other sources are lacking), every aircraft ha
 
 1. **Me 262 role.** The KG 51 detachment (Einsatzkommando 51) flew fighter-bomber sorties from France between 20 July and about 30 August 1944, ending at Creil and Juvincourt (S31). NASM says about 30% of airframes were completed as A-2a fighter-bombers (S19). The game flies the A-1a as an interceptor: accepted deviation D9.
 2. **P-38J dive flaps.** Only the final 210 J models (J-25) had factory dive flaps. In March 1944, 200 dive-flap kits meant for P-38Js in Europe were lost when their transport was shot down in error (S25). Many P-38Js over France in mid-1944 probably lacked dive flaps. Modelling the J-25 gives them dive flaps: to be flagged as typical-or-not.
-3. **P-38J rockets.** All rocket evidence is for the P-38L in 1945 (S15, S25). Rockets on a J in mid-1944 would be a deviation.
+3. **P-38J rockets.** All rocket evidence is for the P-38L in 1945 (S15, S25). The game gives the P-38J-25 M8 rockets in M10 triple tubes by the product owner's decision: an accepted deviation, D17.
 4. **Bf 109 G-6 emergency power.** 1.42 ata was restricted because of engine problems (S40) and "temporarily barred" in April 1943 (S7). MW 50 came into service in 1944 (S28), and the August 1944 RLM sheet lists the G-6 with MW 50 (S6). The game models the G-6 with MW 50 (D16). Not every G-6 over France in mid-1944 had MW 50; the G-14, the standardised G-6 with MW 50, "arrived in July 1944 at the invasion front over France" (S28).
 5. **Fw 190 A-8 boost.** In March 1944 the fighter boost increase was "not yet approved by Rechlin" (S5). The October 1944 Focke-Wulf table quotes it (S3). Whether it was in service by June-August 1944 still needs confirming.
-6. **WGr 21 rockets** were an anti-bomber weapon (S27). Proposed: leave them out (open question).
+6. **WGr 21 rockets** were an anti-bomber weapon (S27). Left out of the game (D18).
 7. **P-47D-30 dive flaps** (S17). The D-25 bubble-top had none. The game models the D-30 (D14). When the D-30 first reached France in 1944 is not yet sourced; if it was after August, this is a deviation to record.
 8. **Typhoon tail failures** continued despite Mod 286 "right up to the end" (S24). A rare structural-failure risk could be modelled, or left out.
 9. **Wikipedia specifications are sometimes for a neighbouring variant:** P-47D-40, P-38L and Mosquito B Mk XVI. Only figures that carry over (wing, dimensions, guns) are used from those, each marked as a close variant.

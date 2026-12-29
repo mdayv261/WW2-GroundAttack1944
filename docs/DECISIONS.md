@@ -85,7 +85,7 @@ AI pilot ────────────────────┘        
 
 ## D8. Repository (29 Dec 2026, Phase 0, product owner)
 - **Public repository:** `mdayv261/WW2-GroundAttack1944` is public, so free GitHub Pages can publish it.
-- **Not yet visible:** on 29 Dec 2026 the signed-in GitHub account (mdayv261) could not see this repository. The name is to be confirmed before the first push.
+- **Not yet created:** on 29 Dec 2026 the repository did not exist yet. The name was chosen later the same day (D23).
 - **Not pushed:** nothing has been pushed.
 
 ## D9. Me 262 as an interceptor over France (29 Dec 2026, Phase 0, accepted deviation)
@@ -148,3 +148,39 @@ AI pilot ────────────────────┘        
   - **Speeds:** 570 km/h at sea level and 650 km/h at full-throttle height (S6).
 - **Historical note:** not every G-6 over France in June-August 1944 had MW 50. The G-14, the standardised G-6 with MW 50, reached the invasion front in July 1944 (S28). The game's G-6 therefore represents the better-equipped aircraft of that summer.
 - **Still to find:** the MW 50 boost pressure (ata), and the power and speed against height with MW 50. These are needed for Phase 1 validation.
+
+## D17. P-38J-25 carries rockets (29 Dec 2026, Phase 0, product owner, accepted deviation)
+- **Decision:** the P-38J-25 can carry rockets: 4 × M10 triple-tube launchers with M8 4.5 in rockets (12 rockets), as listed for the P-38L (S25).
+- **Why it is a deviation:** every source found puts rockets on the P-38L in 1945 (S15, S25), not on the P-38J in mid-1944.
+- **Choice of rocket:** the M8, not the HVAR. The M8 was in use on P-47s in mid-1944 (S23), so it is the more period-like rocket. The P-38L's alternative of 10 HVARs is not offered.
+
+## D18. No German air-to-air rockets (29 Dec 2026, Phase 0, product owner)
+- **Decision:** the WGr 21 (21 cm) rocket is not offered on the Bf 109 G-6 or the Fw 190 A-8.
+- **Why:** it was an anti-bomber weapon (S27), and the game's targets are single-engined fighter-bombers and twins without escort.
+
+## D19. Display units follow the aircraft's nation (29 Dec 2026, Phase 0, product owner)
+- **Allied aircraft:** mph, feet and ft/min. Manifold pressure in in Hg for US aircraft and boost in lb/sq in for British aircraft.
+- **German aircraft:** km/h, metres and m/s. Manifold pressure in ata.
+- **Override:** the menu option to change units is kept (spec: "units selectable"), but the default follows the aircraft.
+- **Internally:** SI throughout (D5).
+
+## D20. German ground control speaks German (29 Dec 2026, Phase 0, product owner)
+- **Decision:** the vectoring calls (bearing, distance, height of the attackers) are in German.
+- **To design in Phase 7:**
+  - the exact period phrasing, with a source to be found;
+  - whether calls are spoken (the browser's built-in German speech voice) or shown as radio text, or both;
+  - whether an optional English translation line is offered. Mike to decide then.
+
+## D21. No escorts (29 Dec 2026, Phase 0, product owner)
+- **Decision:** Allied attackers fly as lone fighter-bombers with no fighter escort. The menu's "number of AI aircraft" (1, 2 or 4) sets how many attackers there are.
+- **Both sides:** when Mike flies Allied, the opponents are the German interceptors (1, 2 or 4); there is no escort on his side either.
+
+## D22. Map download and tools approved for Phase 4 (29 Dec 2026, product owner)
+- **Approved:**
+  - about 1.8 GB of OpenStreetMap regional extracts (nine Geofabrik regions) and about 130 MB of Copernicus GLO-90 elevation, downloaded once into `data/raw/` and never committed;
+  - installing `osmium-tool` and `gdal` with Homebrew for the map pipeline.
+- **Scope:** this approval covers Phase 4 as described in docs/MAP_DATA.md. A larger download, or a different data set, is asked again.
+
+## D23. Repository name (29 Dec 2026, product owner)
+- **Name:** `mdayv261/WW2-GroundAttack1944`, public. This matches the brief's live address (https://mdayv261.github.io/WW2-GroundAttack1944/) and the build setting in `vite.config.js`.
+- **Not created yet.** Creating the repository on GitHub, and every push, still need Mike's go-ahead at the time (CLAUDE.md). This replaces the note in D8.

@@ -84,6 +84,6 @@ Positions and layouts come from historical sources in Phase 4. Possible sources:
 
 ## Open questions
 1. **Exact Copernicus credit wording** is to be copied from the licence document.
-2. **Processing tools.** GDAL and osmium are not installed on this Mac. Phase 4 needs either a Node-only pipeline (slower, nothing to install) or a Homebrew install of `osmium-tool` and `gdal` (Mike's approval needed).
-3. **Download choice:** the nine regional extracts (about 1.8 GB) or the whole of France (4.9 GB). Recommendation: the regional extracts.
+2. **Processing tools.** Decided: install `osmium-tool` and `gdal` with Homebrew in Phase 4 (approved, D22).
+3. **Download choice.** Decided: the nine regional extracts (about 1.8 GB) plus Copernicus GLO-90 (about 130 MB), approved for Phase 4 (D22).
 4. **Source for 1944 railways.** Preferred: public-domain wartime maps (US Army Map Service and GSGS series) held by university map libraries. IGN "Remonter le temps" historical maps are viewable but may not be licensed for reuse.

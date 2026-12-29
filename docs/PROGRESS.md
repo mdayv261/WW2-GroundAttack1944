@@ -41,23 +41,23 @@ Read this at the start of every session.
 - **Missing archive documents.** wwiiaircraftperformance.org returns "not found" for its P-47, P-38 and Typhoon pages and files.
 - **Blocked museum sites.** The NMUSAF site blocks automated reading (403). The RAF Museum's collection pages were not found at the expected addresses.
 - **Vitest warning.** Vitest prints a warning that Node 25 is not on its list. Tests run correctly, and the deploy uses Node 24.
-- **Repository not visible.** The GitHub repository `mdayv261/WW2-GroundAttack1944` is not visible to the signed-in account (D8).
+- **Repository not created.** The GitHub repository is not created yet; its name is chosen (D23). Creating it and pushing need Mike's go-ahead.
 
 ## Decided 29 Dec 2026
+- **P-38J-25 rockets** included (D17); **no WGr 21** (D18); **units by nation** (D19); **German ground control in German** (D20); **no escorts** (D21); **map download approved** (D22); **repository name** chosen (D23).
 - **P-47:** the D-30 with dive-recovery flaps (D14).
 - **Bf 109 G-6:** with MW 50 boost (D16).
 - **G limits:** each airframe has its own structural limit (P-47D-30: -5/+12 g); pilots have no g-suit, so +6 g blackout and -2 g redout (D15).
 
 ## Questions for Mike
-1. ~~P-47D variant~~ **Decided:** the D-30 with dive-recovery flaps (D14).
-2. ~~Bf 109 G-6 engine~~ **Decided:** the G-6 with MW 50 (D16).
-3. **P-38J rockets.** Leave them off, or offer them as a flagged deviation? The rocket evidence is from 1945 (P-38L).
-4. **German WGr 21 rockets.** These were anti-bomber weapons. Leave them off, or offer them as a flagged option?
-5. **Display units.** Should the default follow the aircraft's nation (Allied mph/ft, German km/h/m, as in Battle of Britain), or be one global setting?
-6. **German ground-control calls.** English, or German with English subtitles?
-7. **Escorts.** Do Allied AI attackers ever have fighter escort when Mike flies German?
-8. **Map download.** About 1.8 GB of OpenStreetMap regional extracts plus about 130 MB of elevation, in Phase 4. Is that acceptable? Also, may I install map tools with Homebrew then?
-9. **Repository name.** What exact repository name or account did you create? I could not see it.
+All Phase 0 questions are answered (29 Dec 2026):
+- **P-38J-25 rockets:** included as an accepted deviation (D17).
+- **German WGr 21 rockets:** left out (D18).
+- **Display units:** follow the aircraft's nation (D19).
+- **German ground control:** speaks German (D20).
+- **Escorts:** none; lone fighter-bombers only (D21).
+- **Map download and tools:** approved for Phase 4 (D22).
+- **Repository:** named `mdayv261/WW2-GroundAttack1944` (D23); not created yet.
 
 ## Historical problems found
 See AIRCRAFT_DATA.md "Historical problems found so far" and DECISIONS.md D9. In short:
