@@ -114,10 +114,10 @@ export function bestClimb(model, h, mass, setting = 'combat', stores = []) {
 }
 
 /** Seconds to climb from sea level to height H at best climb speed. */
-export function timeToHeight(model, H, mass, setting = 'combat', stepM = 100) {
+export function timeToHeight(model, H, mass, setting = 'combat', stepM = 100, stores = []) {
   let t = 0;
   for (let h = 0; h < H; h += stepM) {
-    const r = bestClimb(model, h + stepM / 2, mass, setting).rate;
+    const r = bestClimb(model, h + stepM / 2, mass, setting, stores).rate;
     if (r <= 0) return Infinity;
     t += Math.min(stepM, H - h) / r;
   }
@@ -125,20 +125,20 @@ export function timeToHeight(model, H, mass, setting = 'combat', stepM = 100) {
 }
 
 /** Service ceiling (m): where the best climb falls to 100 ft/min. */
-export function serviceCeiling(model, mass, setting = 'combat') {
+export function serviceCeiling(model, mass, setting = 'combat', stores = []) {
   let lo = 0;
   let hi = 15000;
   for (let i = 0; i < 30 && hi - lo > 10; i += 1) {
     const mid = (lo + hi) / 2;
-    if (bestClimb(model, mid, mass, setting).rate > CEILING_CLIMB) lo = mid;
+    if (bestClimb(model, mid, mass, setting, stores).rate > CEILING_CLIMB) lo = mid;
     else hi = mid;
   }
   return (lo + hi) / 2;
 }
 
-/** 1 g stall speed (m/s equivalent airspeed) with flaps 0..1 down. */
+/** 1 g stall speed (m/s equivalent airspeed) with flaps 0..1 down (and automatic slats open). */
 export function stallSpeed(model, mass, flaps = 0) {
-  const clMax = model.surfaces.wingLeft.clMax + flaps * model.flaps.clMaxAdd;
+  const clMax = model.surfaces.wingLeft.clMax + flaps * model.flaps.clMaxAdd + (model.slats?.clMaxAdd ?? 0); // slats open near the stall
   return Math.sqrt((2 * mass * G0) / (SEA_LEVEL.density * model.wingArea * clMax));
 }
 

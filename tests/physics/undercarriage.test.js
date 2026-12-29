@@ -18,6 +18,17 @@ function run(model, s, c, seconds) {
   for (let i = 0; i < seconds / PHYSICS_STEP_S; i += 1) step(model, s, c, PHYSICS_STEP_S);
   return s;
 }
+/** Like run, but a jet's throttle is opened towards `throttle` no faster than the engines follow (S47). */
+function runOpening(model, s, c, throttle, seconds) {
+  if (!model.jet) { c.throttle = throttle; return run(model, s, c, seconds); }
+  const e = model.engine;
+  for (let i = 0; i < seconds / PHYSICS_STEP_S; i += 1) {
+    const rpm = Math.min(...s.engines.map((x) => x.rpm));
+    c.throttle = Math.min(throttle, (rpm + 1000 - e.idleRpm) / (e.maxRpm - e.idleRpm));
+    step(model, s, c, PHYSICS_STEP_S);
+  }
+  return s;
+}
 const parked = (model) => {
   const s = createFlightState(model, { onGround: true });
   const c = createControlInput();
@@ -29,7 +40,14 @@ const parked = (model) => {
 describe.each(Object.keys(AIRCRAFT))('undercarriage: %s', (id) => {
   const model = buildModel(AIRCRAFT[id]);
 
-  it('rests on its three wheels in the tail-down attitude, carrying its weight', () => {
+  // A castoring tail or nose wheel does not steer: the pilot steers with the brakes, which the
+  // rudder pedals share out (S47 for the Me 262). A jet needs about 5,000 rpm to taxi (S47), and
+  // time to spool up to it.
+  const castor = model.undercarriage.tailwheel === 'castor';
+  const taxiThrottle = model.jet ? 0.5 : 0.3;
+  const taxiTime = model.jet ? 20 : 4;
+
+  it('rests on its three wheels at its ground attitude, carrying its weight', () => {
     const { s, c } = parked(model);
     c.brake = 1;
     run(model, s, c, 3);
@@ -43,9 +61,9 @@ describe.each(Object.keys(AIRCRAFT))('undercarriage: %s', (id) => {
   it('right rudder turns it right while taxiing, left rudder left', () => {
     for (const [yaw, sign] of [[1, 1], [-1, -1]]) {
       const { s, c } = parked(model);
-      c.throttle = 0.3;
       c.yaw = yaw;
-      run(model, s, c, 3);
+      if (castor) c.brake = 0.4;
+      runOpening(model, s, c, taxiThrottle, model.jet ? taxiTime : 3);
       expect(Math.sign(heading(s))).toBe(sign);
       expect(Math.abs(heading(s))).toBeGreaterThan(5);
     }
@@ -53,8 +71,7 @@ describe.each(Object.keys(AIRCRAFT))('undercarriage: %s', (id) => {
 
   it('brakes stop it from taxi speed', () => {
     const { s, c } = parked(model);
-    c.throttle = 0.3;
-    run(model, s, c, 4);
+    runOpening(model, s, c, taxiThrottle, taxiTime);
     expect(groundSpeed(s)).toBeGreaterThan(5);
     c.throttle = 0;
     c.brake = 1;

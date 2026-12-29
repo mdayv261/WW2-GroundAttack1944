@@ -4,9 +4,12 @@
 import { UNIT } from '../core/units.js';
 import { equivalentAirspeed } from '../physics/atmosphere.js';
 import { manifoldPressure } from '../physics/engine.js';
+import { engineControls } from '../physics/powerplant.js';
+import { atmosphere } from '../physics/atmosphere.js';
 import { rotate, vec } from '../core/math3.js';
 import {
   needleAngle, altimeterAngles, drawFace, drawScale, drawNeedle, drawReadout, drawHorizon, drawTurnSlip, drawCompass,
+  drawRedArc, NEEDLE_RIGHT,
 } from './gauges.js';
 
 const DEG = 180 / Math.PI;
@@ -103,17 +106,35 @@ export function createInstruments(canvas) {
     const worldRate = rotate(state.q, state.omega);
     drawTurnSlip(ctx, xs[5], cy, r, -worldRate.y * DEG, o.sideG ?? 0);
 
-    // 7 RPM: the constant-speed propeller's governor holds the rating's rpm.
-    drawFace(ctx, xs[6], cy, r, 'RPM', '×100');
-    drawScale(ctx, xs[6], cy, r, { min: 0, max: 4000, start: START, sweep: SWEEP, labels: labels(0, 4000, 1000, 100), minor: 250 });
-    drawNeedle(ctx, xs[6], cy, r, needleAngle(o.rpm ?? 0, 0, 4000, START, SWEEP));
+    // Twins: one needle per engine on the rpm and boost dials (left white, right amber).
+    const engines = o.engines ?? [];
+    const colour = (i) => (i === 0 ? undefined : NEEDLE_RIGHT);
+    if (model.jet) {
+      // 7 Jet rpm (to 10,000). 8 Exhaust temperature with the 650 °C limit (S47).
+      drawFace(ctx, xs[6], cy, r, 'U/MIN', '×1000');
+      drawScale(ctx, xs[6], cy, r, { min: 0, max: 10000, start: START, sweep: SWEEP, labels: labels(0, 10000, 2000, 1000), minor: 500 });
+      engines.forEach((e, i) => drawNeedle(ctx, xs[6], cy, r, needleAngle(e.rpm, 0, 10000, START, SWEEP), 0.8 - 0.1 * i, 0.06, colour(i)));
+      const egtDial = { min: 0, max: 800, start: START, sweep: SWEEP };
+      drawFace(ctx, xs[7], cy, r, 'GAS °C', '');
+      drawRedArc(ctx, xs[7], cy, r, egtDial, model.engine.egt.limit, 800);
+      drawScale(ctx, xs[7], cy, r, { ...egtDial, labels: labels(0, 800, 200), minor: 50 });
+      engines.forEach((e, i) => drawNeedle(ctx, xs[7], cy, r, needleAngle(e.egt, 0, 800, START, SWEEP), 0.8 - 0.1 * i, 0.06, colour(i)));
+    } else {
+      // 7 RPM: the constant-speed propeller's governor holds the rating's rpm.
+      drawFace(ctx, xs[6], cy, r, 'RPM', '×100');
+      drawScale(ctx, xs[6], cy, r, { min: 0, max: 4000, start: START, sweep: SWEEP, labels: labels(0, 4000, 1000, 100), minor: 250 });
+      engines.forEach((e, i) => drawNeedle(ctx, xs[6], cy, r, needleAngle(e.rpm ?? 0, 0, 4000, START, SWEEP), 0.8 - 0.1 * i, 0.06, colour(i)));
 
-    // 8 Boost (manifold pressure).
-    const dial = BOOST_DIALS[u.boost];
-    const mp = manifoldPressure(state.engine, controls, state.pos.y, o.qDyn);
-    drawFace(ctx, xs[7], cy, r, dial.title, '');
-    drawScale(ctx, xs[7], cy, r, { min: dial.min, max: dial.max, start: START, sweep: SWEEP, labels: labels(dial.min, dial.max, dial.step * 2, 1, dial.step < 1 ? 1 : 0), minor: dial.step });
-    if (mp !== null) drawNeedle(ctx, xs[7], cy, r, needleAngle(dial.from(mp), dial.min, dial.max, START, SWEEP));
+      // 8 Boost (manifold pressure); a stopped engine reads the outside air pressure.
+      const dial = BOOST_DIALS[u.boost];
+      drawFace(ctx, xs[7], cy, r, dial.title, '');
+      drawScale(ctx, xs[7], cy, r, { min: dial.min, max: dial.max, start: START, sweep: SWEEP, labels: labels(dial.min, dial.max, dial.step * 2, 1, dial.step < 1 ? 1 : 0), minor: dial.step });
+      state.engines.forEach((eng, i) => {
+        const mp = engines[i]?.running === false ? atmosphere(state.pos.y).pressure
+          : manifoldPressure(eng, engineControls(controls, i), state.pos.y, o.qDyn);
+        if (mp !== null) drawNeedle(ctx, xs[7], cy, r, needleAngle(dial.from(mp), dial.min, dial.max, START, SWEEP), 0.8 - 0.1 * i, 0.06, colour(i));
+      });
+    }
 
     // 9 g meter.
     drawFace(ctx, xs[8], cy, r, 'G', '');

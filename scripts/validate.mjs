@@ -8,6 +8,7 @@ import { validationCases } from '../src/aircraft/validationCases.js';
 import { buildModel } from '../src/physics/aircraftModel.js';
 import { validateAircraft, TOLERANCE } from '../src/physics/validation.js';
 import { UNIT } from '../src/core/units.js';
+import { bestEngineOutClimb, minControlSpeed } from '../src/physics/engineOut.js';
 
 const OUT = fileURLToPath(new URL('../docs/FLIGHT_VALIDATION.md', import.meta.url));
 const allied = (m) => m.nation !== 'DE';
@@ -17,6 +18,9 @@ function fmt(model, kind, v) {
   const a = allied(model);
   switch (kind) {
     case 'speed':
+    case 'vmc':
+    case 'minOneEngine':
+    case 'oneEngineSpeed':
     case 'stall': return a ? `${(v / UNIT.MPH).toFixed(1)} mph` : `${(v / UNIT.KMH).toFixed(0)} km/h`;
     case 'climb': return a ? `${(v / UNIT.FPM).toFixed(0)} ft/min` : `${v.toFixed(1)} m/s`;
     case 'time': return `${(v / 60).toFixed(1)} min`;
@@ -27,10 +31,10 @@ function fmt(model, kind, v) {
   }
 }
 
-const KIND = { speed: 'Level speed', climb: 'Best climb rate', time: 'Time to height', ceiling: 'Service ceiling', stall: 'Stall (EAS)', takeoffRun: 'Take-off run', takeoff20: 'Take-off to 20 m' };
+const KIND = { speed: 'Level speed', climb: 'Best climb rate', time: 'Time to height', ceiling: 'Service ceiling', stall: 'Stall (EAS)', takeoffRun: 'Take-off run', takeoff20: 'Take-off to 20 m', vmc: 'Minimum control speed, one engine', minOneEngine: 'Lowest speed on one engine', oneEngineSpeed: 'Level speed on one engine' };
 
 function height(model, r) {
-  if (['ceiling', 'stall', 'takeoffRun', 'takeoff20'].includes(r.kind)) return '—';
+  if (['ceiling', 'stall', 'takeoffRun', 'takeoff20', 'vmc', 'minOneEngine'].includes(r.kind)) return '—';
   return allied(model) ? `${(r.altitude / UNIT.FT).toFixed(0)} ft` : `${(r.altitude / 1000).toFixed(1)} km`;
 }
 
@@ -72,6 +76,28 @@ for (const [id, data] of Object.entries(AIRCRAFT)) {
     md += `| ${r.source} | ${KIND[r.kind]} | ${height(model, r)} | ${cond} | ${fmt(model, r.kind, r.target)} | ${fmt(model, r.kind, r.model)} | ${err} | ${r.pass ? 'pass' : '**FAIL**'} |\n`;
   }
 }
+// Single-engine flying of the twins and the jet (Phase 3 exit check). Rows above compare the sourced
+// figures; this table adds the model's own results where no source gives a figure.
+md += `\n## Flying on one engine (Phase 3 exit check)
+
+Left engine stopped, right engine at full climb-and-combat power, at 1,000 m, reference weight;
+5° bank towards the live engine. Sourced comparisons are in the tables above (S15, S47).
+
+| Aircraft | Best climb, feathered | Best climb, windmilling | Minimum control speed (windmilling, full power, sea level) |
+|---|---|---|---|
+`;
+for (const [id, data] of Object.entries(AIRCRAFT)) {
+  const model = buildModel(data);
+  if (model.engines.length < 2) continue;
+  const mass = model.mass.reference;
+  const opts = { setting: 'combat' };
+  const f = bestEngineOutClimb(model, 1000, mass, { ...opts, feathered: true });
+  const w = bestEngineOutClimb(model, 1000, mass, { ...opts, feathered: false });
+  const vmc = minControlSpeed(model, 0, mass, { setting: model.hasEmergency ? 'emergency' : 'combat' });
+  const climb = (b) => (allied(model) ? `${(b.rate / UNIT.FPM).toFixed(0)} ft/min at ${fmt(model, 'speed', b.speed)}` : `${b.rate.toFixed(1)} m/s at ${fmt(model, 'speed', b.speed)}`);
+  md += `| ${model.name} | ${climb(f)} | ${model.jet ? 'no propeller (same)' : climb(w)} | ${vmc === null ? 'below the stall' : fmt(model, 'speed', vmc)} |\n`;
+}
+
 md += `\n## Summary\n\n${allPass ? 'All rows are within tolerance.' : 'Some rows are outside tolerance (marked FAIL).'}\n`;
 writeFileSync(OUT, md);
 console.log(md);

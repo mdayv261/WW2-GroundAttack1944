@@ -2,7 +2,39 @@
 
 Read this at the start of every session.
 
-## Current status: Phase 2 part B built, 29 Dec 2026: views, blackout and redout, temporary airfield, ground handling, runway and grass starts. Waiting for Mike's go-ahead to push, then his Phase 2 exit test: a circuit in each aircraft.
+## Current status: Phase 3 built, 29 Dec 2026: P-38J-25, Mosquito FB VI and Me 262 A-1a flyable, with engine-out flying and the jet's handling rules. Waiting for Mike's go-ahead to push. Mike's Phase 2 circuit test is still to come (he chose to start Phase 3 alongside it).
+
+## Phase 3: done
+- **Three new aircraft**, each validated against period sources (FLIGHT_VALIDATION.md). Every counted row is within 10%:
+  - **P-38J-25:** Wright Field flight tests (S49, S50, S51).
+  - **Mosquito FB VI:** A&AEE trials and the Merlin 25 chart (S13, S14, S53).
+  - **Me 262:** RAE flight tests and the US handbook (S18, S47).
+- **Engines as a list:** thrust at each engine, so a dead engine yaws the aircraft. The four Phase 1 fighters are unchanged.
+- **Engine-out exit check:**
+  - **P-38:** flies on one engine down to 119 mph (manual: 130).
+  - **Me 262:** minimum control speed 245 km/h (handbook: 260).
+  - **Feathering:** a feathered propeller climbs better than a windmilling one, for both twins.
+- **Jet engine:** slow spool-up, compressor stall, flame-out, relight limits, exhaust temperature (S47).
+- **Nosewheels** (P-38, Me 262; the Me 262 steers with its brakes, S47), **automatic slats** (Me 262), and wheels drawn on all aircraft.
+- **Controls:** K, L, N (D38); two-needle engine dials; the jet's gauges.
+- **Tests:** 918 pass; the build succeeds.
+
+## What Mike should test (Phase 3 exit)
+1. **Each new aircraft:** a runway start, take-off, circuit and landing.
+   - **P-38 and Me 262:** they have nosewheels. Keep straight with the brakes (button 12 with rudder) at low speed; the Me 262's rudder does nothing on the ground.
+2. **Twin engine failure** (P-38 or Mosquito, air start):
+   - press K until the readout says "throttle moves L", then L to stop the left engine;
+   - hold the heading with right rudder and rudder trim;
+   - press N to feather the propeller and watch the climb improve;
+   - below about 140 mph at full power the rudder can no longer hold it.
+3. **Me 262 engine handling:**
+   - push the throttle slider from idle to full in one go: a compressor stall message, and the exhaust temperature needle climbs; throttle back to clear it;
+   - open the throttle slowly instead: about 13 seconds from idle to full power;
+   - at 10 km close the throttle: flame-out. Below 4 km and at about 300 km/h, press L (twice if needed: off, then on) to relight.
+4. **Tell me:** how the twins feel on one engine, and whether the jet's slow throttle feels right.
+
+## Decision needed
+- **P-38 stall (D38):** the manual's stall speeds imply lift no wing of the period could give. Accept the model's higher figures (121 mph clean, 94 mph flaps down at 19,000 lb), or tell me what you'd prefer.
 
 ## Phase 2 part B: done
 - **Ground handling:** wheels on springs, tyre grip, differential brakes (Space or button 12, steered with the rudder), steerable tailwheel, gear that takes time to move and stays down with weight on the wheels. Crashes: belly, wingtip, propeller, or too hard a landing (D36).
@@ -24,8 +56,6 @@ Read this at the start of every session.
 7. **Watch for:** a ground loop if the rudder is late; nosing over if you brake hard at speed; a crash message if you land too hard.
 
 Tell me how each one handles on the ground and in the circuit.
-
-## Phase 2 part A: done (earlier)
 
 ## Phase 2 part A: done
 - **Joystick:** the Logitech Extreme 3D Pro, using Battle of Britain's joystick code and screen (J or F2), at Mike's request (D35). It replaces the Dawn Patrol code (D33).

@@ -3,6 +3,7 @@
 
 import { levelSpeed, bestClimb, timeToHeight, serviceCeiling, stallSpeed } from './performance.js';
 import { scriptedTakeoff } from './scriptedPilot.js';
+import { minControlSpeed, minSingleEngineSpeed, engineOutSpeed } from './engineOut.js';
 
 const takeoffCache = new WeakMap(); // one scripted take-off per case and model
 
@@ -14,10 +15,13 @@ export const CALIBRATION_TOLERANCE = 0.01;
 export function modelValue(model, c, p) {
   switch (p.kind) {
     case 'speed': return levelSpeed(model, p.altitude, c.mass, c.setting, c.stores ?? []);
-    case 'climb': return bestClimb(model, p.altitude, c.mass, c.setting).rate;
-    case 'time': return timeToHeight(model, p.altitude, c.mass, c.setting);
-    case 'ceiling': return serviceCeiling(model, c.mass, c.setting);
+    case 'climb': return bestClimb(model, p.altitude, c.mass, c.setting, c.stores ?? []).rate;
+    case 'time': return timeToHeight(model, p.altitude, c.mass, c.setting, 100, c.stores ?? []);
+    case 'ceiling': return serviceCeiling(model, c.mass, c.setting, c.stores ?? []);
     case 'stall': return stallSpeed(model, c.mass, p.flaps ?? 0);
+    case 'vmc': return minControlSpeed(model, p.altitude ?? 0, c.mass, { setting: c.setting });
+    case 'minOneEngine': return minSingleEngineSpeed(model, p.altitude ?? 0, c.mass, { setting: c.setting });
+    case 'oneEngineSpeed': return engineOutSpeed(model, p.altitude, c.mass, { setting: c.setting });
     case 'takeoffRun': return takeoff(model, c).groundRun;
     case 'takeoff20': return takeoff(model, c).distance20;
     default: throw new Error(`unknown validation kind ${p.kind}`);

@@ -32,6 +32,7 @@ S-numbers in `docs/AIRCRAFT_DATA.md`. Units follow the aircraft's nation (D19).
 | S23 | Service ceiling | — | Service ceiling (D-40 specification) | 42000 ft | 39565 ft | -5.8% | pass |
 | S41 | Take-off run | — | Game take-off run (conditions not stated), military power *(game estimate)* *(reported, not counted: game value, no period figure found; take-off distances depend mostly on pilot technique (flap setting, lift-off speed), which the sources do not state (D36))* | 2297 ft | 1371 ft | -40.3% | **FAIL** |
 | S41 | Best climb rate | 0 ft | Game climb rate, military power (height not stated; sea level assumed) *(game estimate)* | 3071 ft/min | 3169 ft/min | +3.2% | pass |
+| S52 | Best climb rate | 10000 ft | Climb at 10,000 ft density height, military power, 13,000 lb (cross-check of S52) *(reported, not counted: computed comparative figure (S52); kept to show that S52 reads low against the flight-tested figures (D38))* | 2165 ft/min | 2548 ft/min | +17.7% | **FAIL** |
 
 ### Hawker Typhoon Mk Ib
 
@@ -42,6 +43,39 @@ S-numbers in `docs/AIRCRAFT_DATA.md`. Units follow the aircraft's nation (D19).
 | S44 | Take-off run | — | Game take-off run (conditions not stated) *(game estimate)* *(reported, not counted: game value, no period figure found; take-off distances depend mostly on pilot technique (flap setting, lift-off speed), which the sources do not state (D36))* | 1903 ft | 906 ft | -52.4% | **FAIL** |
 | S24 | Service ceiling | — | Service ceiling | 31800 ft | 34422 ft | +8.2% | pass |
 | S24 | Stall (EAS) | — | Stall (configuration not stated; taken as flaps and wheels down) | 88.0 mph | 88.3 mph | +0.3% | pass |
+
+### Lockheed P-38J-25 Lightning
+
+| Source | Check | Height | Conditions | Source value | Model | Error | Result |
+|---|---|---|---|---|---|---|---|
+| S49 | Level speed | 25800 ft | P-38J 42-67869, 60 in Hg, 3,000 rpm (war emergency) **(calibration point: cd0)** | 421.5 mph | 421.5 mph | -0.0% | pass |
+| S49 | Level speed | 0 ft | P-38J 42-67869, 60 in Hg, 3,000 rpm (war emergency) | 345.0 mph | 326.2 mph | -5.4% | pass |
+| S49 | Best climb rate | 0 ft | P-38J 42-67869, 60 in Hg, 3,000 rpm (war emergency) *(reported, not counted: two Wright Field tests of P-38Js disagree by 11% on the sea-level climb at 60 in Hg (S49 4,000 ft/min, S51 3,570); the model agrees with S51 (D38))* | 4000 ft/min | 3486 ft/min | -12.9% | **FAIL** |
+| S49 | Time to height | 23400 ft | P-38J 42-67869, 60 in Hg, 3,000 rpm (war emergency) | 6.5 min | 7.1 min | +9.6% | pass |
+| S49 | Service ceiling | — | Service ceiling (rating not stated; military assumed) | 40000 ft | 42785 ft | +7.0% | pass |
+| S52 | Best climb rate | 10000 ft | Climb at 10,000 ft density height, military power, 15,000 lb *(reported, not counted: computed comparative figures (S52 letter): the same table gives the P-47 2,165 ft/min, where the model validated against S23 gives about 2,550 (+18%), so S52 reads low for both aircraft (D38))* | 2960 ft/min | 3558 ft/min | +20.2% | **FAIL** |
+| S51 | Best climb rate | 0 ft | P-38J-15 43-28392, 60 in Hg, 3,000 rpm (weight not stated; 16,597 lb assumed) | 3570 ft/min | 3486 ft/min | -2.4% | pass |
+| S51 | Level speed | 24000 ft | P-38J-15 43-28392, 60 in Hg, 3,000 rpm (weight not stated; 16,597 lb assumed) | 413.0 mph | 413.6 mph | +0.1% | pass |
+| S51 | Level speed | 19800 ft | P-38J-15 43-28392, 60 in Hg, 3,000 rpm (weight not stated; 16,597 lb assumed) | 402.5 mph | 396.1 mph | -1.6% | pass |
+| S15 | Stall (EAS) | — | Stall, power off, 19,000 lb (indicated airspeed) *(awaiting decision: the manual's indicated stall speeds imply a lift coefficient of 2.0 clean and 3.7 with flaps down, beyond any 1940s wing: probably a large airspeed-indicator error near the stall. Reported, not counted, until the product owner decides (D38))* | 105.0 mph | 121.0 mph | +15.2% | **FAIL** |
+| S15 | Stall (EAS) | — | Stall, power off, 19,000 lb (indicated airspeed) *(awaiting decision: as above (D38))* | 78.0 mph | 94.3 mph | +20.9% | **FAIL** |
+| S15 | Lowest speed on one engine | — | Lowest speed on one engine, landing gear up ("reduce power to gain directional control") | 130.0 mph | 118.7 mph | -8.7% | pass |
+
+### de Havilland Mosquito FB Mk VI
+
+| Source | Check | Height | Conditions | Source value | Model | Error | Result |
+|---|---|---|---|---|---|---|---|
+| S13 | Level speed | 12000 ft | HJ.679, F.S. gear, +18 lb, drop tanks off **(calibration point: cd0)** | 368.0 mph | 368.0 mph | +0.0% | pass |
+| S13 | Level speed | 11900 ft | HJ.679, +18 lb, with drop tanks **(calibration point: dropTankDragArea)** | 363.0 mph | 363.0 mph | +0.0% | pass |
+| S13 | Level speed | 4700 ft | HJ.679, +18 lb, with drop tanks | 351.0 mph | 349.0 mph | -0.6% | pass |
+| S14 | Level speed | 12500 ft | HX.809, F.S. gear, +18 lb (stores not stated; clean assumed) | 363.0 mph | 370.2 mph | +2.0% | pass |
+| S14 | Level speed | 7200 ft | HX.809, +25 lb (150 grade fuel) | 369.0 mph | 378.4 mph | +2.5% | pass |
+| S14 | Level speed | 0 ft | HX.809, +25 lb (150 grade fuel) | 354.0 mph | 360.4 mph | +1.8% | pass |
+| S13 | Best climb rate | 10400 ft | HJ.679 climb, +9 lb, 2,850 rpm, drop tanks, 21,020 lb | 1740 ft/min | 1605 ft/min | -7.8% | pass |
+| S13 | Time to height | 20000 ft | HJ.679 climb, +9 lb, 2,850 rpm, drop tanks, 21,020 lb | 12.8 min | 14.0 min | +9.0% | pass |
+| S13 | Service ceiling | — | HJ.679 climb, +9 lb, 2,850 rpm, drop tanks, 21,020 lb | 29800 ft | 27934 ft | -6.3% | pass |
+| S26 | Stall (EAS) | — | Stall (Pilot's Notes; weight not stated, 20,000 lb assumed) | 120.0 mph | 115.1 mph | -4.1% | pass |
+| S26 | Stall (EAS) | — | Stall (Pilot's Notes; weight not stated, 20,000 lb assumed) | 100.0 mph | 95.2 mph | -4.8% | pass |
 
 ### Messerschmitt Bf 109 G-6 (MW 50)
 
@@ -80,6 +114,30 @@ S-numbers in `docs/AIRCRAFT_DATA.md`. Units follow the aircraft's nation (D19).
 | S2 | Take-off run | — | Take-off (surface not stated), half flaps (scripted pilot); S2 and S3 disagree by 20% *(reported, not counted: take-off distances depend mostly on pilot technique (flap setting, lift-off speed), which the sources do not state (D36))* | 350 m | 378 m | +7.9% | pass |
 | S2 | Take-off to 20 m | — | Take-off (surface not stated), half flaps (scripted pilot); S2 and S3 disagree by 20% *(reported, not counted: take-off distances depend mostly on pilot technique (flap setting, lift-off speed), which the sources do not state (D36))* | 650 m | 766 m | +17.8% | **FAIL** |
 | S2 | Stall (EAS) | — | Stall at 3.8 t, flaps and wheels down: landing speed 165 km/h ÷ 1.15 touchdown margin (D29) | 143 km/h | 145 km/h | +1.0% | pass |
+
+### Messerschmitt Me 262 A-1a
+
+| Source | Check | Height | Conditions | Source value | Model | Error | Result |
+|---|---|---|---|---|---|---|---|
+| S18 | Level speed | 0.0 km | RAE, 8,700 rpm, 14,730 lb **(calibration point: speedLoss)** | 785 km/h | 785 km/h | -0.0% | pass |
+| S18 | Level speed | 7.0 km | RAE, 8,700 rpm, 14,730 lb | 853 km/h | 839 km/h | -1.6% | pass |
+| S18 | Best climb rate | 0.0 km | RAE, 8,700 rpm, 14,730 lb | 16.8 m/s | 17.7 m/s | +5.6% | pass |
+| S18 | Best climb rate | 4.6 km | RAE, 8,700 rpm, 14,730 lb | 10.2 m/s | 9.9 m/s | -2.3% | pass |
+| S30 | Service ceiling | — | Service ceiling, gross weight | 11.45 km | 11.58 km | +1.1% | pass |
+| S47 | Stall (EAS) | — | Stall, full fuel, wheels and flaps down, slats open | 202 km/h | 194 km/h | -4.0% | pass |
+| S47 | Minimum control speed, one engine | — | Minimum single-engine speed ("turn only towards the good engine below this") | 260 km/h | 245 km/h | -5.8% | pass |
+| S47 | Level speed on one engine | 3.0 km | Speed on one engine, 450-500 km/h (height and weight not stated; 3 km and the RAE weight taken) *(reported, not counted: S47 gives a band, 450-500 km/h, without height or weight; the model gives about 460 km/h at 1 km and less higher up at the RAE weight (D38))* | 475 km/h | 410 km/h | -13.7% | **FAIL** |
+
+## Flying on one engine (Phase 3 exit check)
+
+Left engine stopped, right engine at full climb-and-combat power, at 1,000 m, reference weight;
+5° bank towards the live engine. Sourced comparisons are in the tables above (S15, S47).
+
+| Aircraft | Best climb, feathered | Best climb, windmilling | Minimum control speed (windmilling, full power, sea level) |
+|---|---|---|---|
+| Lockheed P-38J-25 Lightning | 913 ft/min at 152.1 mph | 566 ft/min at 138.7 mph | 141.5 mph |
+| de Havilland Mosquito FB Mk VI | 271 ft/min at 152.1 mph | -47 ft/min at 134.2 mph | 134.5 mph |
+| Messerschmitt Me 262 A-1a | 2.1 m/s at 346 km/h | no propeller (same) | 245 km/h |
 
 ## Summary
 

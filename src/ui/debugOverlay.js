@@ -22,13 +22,30 @@ export function createDebugOverlay(element) {
   const show = (v) => { visible = v; element.style.display = v ? 'block' : 'none'; };
   show(true);
 
-  function update(model, state, controls) {
+  /** One line per engine on the twins and the jet; null for a single-engine fighter (power line above). */
+  function engineLine(model, state, controls, u, f, levers) {
+    const engines = state.out.engines ?? [];
+    if (engines.length < 2) return null;
+    const side = ['L', 'R'];
+    const parts = engines.map((e, i) => {
+      if (model.jet) {
+        const what = e.failed ? 'FAILED' : e.starting ? 'starting' : e.surging ? '<span class="warn">COMPRESSOR STALL</span>' : e.running ? '' : 'out';
+        return `${side[i]} ${Math.round(e.rpm)} rpm ${Math.round(e.egt)} °C ${(e.thrust / 1000).toFixed(1)} kN ${what}`;
+      }
+      if (!e.running) return `${side[i]} stopped${e.feathered ? ', feathered' : ', windmilling'}`;
+      return `${side[i]} ${f(e.power, u.power)} ${e.rpm} rpm`;
+    });
+    const sel = levers ? ` · throttle moves ${levers.selected === 'both' ? 'both' : side[levers.selected]} (K)` : '';
+    return `Engines: ${parts.join(' · ')}${sel}`;
+  }
+
+  function update(model, state, controls, levers = null) {
     if (!visible || !state.out.air) return;
     const u = unitsFor(model);
     const o = state.out;
     const f = (x, [k, unit], digits = 0) => `${(x / k).toFixed(digits)} ${unit}`;
     const ias = equivalentAirspeed(o.speed, state.pos.y);
-    const left = timeLeft(state.engine);
+    const left = model.jet ? null : timeLeft(state.engine); // jets have no rating timers
     const s = state.structure;
     const lines = [
       `<b>${model.name}</b>`,
@@ -36,11 +53,14 @@ export function createDebugOverlay(element) {
       `Height ${f(state.pos.y, u.height)} · Climb ${f(state.vel.y, u.climb, u.climb[1] === 'm/s' ? 1 : 0)}`,
       `AoA ${(o.alpha * DEG).toFixed(1)}° · Sideslip ${(o.beta * DEG).toFixed(1)}° · g ${(o.nz ?? 1).toFixed(2)}`,
       `Thrust ${(o.thrust / 1000).toFixed(1)} kN · Lift ${(o.lift / 1000).toFixed(1)} kN · Drag ${(o.drag / 1000).toFixed(1)} kN`,
-      `Power ${f(o.power, u.power)} (${RATING_NAMES[o.rating]}) · ${o.rpm} rpm · throttle ${(controls.throttle * 100).toFixed(0)}%`,
+      model.jet ? `Throttle ${(controls.throttle * 100).toFixed(0)}%`
+        : `Power ${f(o.power, u.power)} (${RATING_NAMES[o.rating] ?? 'engine stopped'}) · ${o.rpm} rpm · throttle ${(controls.throttle * 100).toFixed(0)}%`,
+      engineLine(model, state, controls, u, f, levers),
       `Selected: ${POWER_NAMES[controls.powerLevel]}${left !== null ? ` · ${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')} left` : ''}`,
       `Trim ${(controls.pitchTrim * 100).toFixed(0)}% · Flaps ${(state.flaps * 100).toFixed(0)}% · Gear ${state.gearPos >= 1 ? 'down' : state.gearPos <= 0 ? 'up' : `moving ${(state.gearPos * 100).toFixed(0)}%`}${model.compressibility.hasDiveFlaps ? ` · Dive flaps ${controls.diveFlaps ? 'OUT' : 'in'}` : ''} · Cooling ${controls.coolingFlaps ? 'open' : 'closed'}`,
       `Mass ${state.mass.toFixed(0)} kg`,
-    ];
+    ].filter((line) => line !== null);
+    if (model.slats && state.slats > 0.5) lines.push('Slats out');
     if (o.stalled > 0.3) lines.push('<span class="warn">STALL</span>');
     if (s.pilot === 'blackout') lines.push('<span class="warn">PILOT BLACKING OUT (over +6 g)</span>');
     if (s.pilot === 'redout') lines.push('<span class="warn">PILOT REDDING OUT (below −2 g)</span>');

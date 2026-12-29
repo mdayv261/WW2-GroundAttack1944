@@ -62,16 +62,19 @@ export function drawScale(ctx, cx, cy, r, { min, max, start, sweep, labels = [],
   }
 }
 
-export function drawNeedle(ctx, cx, cy, r, angle, lengthFraction = 0.8, width = 0.06) {
+/** Second-engine needle colour on the twins' dials (left engine white, right engine amber). */
+export const NEEDLE_RIGHT = '#f0a830';
+
+export function drawNeedle(ctx, cx, cy, r, angle, lengthFraction = 0.8, width = 0.06, color = NEEDLE) {
   const [x, y] = polar(cx, cy, r * lengthFraction, angle);
   const [bx, by] = polar(cx, cy, r * 0.15, angle + Math.PI);
-  ctx.strokeStyle = NEEDLE;
+  ctx.strokeStyle = color;
   ctx.lineWidth = r * width;
   ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(x, y); ctx.stroke();
   ctx.beginPath();
   ctx.arc(cx, cy, r * 0.07, 0, 2 * Math.PI);
-  ctx.fillStyle = NEEDLE;
+  ctx.fillStyle = color;
   ctx.fill();
 }
 
@@ -148,4 +151,15 @@ export function drawCompass(ctx, cx, cy, r, headingDeg) {
   ctx.lineWidth = r * 0.05;
   ctx.beginPath(); ctx.moveTo(cx, cy - r * 0.92); ctx.lineTo(cx, cy - r * 0.78); ctx.stroke();
   ctx.fillText(String(Math.round((headingDeg + 360) % 360)).padStart(3, '0'), cx, cy + r * 0.05);
+}
+
+/** A red arc on the dial from `from` to `to` (a limit, such as the jet's exhaust temperature). */
+export function drawRedArc(ctx, cx, cy, r, { min, max, start, sweep }, from, to) {
+  const a1 = needleAngle(from, min, max, start, sweep) - Math.PI / 2;
+  const a2 = needleAngle(to, min, max, start, sweep) - Math.PI / 2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.84, a1, a2);
+  ctx.strokeStyle = '#c0392b';
+  ctx.lineWidth = r * 0.08;
+  ctx.stroke();
 }

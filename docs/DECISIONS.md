@@ -337,3 +337,30 @@ AI pilot ────────────────────┘        
   - the effect builds over 3 s and clears over 4 s. These are estimates, for Mike to adjust after flying.
 - **Temporary airfield:** a 1,600 × 50 m paved runway running north from the start point, a 1,200 × 80 m grass strip beside it, a windsock, hangars and trees, on the flat ground. The France map and the real 1944 airfields replace it in Phase 4.
 - **Bf 109 G-6 take-off power:** it gains its sourced Start- und Notleistung, 1,475 PS at 1.42 ata (S6, S7), as its emergency rating. It is used for take-off, and is what the engine falls back to when MW 50 runs out.
+
+## D38. Phase 3: twins and jet (29 Dec 2026, plan approved by the product owner)
+- **Engines as a list** (`src/physics/powerplant.js`):
+  - **Each engine:** its own place, propeller turning direction, throttle, on/off switch and feathering.
+  - **Forces:** thrust acts at each engine, so a stopped engine yaws the aircraft. Torque, gyroscopic effect and swirl add up over the engines, so the P-38's counter-rotating propellers cancel and need no rigging.
+  - **Stopped propeller:** windmilling, it costs much more drag than feathered.
+  - **Single-engine fighters:** a one-engine list. Their validation report came out identical, take-off rows included.
+- **Jet engine** (`src/physics/jet.js`):
+  - **Thrust:** static thrust (S33) × rpm^3.5 × a speed factor × the RAE height law, pressure / temperature^n, with n from 1.4 in the climb to 2 at top speed (S18). The speed factor is the one fitted value, to the RAE sea-level top speed.
+  - **Drag:** the RAE's measured drag, 66 lb at 100 ft/s, used directly (cd0 0.0246).
+  - **Independent checks:** top speed at 7 km, both climbs, ceiling and stall, all within 6%.
+  - **Handling rules from S47:** slow spool-up; compressor stall if the throttle is opened too fast below 7,000 rpm; flame-out high up at low rpm; relight only below 4 km and near 300 km/h; turbine burn-out if overheated. The numbers in these rules are estimates.
+- **Mosquito engine:** Rolls-Royce Merlin 24/25 chart (S53), its heights moved from the chart's 400 mph ram to static. The +9 lb climbing rating is not on the chart: estimated.
+- **Flying on one engine** (`src/physics/engineOut.js`):
+  - **Method:** the solver flies straight with a 5° bank towards the live engine and finds the rudder, aileron and sideslip needed.
+  - **What it reports:** minimum control speed (full rudder), the lowest one-engine speed with as much power as the rudder holds (the P-38 manual's technique), climb, and top speed on one engine.
+  - **Fuselage side force, new aircraft only:** the first attempt showed the model had no sideways force from the fuselage. Sideslip could then replace rudder without limit, and the minimum control speed came out as the stall. The new aircraft now have one. The four Phase 1 fighters do not yet, so their signed-off handling stays unchanged; adding it to them is a later decision for the product owner.
+  - **Fin size:** the twins and the jet take the typical twin and jet fin size (Raymer: tail volume 0.07, against 0.04 for single-engine aircraft). With the single-engine figure the P-38 needed 163 mph on one engine against the manual's 130.
+  - **Results:** the P-38 flies on one engine down to 119 mph (S15: 130 mph, -8.7%). The Me 262's minimum control speed is 245 km/h (S47: 260 km/h, -5.8%). Feathered climbs beat windmilling climbs.
+- **Sources that disagree or read low (reported, not counted):**
+  - **S49 against S51, P-38J sea-level climb at 60 in Hg:** 4,000 against 3,570 ft/min. The model gives 3,486 and agrees with S51.
+  - **S52 climb figures:** computed comparisons that read about 18% below the flight-tested models, for the P-47 as well as the P-38.
+  - **S47's one-engine speed of 450-500 km/h:** no height or weight given. The model gives 459 km/h at 1 km.
+- **For the product owner to decide: P-38 stall (S15).** The manual's power-off indicated stall speeds (105 mph clean and 78 mph flaps down, at 19,000 lb) imply lift coefficients of 2.0 and 3.7, beyond any 1940s wing. They probably contain a large airspeed-indicator error near the stall. The model uses an estimated 1.55 clean, and Fowler flaps adding 1.0, giving 121 and 94 mph. These rows are reported, not counted.
+- **Scripted take-off** now handles nosewheel aircraft (no tail-up), castoring tailwheels (differential brakes at low speed) and jets (run up on the brakes, throttles opened only as fast as the engines follow).
+- **Keys:** K selects the engines the throttle moves (both, left, right); L stops or starts the selected engines (every aircraft); N feathers the selected propeller. The plan said M, but M is reserved for the map (spec section 6), so feathering moved to N. All three can be assigned to stick buttons in the J screen (unassigned by default).
+- **Display:** two needles on the twins' rpm and boost dials (left white, right amber); the Me 262 shows rpm to 10,000 and exhaust temperature with the 650 °C red line. Jet events (flame-out, compressor stall, relight refused) and the Me 262's 400 km/h gear limit (S47) appear on the message line.

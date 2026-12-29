@@ -89,7 +89,7 @@ export function engineStep(engine, controls, h, q, dt) {
 
 /** Seconds left on the current limited rating, or null if unlimited. */
 export function timeLeft(engine, name = engine.lastRating) {
-  const limit = engine.desc.ratings[name]?.limit;
+  const limit = engine.desc.ratings?.[name]?.limit;
   if (!limit) return null;
   const t = engine.timers[name];
   const left = [];

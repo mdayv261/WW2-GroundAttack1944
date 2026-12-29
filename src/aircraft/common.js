@@ -92,6 +92,7 @@ export const SHARED = {
     damping: estimate(0.5, 'Leg damping as a fraction of critical'),
     retractTime: estimate(8, 'Seconds to raise or lower the undercarriage; not found'),
     maxSink: estimate(3, 'Touchdown sink rate (m/s) the undercarriage takes without collapsing; S29 says the Fw 190 took 4.5 m/s, double the usual requirement'),
+    layout: estimate('tailwheel', 'Tailwheel or nosewheel (tricycle) undercarriage; set per aircraft'),
     tailwheel: estimate('steerable', 'Tailwheel steered with the rudder (locked or steerable types); castoring where a source says so'),
     steerAngle: estimate(15 * UNIT.DEG, 'Tailwheel steering angle at full rudder'),
     brakeFriction: estimate(0.3, 'Braking friction of a fully applied wartime pneumatic or hydraulic wheel brake; full brakes at taxi speed do not tip the aircraft on its nose, harsh braking at speed can'),
@@ -115,6 +116,8 @@ export const SHARED = {
     staticEfficiency: estimate(0.75, 'Propeller efficiency at rest (static figure of merit), lower than in cruise because the blades work near their own stall; typical value. Not fitted: take-off distances depend mostly on unrecorded pilot technique (D36)'),
     fullEfficiencySpeed: estimate(60, 'Speed (m/s) by which the propeller reaches its cruise efficiency'),
     inertia: estimate(15, 'Polar moment of inertia of a fighter propeller and spinner, kg m²; affects only gyroscopic precession'),
+    windmillDrag: estimate(0.1, 'Drag of a stopped engine\'s windmilling propeller (constant-speed, driven to fine pitch), as a coefficient on the disc area; typical figure, not found for these types'),
+    featheredDrag: estimate(0.008, 'Drag of a feathered propeller (blades edge-on, stopped), as a coefficient on the disc area'),
   },
   engineCommon: {
     ramRecovery: estimate(0.75, 'Share of dynamic pressure recovered as intake pressure (ram)'),
@@ -132,5 +135,9 @@ export const SHARED = {
     ultimateFactor: estimate(1.5, 'Design (limit) load = break-up load ÷ 1.5, the usual ultimate safety factor'),
   },
   fuelDensity: estimate(0.72, 'Aviation petrol, kg per litre'),
+  fuselageShape: {
+    aspect: estimate(0.5, 'Aspect ratio of the fuselage seen from the side (a long, low lifting body): its side force grows slowly with sideslip'),
+    clMax: estimate(1.0, 'Highest side-force coefficient of a fuselage; it keeps working to large sideslip angles'),
+  },
   hasRudderTrim: estimate(true, 'A pilot-adjustable rudder trim tab, usual on Allied and later German fighters; set per aircraft where a source says otherwise'),
 };

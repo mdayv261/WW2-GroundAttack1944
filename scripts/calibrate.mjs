@@ -2,6 +2,8 @@
 // fitted to the one validation point marked `calibration: '<name>'` in validationCases.js:
 //   cd0          zero-lift drag coefficient, to a level speed;
 //   fsPower      Typhoon Sabre power at the F.S. full-throttle height, to a climb rate;
+//   speedLoss    Me 262 jet thrust loss with forward speed, to the sea-level top speed;
+//   dropTankDragArea  Mosquito drop tanks, to the speed difference with and without them;
 // plus the Bf 109 gondola drag area, so two underwing guns cost 7 mph at top speed (S10).
 // Values that affect each other are fitted in turn, three rounds. Run: npm run calibrate.
 
@@ -33,6 +35,8 @@ const APPLY = {
     set: (m, x) => { const t = m.engine.ratings.combat.power; t[t.length - 1] = [t[t.length - 1][0], x]; },
     lo: 5e5, hi: 2.5e6, digits: 0,
   },
+  speedLoss: { set: (m, x) => { m.engine.speedLoss = x; }, lo: 0, hi: 1.5, digits: 4 },
+  dropTankDragArea: { set: (m, x) => { m.stores.dropTanks.dragArea = x; }, lo: 0, hi: 1, digits: 4 },
 };
 
 const result = structuredClone(CALIBRATION);

@@ -1,10 +1,11 @@
-// Undercarriage and ground contact. Each wheel (two mains, a tailwheel) is a spring and damper
+// Undercarriage and ground contact. Each wheel (two mains, and a tailwheel or a nosewheel) is a spring and damper
 // (the oleo leg and tyre) that pushes up when it touches the ground, with tyre friction:
 //   - rolling resistance along the wheel, plus the wheel brake (differential: rudder pedal
 //     direction decides which wheel brakes harder, as on the real aircraft's brake lever);
 //   - side grip across the wheel, growing with the tyre's slip angle (the angle between where the
 //     wheel points and where it is going) up to full grip at a few degrees, as real tyres do. A
-//     castoring tailwheel gives no side grip; a steerable one turns with the rudder.
+//     castoring tail or nose wheel gives no side grip (the pilot steers with differential brakes);
+//     a steerable one turns with the rudder.
 // Ground loops, nose-overs and weathercocking come from these forces, not from scripts.
 // Crash rules: a wingtip, the propeller or the belly touching the ground, or touching down on
 // the wheels faster than the gear can take.
@@ -12,30 +13,46 @@
 
 import { vec, add, scale, cross, dot, rotate, rotateInv, normalize, clamp } from '../core/math3.js';
 
-/** Body-axis wheel and crash-point positions, and spring rates, from the gear data. */
-export function buildUndercarriage(d, mass, span, length, propDiameter) {
+/**
+ * Body-axis wheel and crash-point positions, and spring rates, from the gear data.
+ * engines: [{ pos }] propeller hubs (for propeller-strike points); propDiameter 0 for a jet.
+ * Tailwheel layout: main wheels ahead of the centre of gravity (mainRake), tailwheel at tailArm.
+ * Nosewheel layout: main wheels behind it (mainRake), nosewheel at noseArm; the weight on each
+ * follows from the lever arms.
+ */
+export function buildUndercarriage(d, mass, span, length, propDiameter, engines = [{ pos: vec() }]) {
   const g = d.gear;
   const h = g.cgHeight;
-  const xMain = h * Math.tan(g.mainRake);
+  const nose = g.layout === 'nosewheel';
+  const xMain = (nose ? -1 : 1) * h * Math.tan(g.mainRake);
   const xTail = -g.tailArm * length;
-  const yTail = -h + (xMain - xTail) * Math.tan(g.threePoint); // both touch with the nose up by threePoint
+  const xOther = nose ? g.noseArm * length : xTail;
+  const yOther = -h + (xMain - xOther) * Math.tan(g.threePoint); // all wheels touch at the ground attitude
+  const otherShare = nose ? -xMain / (xOther - xMain) : 0.1;
   const wheels = [
-    { name: 'left', pos: vec(xMain, -h, -g.track / 2), share: 0.45, main: true },
-    { name: 'right', pos: vec(xMain, -h, g.track / 2), share: 0.45, main: true },
-    { name: 'tail', pos: vec(xTail, yTail, 0), share: 0.1, main: false },
+    { name: 'left', pos: vec(xMain, -h, -g.track / 2), share: (1 - otherShare) / 2, main: true },
+    { name: 'right', pos: vec(xMain, -h, g.track / 2), share: (1 - otherShare) / 2, main: true },
+    { name: nose ? 'nose' : 'tail', pos: vec(xOther, yOther, 0), share: otherShare, main: false },
   ];
   const weight = mass * 9.80665;
   for (const w of wheels) {
     w.k = (w.share * weight) / g.staticStroke; // spring: static share compresses it by the static stroke
     w.c = g.damping * 2 * Math.sqrt(w.k * w.share * mass); // damper as a fraction of critical
   }
+  const yTail = nose ? -h * 0.35 : yOther; // a nosewheel aircraft's tail sits well clear (over-rotation strikes it)
   const crashPoints = [
     { name: 'left wingtip', pos: vec(0, -h * 0.35, -span / 2) },
     { name: 'right wingtip', pos: vec(0, -h * 0.35, span / 2) },
-    { name: 'propeller', pos: vec(length * 0.5, -propDiameter / 2, 0) },
     { name: 'belly', pos: vec(0, -h * 0.55, 0) },
     { name: 'tail', pos: vec(xTail * 1.05, yTail + 0.1, 0) },
   ];
+  const twin = engines.length > 1;
+  for (const e of engines) {
+    const side = e.pos.z < 0 ? 'left ' : e.pos.z > 0 ? 'right ' : '';
+    if (propDiameter > 0) {
+      crashPoints.push({ name: `${side}propeller`, pos: vec(twin ? e.pos.x : length * 0.5, e.pos.y - propDiameter / 2, e.pos.z) });
+    } else crashPoints.push({ name: `${side}engine nacelle`, pos: vec(e.pos.x, -h * 0.6, e.pos.z) });
+  }
   return { ...g, wheels, crashPoints, xMain };
 }
 
@@ -69,7 +86,7 @@ export function groundForces(uc, state, controls, surface) {
       const n = Math.max(0, w.k * -p.y - w.c * v.y);
       // Rolling direction: the nose's heading; a steerable tailwheel turns with the rudder.
       let roll = fh;
-      if (!w.main && uc.tailwheel === 'steerable') {
+      if (!w.main && uc.tailwheel === 'steerable') { // (the steering type applies to a nosewheel too)
         const a = -clamp(controls.yaw ?? 0, -1, 1) * uc.steerAngle; // right rudder turns the nose right
         roll = vec(fh.x * Math.cos(a) - fh.z * Math.sin(a), 0, fh.x * Math.sin(a) + fh.z * Math.cos(a));
       }
@@ -92,7 +109,7 @@ export function groundForces(uc, state, controls, surface) {
   const onGround = loads.some((n) => n > 0);
   if (onGround && maxSink > uc.maxSink) crash = 'hard landing: the undercarriage collapsed';
   for (const c of uc.crashPoints) {
-    if (state.gearPos >= 1 && c.name === 'tail') continue; // the tailwheel takes the tail's weight
+    if (state.gearPos >= 1 && c.name === 'tail' && uc.layout !== 'nosewheel') continue; // the tailwheel takes the tail's weight
     if (pointState(state, c.pos).p.y < 0) crash ??= `the ${c.name} struck the ground`;
   }
   return { force, moment, onGround, loads, sink: maxSink, crash };
@@ -108,7 +125,7 @@ export function wheelBrake(controls, side) {
   return side === 'right' ? b * Math.min(1, 1 + yaw) : b * Math.min(1, 1 - yaw);
 }
 
-/** Height of the centre of gravity that puts the aircraft at rest on its wheels in the three-point attitude. */
+/** Height of the centre of gravity that puts the aircraft at rest on its wheels at its ground attitude. */
 export function restingHeight(uc, q) {
   const main = rotate(q, uc.wheels[0].pos);
   return -main.y;

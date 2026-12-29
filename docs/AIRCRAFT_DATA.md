@@ -91,6 +91,11 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | S45 | War Thunder wiki, "Bf 109 G-6", read 29 Dec 2026 (Realistic, fully upgraded) | https://wiki.warthunder.com/unit/bf-109g-6 | Game website: last resort, always `estimate` (D13) |
 | S46 | War Thunder wiki, "Fw 190 A-8", read 29 Dec 2026 (Realistic, fully upgraded) | https://wiki.warthunder.com/unit/fw-190a-8 | Game website: last resort, always `estimate` (D13) |
 | S47 | HQ Air Materiel Command, Wright Field, Summary Report F-SU-1111-ND, "Me 262 A-1 Pilot's Handbook" (F. D. Van Wart), 10 Jan 1946; pp. 95-108, 18 pages. A US translation of the German handbook, made for the captured aircraft; this copy is retyped | Copy supplied by the product owner (Manual_Me_262A-1.pdf); not published | Period pilot's handbook (official USAAF report; retyped copy) |
+| S49 | AAF Engineering Division, Memorandum Report Eng-47-1706-A, "Flight Tests on the Lockheed P-38J Airplane, AAF No. 42-67869", 4 Feb 1944: principal results at 16,597 lb | https://www.wwiiaircraftperformance.org/p-38/p-38.html | Period flight test (summary on archive site) |
+| S50 | AAF Materiel Command, Memorandum Report FS-M-19-1656-A, "P-38J Airplane, AAF No. 43-13563", 27 Oct 1943: level speeds with bhp, manifold pressure and turbo rpm by height | https://www.wwiiaircraftperformance.org/p-38/p-38.html | Period flight test (summary on archive site) |
+| S51 | AAF Engineering Division, Memorandum Report Eng-47-1749-A, "Flight Tests on the Lockheed P-38J Airplane, AAF No. 43-28392 Using 44-1 Fuel", 5 Jul 1944 | https://www.wwiiaircraftperformance.org/p-38/p-38.html | Period flight test (summary on archive site) |
+| S52 | AAF Materiel Command, Engineering Division (Brig. Gen. F. O. Carroll), "Performance Data on Fighter Aircraft", 26 Jul 1944, with Table I (P-38J, P-47, P-51B, P-80A) | https://www.wwiiaircraftperformance.org/mustang/Performance_Data_on_Fighter_Aircraft.pdf | Period official comparison (scan on archive site). Computed for comparison at 10,000 ft density height |
+| S53 | Rolls-Royce, "Merlin 24, 25, 26, 27, 224, 225 Engines: altitude performance at 3,000 r.p.m. with 400 m.p.h. ram" (Fig. 1, TNA AVIA 6/5817) | https://www.wwiiaircraftperformance.org/mosquito/merlin25-powercurve.jpg | Engine manufacturer's chart (scan on archive site) |
 | S48 | War Thunder wiki, "Me 262 A-1a", read 29 Dec 2026 (Realistic, fully upgraded) | https://wiki.warthunder.com/unit/me-262a-1a | Game website: last resort, always `estimate` (D13) |
 
 ## Focke-Wulf Fw 190 A-8
@@ -236,6 +241,11 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | Max rate of climb, M.S. gear | 8.84 m/s at 3170 m | 1,740 ft/min at 10,400 ft | S13 | medium | Loading I (21,020 lb) |
 | Time to 20,000 ft | 771 s | 12.85 min | S13 | medium | Loading I |
 | Estimated service ceiling | 9080 m | 29,800 ft | S13 | medium | Loading I |
+| Length (FB VI, over guns) | 12.55 m | 41 ft 2 in | S26 | medium | |
+| Maximum take-off weight (FB VI) | 10115 kg | 22,300 lb | S26 | medium | Empty weight from the B Mk XVI: 14,300 lb |
+| Stall, flaps and wheels up / down | 53.6 / 44.7 m/s | 120 mph; 100 mph (Pilot's Notes) | S26 | medium | Weight not stated; 20,000 lb assumed for the check |
+| Merlin 25 power, +18 lb, 3,000 rpm | 1148 kW (M.S., sea level) to 1193 kW at the M.S. full-throttle height; F.S. 1081-1104 kW | 1,540-1,600 bhp M.S.; 1,450-1,480 bhp F.S. (chart with 400 mph ram) | S53 | high | Propeller reduction 0.42:1 |
+| Merlin 25 power, +25 lb, 3,000 rpm | 1454 kW at sea level (M.S.); F.S. 1298-1342 kW | 1,950 bhp; 1,740-1,800 bhp to 8,000 ft (chart) | S53 | high | 150 grade fuel |
 
 ## Lockheed P-38J Lightning
 
@@ -267,6 +277,12 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | Dive-recovery flaps | fitted 1944 | "Lockheed installed dive recovery flaps under each wing in 1944" | S16 | high | Block not stated by NASM |
 | Guns | 4 × .50 cal, 500 rounds each; 1 × 20 mm Hispano M2, 150 rounds | manual: "Three hundred to 500 rounds … 150 rounds for the cannon"; Wikipedia: 500 rpg and 150 rounds | S15, S25 | high | Manual allows 300-500 per machine gun |
 | Rocket fit in the game (D17) | 4 × M10 triple-tube launchers with M8 4.5 in rockets (12 rockets) | "4× M10 three-tube 4.5 in (112 mm) M8 rocket launchers" | S25 | medium | Listed for the P-38L. Fitted to the game's P-38J-25 by the product owner's decision: a recorded deviation (D17) |
+| Flight test, 16,597 lb, 60 in Hg, 3,000 rpm | 188.4 m/s at 7864 m; 154.2 m/s at sea level; 20.3 m/s climb at sea level; 389 s to 7132 m | 421.5 mph at 25,800 ft; 345 mph at sea level; 4,000 ft/min at sea level; 6.49 min to 23,400 ft (critical height in the climb) | S49 | high | Period Wright Field test. Service ceiling 40,000 ft (rating not stated) |
+| Flight test, P-38J-15, 60 in Hg | 184.6 m/s at 7315 m; 179.9 m/s at 6035 m; 18.1 m/s climb at sea level | 413 mph at 24,000 ft; 402.5 mph at 19,800 ft; 3,570 ft/min at sea level | S51 | high | Weight not stated in the summary. 70 in Hg with 44-1 fuel: 419 mph at 19,800 ft, 4,040 ft/min |
+| Engine power at 60 in Hg | 1133 kW at 3048 m; 1119 kW at 6188 m | 1,520 bhp at 10,000 ft; 1,500 bhp at 20,300 ft | S50 | high | That aircraft lost about 7,500 ft of critical height to induction leaks; S49's 23,400 ft is used for the height |
+| Minimum single-engine speed | 58.1 m/s IAS | 130 mph, landing gear up | S15 | medium | Technique: "reduce power to gain directional control", then "as much power as you can hold" |
+| Rate of climb, military, 10,000 ft density height, 15,000 lb | 15.0 m/s | 2,960 ft/min | S52 | medium | Computed comparison; reads about 18% below the flight-tested models (D38) |
+| Roll rate at 400 mph | 39 °/s without aileron boost (tested); 120 °/s with boost (estimated) | as printed, 80 lb wheel force | S52 | medium | The J-25 has boosted ailerons (S16). Not yet modelled: Phase 6 handling check |
 | Stores (1945 manual) | 2 bombs up to 907 kg each; 10 rockets | "2 bombs up to 2000 lbs each"; "Installations to carry 10 rockets" | S15, S25 | medium | 1945 (P-38L). Wikipedia's P-38L list adds 4 × M10 triple-tube M8 launchers or 10 HVARs. Not evidence for rockets on a J in mid-1944 |
 
 ## Republic P-47D Thunderbolt
@@ -333,7 +349,11 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | Flame-out causes | throttle pulled back beyond idle; fuel stoppage; insufficient injection pressure at high altitude | as printed | S47 | medium | Throttle stops prevent accidental full closing |
 | Air restart limit | below 4 km, at 300 km/h | "Do not start above 4 km (13000 ft) because of fire hazard"; reduce airspeed to 300 km/h | S47 | medium | |
 | Taxiing | 4000-6000 rpm; rudder ineffective, steer with brakes | as printed | S47 | medium | Phase 2 ground handling |
-| Thrust lapse with height | proportional to (p/T)^n, n = 2 at top speed, 1.4 in the climb | as printed | S18 | medium | |
+| Thrust lapse with height | proportional to air pressure / (air temperature)^n, n = 2 at top speed, 1.4 in the climb at 290 mph | "proportional to air pressure/(air temperature)^n" | S18 | medium | Corrected 29 Dec 2026 (Phase 3): an earlier entry wrote (p/T)^n |
+| Profile drag coefficient | 0.0246 | 66 lb at 100 ft/s on 226 sq ft (Table II analysis 66.3 lb) | S18 | medium | Used directly as the model's zero-lift drag (not fitted) |
+| Slats | deploy automatically below 300 km/h | as printed | S30 | medium | S47: 450 km/h in a climb or turn, 300 km/h in a glide |
+| Usable Mach number | 0.82; severe control problems near 0.86 | as printed | S30 | medium | Basis for the critical Mach estimate 0.80 |
+| Undercarriage | retractable tricycle | as printed | S30 | medium | Nosewheel castors: steer with the brakes (S47) |
 | Profile drag at 100 ft/s | 295 N | 66 lb (66.3 estimated) | S18 | medium | Useful for drag calibration |
 | Max level speed, sea level | about 218 m/s | about 488 mph (read from Fig. 1) | S18 | medium | Read from a graph, ±5 mph |
 | Max level speed, best height | about 237 m/s at about 6700-7300 m | about 530 mph at 22,000-24,000 ft (Fig. 1) | S18 | medium | NASM: 870 km/h (540 mph), height not stated |
@@ -455,6 +475,27 @@ Each number below is also in the aircraft data files with the same reason (src/a
 | Manifold pressure at idle (boost gauge) | 0.6 ata | estimate | ASSUMPTION | estimate | Display only |
 | Fixed aileron tab (rigging) | cancels the torque at 50% of sea-level combat power at 350 km/h IAS | estimate | ASSUMPTION | estimate | The aircraft flies straight at cruise; torque shows at full power and low speed (D27) |
 
+### Phase 3: twins and jet (D38)
+
+| Quantity | SI value | Original figure | Source | Confidence | Notes |
+|---|---|---|---|---|---|
+| Zero-lift drag coefficient, P-38J-25 | 0.03103 | fitted | S49 | estimate | Fitted to 421.5 mph at 25,800 ft, 60 in Hg (calibration point). Wikipedia gives 0.0268 for the P-38L (S25); the fit includes the slipstream over the wing |
+| Zero-lift drag coefficient, Mosquito FB VI | 0.02085 | fitted | S13 | estimate | Fitted to 368 mph at 12,000 ft, F.S. gear, +18 lb, drop tanks off |
+| Mosquito drop tanks, drag area | 0.0326 m² | fitted | S13 | estimate | Fitted to 363 mph with tanks against 368 without |
+| Me 262 jet thrust loss with speed | F/F0 = 1 - 0.531 M + 0.531 M² | fitted | S18 | estimate | Fitted to 488 mph at sea level, with the sourced drag (0.0246) |
+| Merlin 25 power at +9 lb, 2,850 rpm | 0.72 × the +18 lb power where boost is held; 0.95 × the full-throttle lines | estimate | ASSUMPTION | estimate | Not on the chart (S53); the climb checks use this rating |
+| Engine positions | P-38 hubs ±2.4 m, 2.0 m ahead; Mosquito ±2.6 m, 1.6 m ahead; Me 262 ±2.0 m, 0.3 m ahead, 0.5 m below | estimate | ASSUMPTION | estimate | No scaled drawings found |
+| Propeller diameters | P-38 11 ft 6 in; Mosquito 12 ft 6 in | estimate | ASSUMPTION | estimate | Not in the sources read |
+| Mosquito propeller rotation | both clockwise from behind | estimate | ASSUMPTION | estimate | Handed Merlins not found for the Mosquito |
+| Fin size, twins and jet | vertical tail volume 0.07 | estimate | ASSUMPTION | estimate | Typical of twin-engine aircraft and jet fighters (Raymer, Aircraft Design); 0.04-0.045 for single-engine types |
+| Fuselage side area | P-38 14 m², Mosquito 12 m², Me 262 11 m² | estimate | ASSUMPTION | estimate | Sideways force in sideslip; needed for single-engine control (D38) |
+| Slipstream over the wing (twins) | 30% of each half-wing | estimate | ASSUMPTION | estimate | P-38 fins in the propeller slipstreams (90%) |
+| Windmilling / feathered propeller drag | 0.1 / 0.008 × disc area | estimate | ASSUMPTION | estimate | Typical values |
+| Radii of gyration, twins | roll 0.32, pitch 0.32, yaw 0.42 | estimate | ASSUMPTION | estimate | Roskam, twin-engine propeller aircraft |
+| Wing maximum lift | P-38 1.55 (Fowler flaps +1.0); Mosquito 1.3; Me 262 1.1 (slats +0.3, flaps +0.3) | estimate | ASSUMPTION | estimate | Checked against the sourced stall speeds where trustworthy |
+| Jumo 004 handling | idle 3,000 rpm; idle to full about 13 s; compressor stall when the throttle leads the engine by 1,500 rpm below 7,000 rpm; lowest stable rpm 1,800 at sea level to 6,000 at 11 km; turbine burns out after 3 s above 750 °C | estimate | ASSUMPTION | estimate | Shaped on S47's rules (7,000 rpm, 4 km relight, 650 °C limit); the numbers are estimates |
+| Jumo 004 fuel use | 1.5 lb per lb of thrust per hour | estimate | ASSUMPTION | estimate | From S47's 45-50 minutes low down on full tanks |
+
 ## Open research gaps
 
 Since D12 (Wikipedia allowed where other sources are lacking), every aircraft has the figures Phase 1 and Phase 3 need to start validation. The remaining gaps:
@@ -478,20 +519,16 @@ Since D12 (Wikipedia allowed where other sources are lacking), every aircraft ha
 - the date the D-30 and the M8 rockets reached France.
 
 **P-38J:**
-- V-1710-89/91 ratings;
-- single-engine minimum control speed;
+- V-1710-89/91 military rating (the model uses S25's P-38L 1,425 hp at 54 in Hg);
+- a trustworthy stall speed (the manual's indicated speeds imply impossible lift: D38);
 - 1944 bomb loads;
-- the J-25 weights (the specifications are for the P-38L).
-- The "Performance Data on Fighter Aircraft" PDF is saved but not yet read.
+- propeller diameter, boom spacing.
 
 **Mosquito FB VI:**
-- length;
-- tare and maximum weight;
-- stall and single-engine safety speed;
-- dive limit;
-- rounds per gun;
-- propeller diameter;
-- outer-wing fuel.
+- tare weight (B Mk XVI figure used);
+- single-engine safety speed and propeller rotation;
+- power at +9 lb against height (estimated from the +18 lb curve);
+- dive limit; rounds per gun; propeller diameter.
 
 **Bf 109 G-6:**
 - a true stall speed (the data sheet gives a landing speed; compared with a touchdown margin, D29);
@@ -509,7 +546,8 @@ Since D12 (Wikipedia allowed where other sources are lacking), every aircraft ha
 - whether the guns fire in pairs or all four together (the trigger arrangement);
 - the exact critical Mach number (the handbook gives the effects at 950-1000 km/h);
 - the height of the 830 km/h maximum speed;
-- the Jumo 004 B's acceleration time from idle to full speed.
+- the Jumo 004 B's acceleration time from idle to full speed, idle rpm and fuel consumption (estimated, D38);
+- the height and weight for S47's 450-500 km/h on one engine.
 
 **Weapons:**
 - .303 Browning (the Wikipedia article could not be fetched; Wikipedia's rate limit was hit);

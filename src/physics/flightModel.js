@@ -3,17 +3,16 @@
 //
 // Each step:
 //   1. air data (height, density, speed of sound) and the aircraft's velocity in body axes;
-//   2. engine power → propeller thrust, slipstream and torque;
+//   2. engines (src/physics/powerplant.js): thrust at each engine, slipstreams, torque;
 //   3. forces from each lifting surface (wings, tail, fin), plus parasite drag, compressibility;
 //   4. Newton's laws: linear and angular acceleration, then integrate (semi-implicit Euler).
 // Axes: world +X east, +Y up, +Z south; body +X forward, +Y up, +Z right (DECISIONS).
 
 import { vec, add, sub, scale, cross, dot, length, rotate, rotateInv, qIntegrate, qFromHeadingPitchBank, clamp } from '../core/math3.js';
-import { G0, UNIT } from '../core/units.js';
-import { atmosphere } from './atmosphere.js';
+import { G0 } from '../core/units.js';
+import { atmosphere, SEA_LEVEL } from './atmosphere.js';
 import { surfaceForces } from './aero.js';
-import { createEngine, engineStep } from './engine.js';
-import { propellerThrust, slipstreamVelocity } from './propeller.js';
+import { createEngines, powerplantStep } from './powerplant.js';
 import { compressibility } from './compressibility.js';
 import { checkStructure } from './structure.js';
 import { groundForces, restingHeight } from './undercarriage.js';
@@ -21,12 +20,16 @@ import { createPilot, updatePilot } from './pilot.js';
 
 /** Below this height (m) the wheels and crash points are checked against the ground. */
 const GROUND_CHECK_HEIGHT = 20;
+/** Automatic slats open (or close) fully in this time (s), and close below this share of their opening lift. */
+const SLAT_TIME = 0.5;
+const SLAT_CLOSE = 0.85;
 /** The undercarriage stays locked down until the wheels have been off the ground this long (s). */
 const WEIGHT_ON_WHEELS_DELAY = 1;
 
 /**
  * New flight state. options: { altitude (m), speed (m/s true), heading (rad), pitch, bank, mass (kg),
- * stores: ['gondolas', ...], onGround (runway start: at rest on the wheels), x, z (m), surface }.
+ * stores: ['gondolas', ...], onGround (runway start: at rest on the wheels), x, z (m), surface,
+ * enginesRunning (default true) }.
  */
 export function createFlightState(model, options = {}) {
   const heading = options.heading ?? 0;
@@ -37,6 +40,8 @@ export function createFlightState(model, options = {}) {
   const forward = rotate(q, vec(1, 0, 0));
   // A runway start begins settled on the legs (compressed by their static stroke).
   const altitude = onGround ? restingHeight(model.undercarriage, q) - model.undercarriage.staticStroke : options.altitude ?? 3000;
+  const engines = createEngines(model, options.enginesRunning ?? true);
+  if (onGround) for (const e of engines) if (e.jet && e.lit) { e.rpm = model.engine.idleRpm; e.egt = model.engine.egt.idle; }
   return {
     pos: vec(options.x ?? 0, altitude, options.z ?? 0),
     vel: scale(forward, speed),
@@ -45,12 +50,14 @@ export function createFlightState(model, options = {}) {
     mass: options.mass ?? model.mass.reference,
     stores: options.stores ?? [],
     flaps: 0,
+    slats: 0, // automatic slats, 0 closed .. 1 open
     gearPos: onGround ? 1 : 0, // 0 up .. 1 down and locked
     surface: options.surface ?? 'paved',
     onGround,
     sinceOnGround: onGround ? 0 : Infinity, // seconds since the wheels last carried weight
     crashReason: null,
-    engine: createEngine(model.engine),
+    engines,
+    engine: engines[0], // the first (or only) engine, for single-engine displays
     wingCl: 0.3, // last wing lift coefficient, for downwash at the tail
     structure: { overstressCount: 0, overstressed: false, broken: false, maxG: 1, minG: 1 },
     pilot: createPilot(), // vision: grey (blackout) and red (redout), 0..1
@@ -78,12 +85,10 @@ export function computeForces(model, state, controls, dt = 0) {
   const mach = speed / air.speedOfSound;
   const qDyn = 0.5 * air.density * speed * speed;
 
-  // Engine and propeller.
-  const eng = engineStep(state.engine, controls, state.pos.y, qDyn, dt);
-  const thrust = propellerThrust(model.propeller, eng.power, vBody.x, air.density);
-  const slip = slipstreamVelocity(model.propeller, thrust, vBody.x, air.density);
-  const propOmega = eng.rpm * UNIT.RPM * model.engine.reduction;
-  const torque = propOmega > 0 ? eng.power / propOmega : 0;
+  // Engines.
+  const ias = speed * Math.sqrt(air.density / SEA_LEVEL.density);
+  const pp = powerplantStep(model, state.engines, controls,
+    { air, vBody, qDyn, ias, h: state.pos.y, onGround: state.onGround }, dt);
 
   // Control and configuration effects on each surface.
   const comp = compressibility(model, mach, controls.diveFlaps);
@@ -94,23 +99,25 @@ export function computeForces(model, state, controls, dt = 0) {
   const rudder = -(clamp(controls.yaw, -1, 1) + rudderTrim) * c.rudder;
   const flapLift = (state.flaps * model.flaps.clAdd) / model.slope; // flap lift as an angle shift
   const downwash = (2 * state.wingCl) / (Math.PI * model.aspect);
-  const flowBase = { vBody, omega: state.omega, rho: air.density, slipstream: slip, swirl: slip };
+  const clMaxAdd = state.flaps * model.flaps.clMaxAdd + (model.slats ? state.slats * model.slats.clMaxAdd : 0);
+  const flowBase = { vBody, omega: state.omega, rho: air.density, slipstream: pp.slipMean, swirl: pp.swirl };
 
   const broken = state.structure.broken;
   const parts = {
-    wingLeft: surfaceForces(model.surfaces.wingLeft, { ...flowBase, alphaShift: flapLift + aileron, clMaxAdd: state.flaps * model.flaps.clMaxAdd }),
-    wingRight: surfaceForces(model.surfaces.wingRight, { ...flowBase, alphaShift: flapLift - aileron, clMaxAdd: state.flaps * model.flaps.clMaxAdd }),
+    wingLeft: surfaceForces(model.surfaces.wingLeft, { ...flowBase, slipstream: pp.slipLeft, alphaShift: flapLift + aileron, clMaxAdd }),
+    wingRight: surfaceForces(model.surfaces.wingRight, { ...flowBase, slipstream: pp.slipRight, alphaShift: flapLift - aileron, clMaxAdd }),
     tail: surfaceForces(model.surfaces.tail, { ...flowBase, alphaShift: elevator - downwash }),
     fin: surfaceForces(model.surfaces.fin, { ...flowBase, alphaShift: rudder }),
   };
+  if (model.surfaces.fuselage) parts.fuselage = surfaceForces(model.surfaces.fuselage, { ...flowBase, slipstream: 0, swirl: 0 });
   if (broken) {
     // A broken airframe: the wings no longer carry load.
     parts.wingLeft = { ...parts.wingLeft, force: vec(), moment: vec() };
     parts.wingRight = { ...parts.wingRight, force: vec(), moment: vec() };
   }
 
-  let force = vec(thrust, 0, 0);
-  let moment = vec(-model.engine.rotation * torque, 0, 0); // torque reaction opposes the propeller
+  let force = pp.force;
+  let moment = pp.moment;
   for (const p of Object.values(parts)) {
     force = add(force, p.force);
     moment = add(moment, p.moment);
@@ -134,16 +141,23 @@ export function computeForces(model, state, controls, dt = 0) {
   }
 
   const wingCl = (parts.wingLeft.cl + parts.wingRight.cl) / 2;
+  const thrust = pp.engines.reduce((s, e) => s + e.thrust, 0);
   state.out = {
     ground,
-    air, vBody, speed, mach, qDyn, thrust, power: eng.power, rating: eng.rating, rpm: eng.rpm,
+    air, vBody, speed, mach, qDyn, ias,
+    thrust,
+    power: pp.engines.reduce((s, e) => s + e.power, 0),
+    rating: pp.engines.find((e) => e.running)?.rating ?? null,
+    rpm: pp.engines[0].rpm,
+    engines: pp.engines, fuelFlow: pp.fuelFlow, angularMomentum: pp.angularMomentum,
     alpha: Math.atan2(-vBody.y, vBody.x), beta: Math.asin(clamp(vBody.z / Math.max(speed, 1e-6), -1, 1)),
-    wingCl, stalled: Math.max(parts.wingLeft.stalled, parts.wingRight.stalled), slip, torque, propOmega,
+    wingCl, stalled: Math.max(parts.wingLeft.stalled, parts.wingRight.stalled), slip: pp.slipMean,
+    torque: pp.engines[0].torque ?? 0, propOmega: pp.engines[0].omegaProp ?? 0,
     lift: parts.wingLeft.force.y + parts.wingRight.force.y + parts.tail.force.y,
     drag: speed > 0.5 ? -dot(force, scale(vBody, 1 / speed)) + thrust * (vBody.x / Math.max(speed, 1e-6)) : 0,
     parts,
   };
-  return { force, moment, wingCl, propOmega };
+  return { force, moment, wingCl };
 }
 
 /** Advance one fixed step dt (s). Changes `state`. */
@@ -159,8 +173,13 @@ export function step(model, state, controls, dt) {
   const gearStep = dt / model.undercarriage.retractTime;
   state.gearPos += clamp(gearTarget - state.gearPos, -gearStep, gearStep);
 
-  const { force, moment, wingCl, propOmega } = computeForces(model, state, controls, dt);
+  const { force, moment, wingCl } = computeForces(model, state, controls, dt);
   state.wingCl = wingCl;
+  // Automatic slats: the airflow pulls them open at high lift and they close again below it.
+  if (model.slats) {
+    const open = wingCl > model.slats.openCl ? 1 : wingCl < SLAT_CLOSE * model.slats.openCl ? 0 : state.slats;
+    state.slats += clamp(open - state.slats, -dt / SLAT_TIME, dt / SLAT_TIME);
+  }
 
   // Linear motion (world axes). Gravity acts at the centre of gravity.
   const accel = add(scale(rotate(state.q, force), 1 / state.mass), vec(0, -G0, 0));
@@ -169,7 +188,7 @@ export function step(model, state, controls, dt) {
 
   // Angular motion (body axes): I ω̇ = M − ω × (I ω + H), H = propeller angular momentum.
   const I = model.inertiaFor(state.mass);
-  const h = vec(model.engine.rotation * model.propeller.inertia * propOmega, 0, 0);
+  const h = state.out.angularMomentum; // spinning propellers (counter-rotating twins cancel)
   const iw = vec(I.x * state.omega.x, I.y * state.omega.y, I.z * state.omega.z);
   const gyro = cross(state.omega, add(iw, h));
   const net = sub(moment, gyro);
@@ -184,7 +203,7 @@ export function step(model, state, controls, dt) {
   state.out.sideG = force.z / (state.mass * G0); // sideways force, for the slip ball
 
   // Fuel burn.
-  const fuelUsed = model.engine.sfc * state.out.power * dt;
+  const fuelUsed = state.out.fuelFlow * dt;
   state.mass = Math.max(model.mass.empty, state.mass - fuelUsed);
 
   // Ground: the wheels carry the aircraft; anything else touching ends the flight.

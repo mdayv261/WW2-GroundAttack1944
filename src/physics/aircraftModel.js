@@ -1,5 +1,7 @@
 // Builds the runtime model of an aircraft from its data file (src/aircraft/*.js) and the shared
-// estimates (src/aircraft/common.js): geometry, inertia, lifting surfaces, engine and propeller.
+// estimates (src/aircraft/common.js): geometry, inertia, lifting surfaces, engines and propellers.
+// Engines: a single-engine fighter has one engine on the thrust line; a twin or the jet lists its
+// nacelles (data `nacelles`: lateral and forward position, turning direction of each propeller).
 // All the arithmetic that turns data into model numbers lives here and is explained in comments.
 
 import { unwrap, SHARED } from '../aircraft/common.js';
@@ -42,7 +44,9 @@ export function buildModel(data) {
     clMin: -d.wing.clMinRatio * d.wing.clMax,
     incidence: d.wing.incidence,
     chordAxis: vec(1, 0, 0),
-    slipstreamShare: 0,
+    // Twins: part of each half-wing lies in its engine's slipstream (0 for the fighters, whose
+    // slipstream washes the wing root and fuselage, already in the fitted drag and lift).
+    slipstreamShare: d.slipstream.wingShare ?? 0,
     swirlShare: 0,
   };
   const g = d.wing.dihedral;
@@ -80,10 +84,32 @@ export function buildModel(data) {
       incidence: 0,
       chordAxis: vec(1, 0, 0),
       normalAxis: vec(0, 0, 1),
-      slipstreamShare: d.slipstream.tailShare,
-      swirlShare: d.slipstream.swirlShare * d.engine.rotation,
+      slipstreamShare: d.slipstream.finShare ?? d.slipstream.tailShare,
+      swirlShare: d.slipstream.swirlShare, // the swirl passed in carries the propellers' turning direction
     },
   };
+
+  // Fuselage (and nacelles) side force: the body pushes sideways when it sideslips. Data `fuselage`:
+  // side area and its centre ahead of the centre of gravity. Given for the twins and the jet, whose
+  // single-engine flying depends on it; the Phase 1 fighters do not have it yet (D38).
+  if (d.fuselage) {
+    surfaces.fuselage = {
+      name: 'fuselage',
+      pos: vec(d.fuselage.centre * length, 0, 0),
+      area: d.fuselage.sideArea,
+      aspect: d.fuselageShape.aspect,
+      oswald: d.wing.oswald,
+      slope: liftSlope(d.fuselageShape.aspect, d.wing.sectionSlope),
+      alpha0: 0,
+      clMax: d.fuselageShape.clMax,
+      clMin: -d.fuselageShape.clMax,
+      incidence: 0,
+      chordAxis: vec(1, 0, 0),
+      normalAxis: vec(0, 0, 1),
+      slipstreamShare: 0,
+      swirlShare: 0,
+    };
+  }
 
   const rg = d.radiusOfGyration;
   const inertiaFor = (mass) => vec(
@@ -92,20 +118,32 @@ export function buildModel(data) {
     mass * ((rg.pitch * length) / 2) ** 2,
   );
 
-  const ratings = Object.fromEntries(Object.entries(d.engine.ratings).map(([k, r]) => [k, {
-    ...r,
-    limit: r.limit,
-  }]));
+  const jet = d.engine.type === 'jet';
+  // Engine places: body-axis position of each propeller hub or jet, and the propeller's turning
+  // direction (+1 clockwise seen from behind).
+  const engines = d.nacelles
+    ? d.nacelles.rotation.map((rot, i) => ({
+      pos: vec(d.nacelles.forward, d.nacelles.below ? -d.nacelles.below : 0, (i === 0 ? -1 : 1) * d.nacelles.lateral),
+      rotation: rot,
+    }))
+    : [{ pos: vec(0, 0, 0), rotation: d.engine.rotation }];
 
-  // Rigging: a fixed aileron tab whose roll moment cancels the propeller torque at the rigging
-  // power and speed. Like any control surface its effect grows with dynamic pressure, so at idle
-  // or at low speed the torque (or the tab) shows. Roll moment per unit aileron angle on both
-  // half-wings: q × wing area × lift slope × spanwise arm.
-  const combat = d.engine.ratings.combat;
-  const rigPower = d.propeller.riggedTorqueFraction * combat.power[0][1];
-  const rigTorque = rigPower / (combat.rpm * UNIT.RPM * d.engine.reduction);
-  const qRig = 0.5 * 1.225 * d.propeller.riggingSpeed ** 2; // sea-level density, so indicated speed
-  const rigAileron = d.engine.rotation * (rigTorque / (qRig * wingArea * slope * halfSpanArm));
+  // Rigging: a fixed aileron tab whose roll moment cancels the propellers' total torque at the
+  // rigging power and speed. Like any control surface its effect grows with dynamic pressure, so at
+  // idle or at low speed the torque (or the tab) shows. Roll moment per unit aileron angle on both
+  // half-wings: q × wing area × lift slope × spanwise arm. Counter-rotating propellers (P-38) need
+  // none; a jet has no propeller torque.
+  let rigAileron = 0;
+  if (!jet) {
+    const combat = d.engine.ratings.combat;
+    const rigPower = d.propeller.riggedTorqueFraction * combat.power[0][1];
+    const rigTorque = rigPower / (combat.rpm * UNIT.RPM * d.engine.reduction);
+    const netTurning = engines.reduce((s, e) => s + e.rotation, 0);
+    const qRig = 0.5 * 1.225 * d.propeller.riggingSpeed ** 2; // sea-level density, so indicated speed
+    rigAileron = netTurning * (rigTorque / (qRig * wingArea * slope * halfSpanArm));
+  }
+  const ratings = jet ? {} : d.engine.ratings;
+  const propDiameter = jet ? 0 : d.propeller.diameter;
 
   return {
     rigAileron,
@@ -124,12 +162,17 @@ export function buildModel(data) {
     inertiaFor,
     cd0: d.wing.cd0,
     flaps: d.flaps,
+    slats: d.slats ?? null, // automatic leading-edge slats: { clMaxAdd, openCl }
+    gearSpeedLimit: d.gearSpeedLimit ?? null,
     gearDrag: d.gearDrag,
-    undercarriage: buildUndercarriage(d, d.mass.reference, span, length, d.propeller.diameter),
+    undercarriage: buildUndercarriage(d, d.mass.reference, span, length, propDiameter, engines),
     runway: d.runway,
     coolingDrag: d.coolingDrag,
     controls: d.controls,
-    engine: {
+    jet,
+    engines,
+    stoppedEngineDrag: jet ? d.engine.stoppedDragArea : 0,
+    engine: jet ? { ...d.engine } : {
       name: d.engine.name,
       ratings,
       ramRecovery: d.engineCommon.ramRecovery,
@@ -140,7 +183,10 @@ export function buildModel(data) {
       reduction: d.engine.reduction,
       rotation: d.engine.rotation,
     },
-    propeller: {
+    propeller: jet ? null : {
+      discArea: (Math.PI * d.propeller.diameter ** 2) / 4,
+      windmillDrag: d.propeller.windmillDrag,
+      featheredDrag: d.propeller.featheredDrag,
       diameter: d.propeller.diameter,
       blades: d.propeller.blades,
       profileEfficiency: d.propeller.profileEfficiency,
@@ -160,9 +206,9 @@ export function buildModel(data) {
     },
     stores: d.stores ?? {},
     fuelDensity: d.fuelDensity,
-    hasBoost: Boolean(d.engine.ratings.boost),
+    hasBoost: Boolean(ratings.boost),
     hasRudderTrim: Boolean(d.hasRudderTrim),
-    hasEmergency: Boolean(d.engine.ratings.emergency),
-    maxEngineRpm: Math.max(...Object.values(d.engine.ratings).map((r) => r.rpm)) * UNIT.RPM,
+    hasEmergency: Boolean(ratings.emergency),
+    maxEngineRpm: (jet ? d.engine.maxRpm : Math.max(...Object.values(ratings).map((r) => r.rpm))) * UNIT.RPM,
   };
 }

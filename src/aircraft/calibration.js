@@ -7,4 +7,7 @@ export const CALIBRATION = {
   typhoon1b: { cd0: 0.0162, fsPower: 1419805 },
   bf109g6: { cd0: 0.02607, gondolaDragArea: 0.0221 },
   fw190a8: { cd0: 0.02355 },
+  p38j25: { cd0: 0.03103 },
+  mosquitofb6: { cd0: 0.02085, dropTankDragArea: 0.0326 },
+  me262a1a: { speedLoss: 0.531 },
 };

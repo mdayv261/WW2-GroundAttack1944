@@ -40,19 +40,30 @@ describe.each(Object.keys(AIRCRAFT))('handling: %s', (id) => {
     expect(s.out.speed).toBeLessThan(140);
   });
 
-  it('stalls with power off and full back stick: a wing drops', () => {
+  // Propellers all turning one way leave a twist in the airflow and the torque, so a wing drops at
+  // the stall. Counter-rotating propellers (P-38) and jets stall straight ahead: the P-38 manual's
+  // "well controlled stall" with the ailerons still effective (S15), the Me 262's "stalls good,
+  // with no tendency to spin" (S47).
+  const turning = model.engines.reduce((sum, e) => sum + e.rotation, 0);
+  it(turning !== 0 ? 'stalls with power off and full back stick: a wing drops'
+    : 'stalls with power off and full back stick, straight ahead (S15, S47)', () => {
     const s = createFlightState(model, { altitude: 4000, speed: 90, pitch: 0.05 });
     const c = createControlInput();
     c.throttle = 0;
     let maxRoll = 0;
     let stalled = 0;
-    fly(model, s, c, 8, (t, ctl, st) => {
+    fly(model, s, c, turning !== 0 ? 8 : 12, (t, ctl, st) => {
       ctl.pitch = Math.min(1, t / 3);
       maxRoll = Math.max(maxRoll, Math.abs(st.omega.x) * DEG);
       stalled = Math.max(stalled, st.out.stalled ?? 0);
     });
-    expect(stalled).toBeGreaterThan(0.5);
-    expect(maxRoll).toBeGreaterThan(30);
+    if (turning !== 0) {
+      expect(stalled).toBeGreaterThan(0.5);
+      expect(maxRoll).toBeGreaterThan(30);
+    } else {
+      expect(stalled).toBeGreaterThan(0.3);
+      expect(maxRoll).toBeLessThan(30);
+    }
   });
 
   it('spins with full back stick and rudder, and recovers with opposite rudder and stick forward', () => {

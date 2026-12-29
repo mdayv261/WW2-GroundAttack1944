@@ -1,4 +1,4 @@
-// Entry point. Choose an aircraft, air start, and fly with the joystick (Logitech Extreme 3D Pro)
+// Entry point. Choose an aircraft and a start, and fly with the joystick (Logitech Extreme 3D Pro)
 // or the keyboard. The physics runs at a fixed 120 Hz (core/fixedStepLoop.js); the screen draws
 // the latest state.
 
@@ -12,6 +12,8 @@ import { levelTrim } from './physics/performance.js';
 import { createKeyboard } from './input/keyboard.js';
 import { Joystick } from './input/joystick.js';
 import { updateControls } from './input/inputMapper.js';
+import { createTwinLevers, applyTwinLevers, selectNextEngine, toggleRunning, toggleFeather } from './input/twinLevers.js';
+import { equivalentAirspeed } from './physics/atmosphere.js';
 import { createAircraftPlaceholder } from './render/aircraftPlaceholder.js';
 import { createCameraRig } from './render/cameraRig.js';
 import { createVisionEffects } from './render/visionEffects.js';
@@ -44,7 +46,8 @@ const joystick = new Joystick();
 const joystickPanel = new JoystickPanel(joystick);
 let joystickSeen = false;
 
-const sim = { model: null, state: null, controls: createControlInput(), mesh: null, start: null, paused: false };
+const sim = { model: null, state: null, controls: createControlInput(), levers: null, mesh: null, start: null, paused: false, messageIds: [], gearWarned: false };
+const SIDE = ['Left engine', 'Right engine'];
 
 function airStart(start) {
   sim.start = start;
@@ -62,6 +65,9 @@ function airStart(start) {
     // Start trimmed: elevator trim set to hold level flight hands-off (within its range).
     sim.controls.pitchTrim = trim ? Math.max(-1, Math.min(1, trim.elevator / sim.model.controls.trim)) : 0;
   }
+  sim.levers = createTwinLevers(sim.controls, sim.model.engines.length);
+  sim.messageIds = sim.state.engines.map((e) => e.messageId ?? 0);
+  sim.gearWarned = false;
   if (sim.mesh) scene.remove(sim.mesh);
   sim.mesh = createAircraftPlaceholder(sim.model);
   scene.add(sim.mesh);
@@ -74,7 +80,28 @@ function handle(action) {
   else if (action === 'readout') overlay.toggle();
   else if (action === 'joystickPanel') joystickPanel.toggle();
   else if (action === 'view') notice(`View: ${rig.next()}`);
+  else if (!sim.state) return;
+  else if (action === 'engineSelect') notice(selectNextEngine(sim.levers, sim.controls));
+  else if (action === 'engineRun') notice(toggleRunning(sim.levers, sim.controls, sim.state.engines.map((e) => (e.jet ? e.lit || e.starting : e.running !== false))));
+  else if (action === 'feather') notice(toggleFeather(sim.levers, sim.controls, sim.model));
   // 'fire' arrives with the weapons (Phase 5).
+}
+
+/** Engine events (jet flame-out, compressor stall, relight refused) and the Me 262's gear-speed limit. */
+function engineMessages() {
+  sim.state.engines.forEach((e, i) => {
+    if (e.messageId !== undefined && e.messageId !== sim.messageIds[i]) {
+      sim.messageIds[i] = e.messageId;
+      notice(`${sim.state.engines.length > 1 ? SIDE[i] : 'Engine'}: ${e.message}`);
+    }
+  });
+  const limit = sim.model.gearSpeedLimit;
+  const ias = equivalentAirspeed(sim.state.out.speed ?? 0, sim.state.pos.y);
+  if (limit && sim.controls.gearDown && sim.state.gearPos < 1 && ias > limit && !sim.gearWarned) {
+    sim.gearWarned = true;
+    notice(`Undercarriage lowered above ${Math.round(limit * 3.6)} km/h: the nose rises sharply (S47)`);
+  }
+  if (!sim.controls.gearDown) sim.gearWarned = false;
 }
 
 const loop = createFixedStepLoop({
@@ -98,17 +125,20 @@ function frame(nowMs) {
   if (joy && !joystickSeen) notice('Joystick found (J shows its controls)');
   joystickSeen = Boolean(joy);
   for (const action of updateControls(sim.controls, sim.model, keyboard, joy, dt)) handle(action);
+  if (sim.levers) applyTwinLevers(sim.levers, sim.controls);
   loop.advance(dt);
+  if (sim.state) engineMessages();
 
   if (sim.state) {
     const { pos, q } = sim.state;
     sim.mesh.position.set(pos.x, pos.y, pos.z);
     sim.mesh.quaternion.set(q.x, q.y, q.z, q.w);
     sim.mesh.visible = rig.view !== 'cockpit';
+    if (sim.mesh.userData.gear) sim.mesh.userData.gear.visible = sim.state.gearPos > 0.5;
     rig.update(sim.mesh, sim.model, joy?.hat ?? null, dt);
     vision.update(sim.state.pilot, rig.view, sim.model.side);
     followGround(pos.x, pos.z);
-    overlay.update(sim.model, sim.state, sim.controls);
+    overlay.update(sim.model, sim.state, sim.controls, sim.levers);
     instruments.update(sim.model, sim.state, sim.controls);
   }
   joystickPanel.update();
