@@ -2,7 +2,7 @@
 
 Read this at the start of every session.
 
-## Current status: Phase 1 (flight models) built and validated, 29 Dec 2026: all 30 validation rows within 10%. First GitHub publication approved (D31). Waiting for Mike's browser check before Phase 2.
+## Current status: Phase 1 (flight models) built and validated, 29 Dec 2026: all 30 validation rows within 10%. First GitHub publication approved (D31). Mike's hands-on check is deferred until the joystick works (first item of Phase 2).
 
 ## Phase 1: done
 - **Research (Step 0):** DB 605 AM data sheet (S42), Messerschmitt's calculated G-14/U4 performance with MW 50 (S43), War Thunder estimates for the Typhoon, 109 and 190 (S44-S46). The figures are recorded in AIRCRAFT_DATA.md.
@@ -45,7 +45,7 @@ Read this at the start of every session.
 6. **g.** Pull hard at speed: the g reading climbs. Above +6 g it warns that the pilot is blacking out. Past the airframe's limit it warns of overstress, then structural failure.
 
 ## Phase 1: left
-- **Mike's browser check.**
+- **Mike's browser check: deferred (29 Dec 2026).** Keyboard flying proved too hard for a fair test, so Mike's hands-on check of the four aircraft waits until the Logitech Extreme 3D Pro joystick works in the game, which is the first item of Phase 2. The Phase 1 exit check (validation table within 10%) is met.
 - **First publication (29 Dec 2026):** done.
   - Repository: https://github.com/mdayv261/WW2-GroundAttack1944 (public).
   - Live game: https://mdayv261.github.io/WW2-GroundAttack1944/
