@@ -388,3 +388,24 @@ The P-38 manual's power-off indicated stall speeds (S15: 105 mph clean, 78 mph f
 - **P-factor ruled out:** proposed first and approved, but too small on the ground: about a tenth of the torque effect at take-off speeds. Not added; the product owner chose this fix instead.
 - **Fix:** the Mosquito's castoring tailwheel resists sideways movement with 30% of a tyre's grip (estimate: castoring units had centring springs or swivel friction). The rudder alone now holds the take-off within about 6°, like the single-engine fighters.
 - **Unchanged:** other castoring wheels (the P-38 and Me 262 nosewheels) keep none; the separate brakes (D41) still help at low speed.
+
+## D43. Phase 4 part A: the France map streamed in tiles (29 Dec 2026, plan approved by the product owner)
+- **Whole area, streamed (product owner's choice):**
+  - the area is cut into 1,476 tiles of 10 × 10 km, each one compressed file: 100 m elevation, 100 m land cover (field, forest, water, town, sea), and roads, railways, rivers and place names;
+  - the game loads the 7 × 7 tiles around the aircraft (70 km across, inside the 40 km view) and drops those left behind;
+  - a 1 km whole-area mesh fills the view to the horizon.
+  - About 30 MB published (`public/map/`); 75 frames per second in Chrome on Mike's Mac.
+- **The ground in the physics:** the flight state carries a `ground` object (`src/world/terrain.js`, pure data, D3), giving the height and surface under each wheel and crash point.
+  - Without it the ground is the old flat plane, so every test and the validation report are unchanged.
+  - Touching water is a ditching.
+  - Slopes on the 100 m grid are gentle, so each point treats the ground as level.
+- **Airfields:** the 1944 airfields (16 Luftwaffe, 12 Allied landing grounds) in `src/world/airfields1944.js`, every value sourced or flagged.
+  - Each runway sits on a level area at the field's height, with a concrete or grass-track surface for the wheels.
+  - Runway starts and air starts are now at a chosen airfield. The temporary Phase 2 airfield is removed.
+- **1944 corrections** (`src/world/corrections1944.js`, tested): motorways, high-speed lines and post-war ring roads and reservoirs removed; towns shrunk to their 1936 size (A4).
+- **2D map (M, or a joystick button):**
+  - whole area with rivers, railways, main roads, towns, forests, the airfields in each side's colour, and a lettered 10 km grid matching the tiles;
+  - drag, zoom, C to centre; town names that would overlap are left out.
+- **Tools:** osmium 1.19.1 and GDAL 3.13.4 (Homebrew, D22).
+  - **Side effect:** GDAL's install upgraded a shared library (simdjson) that Homebrew's Node needed, so Node would not start. Node was upgraded by Homebrew from 25.9.0 to 26.15.1, which fixed it. Mike's other projects run on the same Node.
+- **Coming in part B:** towns with houses and church spires, forests, minor roads, airfield buildings, haze.

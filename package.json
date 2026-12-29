@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "validate": "node scripts/validate.mjs",
-    "calibrate": "node scripts/calibrate.mjs"
+    "calibrate": "node scripts/calibrate.mjs",
+    "map": "node scripts/map/download.mjs && sh scripts/map/extract.sh && node scripts/map/build.mjs"
   },
   "dependencies": {
     "three": "0.186.1"

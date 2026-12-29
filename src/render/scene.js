@@ -1,6 +1,6 @@
-// Three.js scene for Phase 1: a blue sky, the sun, and a flat ground with a field pattern that
-// follows the aircraft (so speed and height can be judged). Terrain, towns and clouds come in
-// Phase 4.
+// Three.js scene: a blue sky, the sun, haze, and a flat ground with a field pattern that follows
+// the aircraft. The flat ground is the fallback when the France map data is missing; once the map
+// loads, main.js hides it and the streamed terrain takes over (src/render/terrainMesh.js).
 
 import * as THREE from 'three';
 
@@ -84,5 +84,5 @@ export function createScene(canvasParent) {
   function followGround(x, z) {
     ground.position.set(Math.round(x / tile) * tile, 0, Math.round(z / tile) * tile);
   }
-  return { renderer, scene, camera, followGround };
+  return { renderer, scene, camera, followGround, groundPlane: ground };
 }

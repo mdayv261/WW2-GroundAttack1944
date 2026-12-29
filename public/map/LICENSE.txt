@@ -1,0 +1,11 @@
+The map data in this folder (tiles/*.bin, overview.bin, overview.json) is a derived database
+made by WW2 Ground Attack 1944's map pipeline (scripts/map/) from OpenStreetMap and Copernicus DEM.
+
+OpenStreetMap: © OpenStreetMap contributors. This derived database is made available under the
+Open Database Licence (ODbL) 1.0: https://opendatacommons.org/licenses/odbl/1-0/
+See https://www.openstreetmap.org/copyright. The changes made (the "1944 corrections": modern roads,
+high-speed lines and reservoirs removed, towns shrunk to their 1936 size) are described in
+docs/MAP_DATA.md and produced by scripts/map/build.mjs from the OpenStreetMap extracts of
+Geofabrik (download.geofabrik.de).
+
+Elevation: produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.

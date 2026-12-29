@@ -2,7 +2,20 @@
 
 Read this at the start of every session.
 
-## Current status: Phase 3 built, 29 Dec 2026: P-38J-25, Mosquito FB VI and Me 262 A-1a flyable, with engine-out flying and the jet's handling rules. Pushed and live. Waiting for Mike's test. Mike's Phase 2 circuit test is still to come (he chose to start Phase 3 alongside it).
+## Current status: Phase 4 part A built, 29 Dec 2026: the France map, streamed terrain, the 1944 airfields, runway and air starts there, and the 2D map (M). Waiting for Mike's go-ahead to push (about 30 MB of map data). Mike's Phase 2 and 3 flight tests continue alongside.
+
+## Phase 4 part A: done
+- **The map:** the whole area, latitude 47.0-50.2 N, longitude 1.0 W-4.5 E, from OpenStreetMap and Copernicus elevation, corrected to 1944: no motorways, high-speed lines or post-war ring roads and reservoirs; towns shrunk to their 1936 size (D43, docs/MAP_DATA.md).
+- **3D world:** terrain coloured by fields, forests, water and towns; rivers, railways and main roads; towns as simple blocks; streamed in 10 km tiles around the aircraft.
+- **Airfields:** 16 Luftwaffe airfields and 12 Allied landing grounds in Normandy, with sourced positions. Runway starts and air starts are at the airfield you choose.
+- **2D map (M):** drag to move, wheel to zoom, C to centre on your aircraft; a lettered 10 km grid.
+- **Tests:** 975 pass; the build succeeds; validation unchanged.
+
+## What Mike should test (Phase 4 part A)
+1. **Runway start at an airfield:** choose an aircraft, Start "Runway", and an airfield (your side's fields are listed first). Take off.
+2. **Navigate by landmarks:** press M; find your arrow, then pick a town about 50 km away (for example Évreux to Rouen, or B-6 Coulombs to Caen and on to Lisieux). Fly there by following the rivers, railways and roads, checking the map as you go.
+3. **Return and land** at your airfield.
+4. **Tell me:** whether the rivers, railways, towns and forests are recognisable enough to navigate by, and what you'd most like improved in part B.
 
 ## Phase 3: done
 - **Three new aircraft**, each validated against period sources (FLIGHT_VALIDATION.md). Every counted row is within 10%:

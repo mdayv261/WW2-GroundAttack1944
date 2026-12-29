@@ -1,7 +1,27 @@
 # Map Data
 
-Research record for the France 1944 map. Phase 0 first pass, 29 Dec 2026. Nothing is downloaded until
-Mike approves the sizes below (Phase 4).
+Research record for the France 1944 map. Phase 0 first pass, 29 Dec 2026; Phase 4 part A built 29 Dec 2026
+(downloads approved, D22).
+
+## As built (Phase 4 part A)
+- **Pipeline:** `npm run map` (downloads skipped once present):
+  1. `scripts/map/download.mjs`: the nine extracts (1,813 MB) and 24 GLO-90 tiles (103 MB) into `data/raw/` (git-ignored).
+  2. `scripts/map/extract.sh` (osmium 1.19.1): clip, filter and export to GeoJSON; under a minute, 1.0 GB of features.
+  3. `scripts/map/build.mjs`: with GDAL 3.13.4 for the elevation. About 15 seconds.
+- **Published, in `public/map/`:**
+
+  | Item | Size |
+  |---|---|
+  | 1,476 tiles of 10 × 10 km (41 × 36), deflate-compressed: 100 m elevation, 100 m land cover, roads, railways, rivers, place names | 19.4 MB |
+  | `overview.bin`: 250 m elevation for the horizon and the 2D map | 2.1 MB |
+  | `overview.json`: 2D map lines and names | 5.9 MB |
+  | **Total** | **about 30 MB**, half the 60 MB budget |
+
+- **Projection:** equirectangular about 48.6° N, 1.75° E (`src/world/geo.js`); GDAL uses the same as a PROJ string.
+- **Checks:**
+  - **Heights:** Paris (Seine) 36 m, Chartres 157 m, Reims 91 m, the Channel 0 m.
+  - **Positions:** Dreux's modern runway 03/21 lines up with the sourced wartime 02/20; the modern Étampes runway lies 125 m from its estimated position.
+- **Licences:** the processed map is offered under the ODbL (`public/map/LICENSE.txt`). Copernicus notice, as its licence requires for adapted data: "produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved".
 
 ## Area and coordinates
 - **Full area:** latitude 47.0 to 50.2 N, longitude 1.0 W to 4.5 E. That is about 355 km north to south and 400 km east to west at 48.6 N.
@@ -52,6 +72,103 @@ Raw downloads go to `data/raw/` (git-ignored) and are never committed.
 
 GitHub Pages limits a site to 1 GB and recommends files under 100 MB, so this budget is well inside both.
 
+## Sources for the 1944 map (Phase 4)
+
+Source IDs continue the aircraft list in docs/AIRCRAFT_DATA.md.
+
+| ID | Source | URL | Type |
+|---|---|---|---|
+| S54 | Wikipedia, "Advanced landing ground": coordinates of the USAAF A- and RAF B-series airfields in France; US standard runway sizes; revision 1378388568 | https://en.wikipedia.org/w/index.php?oldid=1378388568 | Wikipedia (D12) |
+| S55 | Wikipedia airfield articles, one per airfield, for the German use of each field and its coordinates; revisions listed in the table below | see below | Wikipedia (D12) |
+| S56 | French Wikipedia commune population data ("Modèle:Données/<commune>/évolution population"), which cite the EHESS "Cassini" historical census database and INSEE; revisions listed in the census table | https://fr.wikipedia.org | Wikipedia (D12), citing the official census |
+
+### S55: airfield articles
+
+| Airfield | Article | Revision | What it gives |
+|---|---|---|---|
+| Châteaudun | Châteaudun Air Base | 1371413688 | Coordinates; seized June 1940 and used by the Luftwaffe |
+| Juvincourt | Juvincourt Airfield | 1373639895 | Coordinates; the largest German airfield in France, over 300 aircraft |
+| Chartres | Chartres – Champhol Aerodrome | 1391075936 | Coordinates; Luftwaffe airfield during the occupation |
+| Dreux | Vernouillet Airport | 1363085409 | Coordinates; two concrete runways from the 1930s: 02/20 of 1,692 m and 12/30 of 1,354 m |
+| Évreux | Évreux-Fauville Air Base | 1364988903 | Coordinates; concrete runways built in the 1930s; Luftwaffe from 1940 |
+| Beauvais-Tillé | Beauvais–Tillé Airport | 1383930364 | Coordinates; Luftwaffe airfield |
+| Cormeilles-en-Vexin | Pontoise–Cormeilles Aerodrome | 1386463923 | Coordinates; Luftwaffe airfield |
+| Villacoublay | Vélizy-Villacoublay Air Base | 1377659487 | Coordinates; Luftwaffe airfield |
+| Le Bourget | Paris–Le Bourget Airport | 1393570399 | Coordinates |
+| Orly | Paris Orly Airport | 1393570174 | Coordinates; Luftwaffe combat airfield, runways bombed by the RAF and USAAF |
+| Melun-Villaroche | Melun Villaroche Aerodrome | 1393067932 | Coordinates; Luftwaffe airfield |
+| Orléans-Bricy | Orléans – Bricy Air Base | 1363068827 | Coordinates; major Luftwaffe airfield |
+| Laon-Athies | Laon-Athies Air Base | 1365008689 | Coordinates; developed by the Luftwaffe into a major airfield |
+| Laon-Couvron | Quartier Mangin | 1365035083 | Coordinates; Luftwaffe bomber base |
+| B-3 Sainte-Croix-sur-Mer | Sainte-Croix-sur-Mer Airfield | 1365036636 | A 3,600 ft runway of square mesh track |
+
+Problems found:
+- **A-52 Étampes:** S54's coordinates (48°02' N 3°25' E) put it near Sens, about 100 km from Étampes. They are not used; the modern Étampes-Mondésir aerodrome's position is used as an estimate.
+- **Creil:** the S55 search did not find an article; S54's A-81 coordinates are used.
+
+### S56: census figures (1936 and the latest census on the data page)
+
+| Town | INSEE code | 1936 | Latest | Year | Revision |
+|---|---|---|---|---|---|
+| Paris | 75056 | 2,829,746 | 2,190,327 | 2016 | 155470874 |
+| Rouen | 76540 | 122,832 | 110,618 | 2014 | 133371452 |
+| Le Havre | 76351 | 164,083 | 172,807 | 2014 | 133370854 |
+| Caen | 14118 | 61,334 | 106,538 | 2014 | 133263301 |
+| Amiens | 80021 | 93,773 | 132,479 | 2014 | 133381188 |
+| Reims | 51454 | 116,687 | 183,042 | 2014 | 133323969 |
+| Orléans | 45234 | 73,155 | 114,977 | 2014 | 137321452 |
+| Tours | 37261 | 83,753 | 136,125 | 2014 | 133298184 |
+| Le Mans | 72181 | 84,525 | 143,813 | 2014 | 133367447 |
+| Chartres | 28085 | 27,077 | 38,728 | 2014 | 133282420 |
+| Évreux | 27229 | 20,116 | 49,461 | 2014 | 133280617 |
+| Beauvais | 60057 | 18,869 | 54,738 | 2014 | 133341041 |
+| Compiègne | 60159 | 18,885 | 40,732 | 2014 | 133345457 |
+| Soissons | 02722 | 20,090 | 28,290 | 2014 | 133244956 |
+| Laon | 02408 | 20,254 | 25,282 | 2014 | 133242528 |
+| Saint-Quentin | 02691 | 49,028 | 55,878 | 2014 | 133244810 |
+| Châlons-en-Champagne | 51108 | 35,530 | 45,002 | 2014 | 133322820 |
+| Troyes | 10387 | 57,961 | 60,750 | 2014 | 133259987 |
+| Épernay | 51230 | 20,406 | 23,176 | 2014 | 133323197 |
+| Meaux | 77284 | 14,429 | 53,526 | 2014 | 133373121 |
+| Melun | 77288 | 17,499 | 40,011 | 2014 | 133373136 |
+| Fontainebleau | 77186 | 17,724 | 14,637 | 2014 | 133372796 |
+| Étampes | 91223 | 10,610 | 24,503 | 2014 | 133396574 |
+| Dreux | 28134 | 13,361 | 31,191 | 2014 | 133282599 |
+| Alençon | 61001 | 17,731 | 26,028 | 2014 | 133346663 |
+| Lisieux | 14366 | 16,032 | 20,881 | 2014 | 133263813 |
+| Bayeux | 14047 | 7,637 | 13,917 | 2014 | 133263164 |
+| Argentan | 61006 | 7,204 | 13,968 | 2014 | 133346673 |
+| Mantes-la-Jolie | 78361 | 13,978 | 44,985 | 2014 | 133374394 |
+| Pontoise | 95500 | 12,183 | 29,766 | 2014 | 133400170 |
+| Creil | 60175 | 10,899 | 34,922 | 2014 | 133345496 |
+| Abbeville | 80001 | 19,345 | 23,559 | 2014 | 133381157 |
+| Fécamp | 76259 | 17,708 | 19,344 | 2014 | 133370588 |
+| Château-Thierry | 02168 | 7,928 | 14,546 | 2014 | 133241312 |
+| Montargis | 45208 | 13,885 | 13,997 | 2014 | 133310246 |
+| Châteaudun | 28088 | 7,057 | 13,264 | 2014 | 133282430 |
+| Vendôme | 41269 | 9,344 | 16,879 | 2014 | 133304296 |
+| Blois | 41018 | 26,025 | 46,351 | 2014 | 133303627 |
+| Nogent-le-Rotrou | 28280 | 7,326 | 10,130 | 2014 | 133284845 |
+| Angers | 49007 | 87,988 | 151,056 | 2014 | 133319434 |
+| Saumur | 49328 | 17,158 | 27,301 | 2014 | 133320383 |
+| Elbeuf | 76231 | 17,506 | 16,680 | 2014 | 133370517 |
+| Louviers | 27375 | 10,239 | 18,916 | 2014 | 143881367 |
+| Gisors | 27284 | 5,867 | 11,369 | 2014 | 133280779 |
+| Rambouillet | 78517 | 7,267 | 25,755 | 2014 | 133374620 |
+| Versailles | 78646 | 73,839 | 85,461 | 2014 | 133374799 |
+| Provins | 77379 | 9,226 | 11,736 | 2014 | 133373467 |
+| Noyon | 60471 | 6,335 | 13,808 | 2014 | 133346135 |
+| Vitry-le-François | 51649 | 9,061 | 13,144 | 2014 | 133324741 |
+| Nemours | 77333 | 5,154 | 13,052 | 2014 | 133373280 |
+| Pithiviers | 45252 | 6,661 | 9,054 | 2014 | 133310339 |
+| Gien | 45155 | 8,421 | 14,617 | 2014 | 133310134 |
+| Honfleur | 14333 | 7,861 | 7,440 | 2014 | 133263748 |
+| Mortagne-au-Perche | 61293 | 3,508 | 3,994 | 2014 | 133348316 |
+| L'Aigle | 61214 | 6,007 | 8,018 | 2014 | 133347378 |
+| Vire | 14762 | 5,917 | 10,918 | 2023 | 233653935 |
+
+Not found under their plain names (handled by the general town rule): Falaise, Vernon, Senlis, Dieppe, Sens, Laval, Péronne, Coulommiers, Bernay, Flers.
+
 ## 1944 correction rules
 1. **Remove motorways and their slip roads** (`highway=motorway`, `motorway_link`): for example the A1, A4, A5, A6, A10, A11, A13, A16, A26, A28 and A29.
 2. **Remove the high-speed lines** (`railway=rail` with `highspeed=yes`): LGV Atlantique, LGV Nord, LGV Est and the Interconnexion Est.
@@ -74,7 +191,19 @@ Positions and layouts come from historical sources in Phase 4. Possible sources:
 - official histories;
 - recognised airfield reference books.
 
-## Assumptions (to be confirmed or replaced in Phase 4)
+## Assumptions and estimates as used (Phase 4 part A)
+| ID | What | Value | Reason |
+|---|---|---|---|
+| A1 | Rivers, coastline and relief unchanged since 1944, apart from listed reservoirs | as modern | Natural features changed little |
+| A2 | Main, secondary and minor roads follow 1944 routes, except post-war ring roads and expressways removed by name (`POST_WAR_ROADS`: Boulevard Périphérique, Francilienne, rocades, voies rapides) | | Most routes nationales and departmental roads predate 1944 |
+| A3 | Forests from OSM; thinning applied when trees are placed (part B) | not yet | Forest cover grew after 1944 |
+| A4 | Towns: 54 main towns keep the share of today's built-up area given by 1936 ÷ latest population (S56), nearest the centre; other towns keep 60%; villages keep 300 m around the centre; built-up land more than 4 km from any town or village is cleared (2,920 cells, 29 km²) | `scripts/map/towns.mjs` | Towns were denser in 1944, so the census share errs small |
+| A5 | Post-war reservoirs removed by name: Lac d'Orient, Lac du Der, Lac du Temple, Lac Amance | | Built 1966-1990 (dates to be sourced) |
+| A6 | Airfields: level areas 250 m beyond the runway ends and 150 m either side; the runway heading of 13 Luftwaffe fields taken from the modern runway on the site; 1,600 m concrete where not sourced; landing-ground headings east-west | `src/world/airfields1944.js` | 1944 layouts not found except Dreux and B-3 |
+| A7 | No closed railways restored yet: none checked against a 1944 source | | Open gap |
+| A8 | Land below 0 m in the elevation is sea | | GLO-90 has no tiles over the sea, read as 0 m |
+
+## Assumptions (Phase 0 first pass)
 | ID | Assumption | Reason |
 |---|---|---|
 | A1 | Rivers, coastline and relief are taken as unchanged since 1944, apart from listed reservoirs and canals | Natural features changed little; modern data is far more accurate than period maps |

@@ -17,7 +17,13 @@ import { equivalentAirspeed } from './physics/atmosphere.js';
 import { createAircraftPlaceholder } from './render/aircraftPlaceholder.js';
 import { createCameraRig } from './render/cameraRig.js';
 import { createVisionEffects } from './render/visionEffects.js';
-import { createAirfield } from './world/airfield.js';
+import { createTerrain } from './world/terrain.js';
+import { createTileStreamer } from './world/tileStreamer.js';
+import { AIRFIELDS, addAirfieldFlats, runwayStart } from './world/airfieldFlats.js';
+import { createTerrainRenderer } from './render/terrainMesh.js';
+import { createAirfieldMeshes } from './render/airfieldMeshes.js';
+import { createMapView } from './ui/mapView.js';
+import { attitude } from './ui/instruments.js';
 import { createDebugOverlay } from './ui/debugOverlay.js';
 import { createTestPanel } from './ui/testPanel.js';
 import { createInstruments } from './ui/instruments.js';
@@ -26,7 +32,7 @@ import { JoystickPanel } from './ui/joystickPanel.js';
 const START_THROTTLE = 0.7;
 const NOTICE_SECONDS = 4;
 
-const { renderer, scene, camera, followGround } = createScene(document.getElementById('app'));
+const { renderer, scene, camera, followGround, groundPlane } = createScene(document.getElementById('app'));
 const status = document.getElementById('status');
 const noticeEl = document.getElementById('notice');
 const overlay = createDebugOverlay(document.getElementById('flightdata'));
@@ -34,7 +40,27 @@ const instruments = createInstruments(document.getElementById('instruments'));
 const keyboard = createKeyboard();
 const rig = createCameraRig(camera, renderer.domElement);
 const vision = createVisionEffects(document.body);
-scene.add(createAirfield());
+
+// The France map (D43): terrain streamed in 10 km tiles around the aircraft, the 1944 airfields,
+// and the 2D map. Until it loads (or if the data is missing) the aircraft flies over the flat field.
+const MAP_URL = `${import.meta.env.BASE_URL}map/`;
+const terrain = createTerrain();
+const worldView = createTerrainRenderer(scene, terrain);
+const streamer = createTileStreamer(MAP_URL, terrain, {
+  onTile: (tile) => worldView.addTile(tile),
+  onDrop: (i, j) => worldView.dropTile(i, j),
+});
+const mapView = createMapView(document.body, MAP_URL);
+let worldReady = false;
+const worldLoading = streamer.loadOverview().then((overview) => {
+  addAirfieldFlats(terrain);
+  worldView.addHorizon(overview);
+  scene.add(createAirfieldMeshes((g) => terrain.height(g.x, g.z)));
+  groundPlane.visible = false;
+  worldReady = true;
+}).catch((e) => {
+  console.warn(`France map not loaded (${e.message}); flying over flat ground`);
+});
 
 let noticeUntil = 0;
 function notice(text) {
@@ -49,18 +75,30 @@ let joystickSeen = false;
 const sim = { model: null, state: null, controls: createControlInput(), levers: null, mesh: null, start: null, paused: false, messageIds: [], gearWarned: false };
 const SIDE = ['Left engine', 'Right engine'];
 
-function airStart(start) {
+async function airStart(start) {
   sim.start = start;
+  sim.state = null; // stop the old flight, so the map loads around the new start, not the old aircraft
+  await worldLoading;
+  const field = AIRFIELDS.find((g) => g.id === start.airfield) ?? AIRFIELDS[0];
+  const ground = worldReady ? terrain : null;
+  let place = { x: field.x, z: field.z, heading: field.headingRad };
+  if (start.onGround) {
+    place = runwayStart(field);
+    notice(`Loading the map around ${field.name}…`);
+    if (worldReady) await streamer.ready(place.x, place.z);
+  }
   sim.model = buildModel(AIRCRAFT[start.id]);
   sim.controls = createControlInput();
   if (start.onGround) {
     // Runway start: engine running at idle, wheels down, brakes on (hold Space or button 12 to keep them on).
-    sim.state = createFlightState(sim.model, start);
+    sim.state = createFlightState(sim.model, { ...start, ...place, surface: field.surface, ground });
     sim.controls.throttle = 0;
     sim.controls.gearDown = true;
   } else {
-    const trim = levelTrim(sim.model, start.speed, start.altitude, sim.model.mass.reference, START_THROTTLE);
-    sim.state = createFlightState(sim.model, { ...start, pitch: trim?.pitch ?? 0 });
+    // Air start over the chosen airfield, at least 300 m above the ground there.
+    const altitude = Math.max(start.altitude, (ground?.height(place.x, place.z) ?? 0) + 300);
+    const trim = levelTrim(sim.model, start.speed, altitude, sim.model.mass.reference, START_THROTTLE);
+    sim.state = createFlightState(sim.model, { ...start, ...place, altitude, ground, pitch: trim?.pitch ?? 0 });
     sim.controls.throttle = START_THROTTLE;
     // Start trimmed: elevator trim set to hold level flight hands-off (within its range).
     sim.controls.pitchTrim = trim ? Math.max(-1, Math.min(1, trim.elevator / sim.model.controls.trim)) : 0;
@@ -80,6 +118,7 @@ function handle(action) {
   else if (action === 'readout') overlay.toggle();
   else if (action === 'joystickPanel') joystickPanel.toggle();
   else if (action === 'view') notice(`View: ${rig.next()}`);
+  else if (action === 'map') mapView.toggle(sim.state ? { x: sim.state.pos.x, z: sim.state.pos.z } : null);
   else if (!sim.state) return;
   else if (action === 'engineSelect') notice(selectNextEngine(sim.levers, sim.controls));
   else if (action === 'engineRun') notice(toggleRunning(sim.levers, sim.controls, sim.state.engines.map((e) => (e.jet ? e.lit || e.starting : e.running !== false))));
@@ -138,6 +177,8 @@ function frame(nowMs) {
     rig.update(sim.mesh, sim.model, joy?.hat ?? null, dt);
     vision.update(sim.state.pilot, rig.view, sim.model.side);
     followGround(pos.x, pos.z);
+    if (worldReady) streamer.update(pos.x, pos.z);
+    mapView.update({ x: pos.x, z: pos.z, heading: (attitude(q).heading * Math.PI) / 180 });
     overlay.update(sim.model, sim.state, sim.controls, sim.levers);
     instruments.update(sim.model, sim.state, sim.controls);
   }

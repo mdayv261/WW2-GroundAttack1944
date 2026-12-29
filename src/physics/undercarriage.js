@@ -10,7 +10,10 @@
 // Ground loops, nose-overs and weathercocking come from these forces, not from scripts.
 // Crash rules: a wingtip, the propeller or the belly touching the ground, or touching down on
 // the wheels faster than the gear can take.
-// The ground is the flat plane y = 0 until the France terrain arrives (Phase 4).
+// The ground: state.ground (src/world/terrain.js) gives the height and surface under each wheel and
+// crash point; without it the ground is the flat plane y = 0 with the state's one surface (tests).
+// Slopes are gentle on the 100 m elevation grid, so the ground under each point is treated as level.
+// Touching water is a ditching.
 
 import { vec, add, scale, cross, dot, rotate, rotateInv, normalize, clamp } from '../core/math3.js';
 
@@ -67,10 +70,13 @@ function pointState(state, r) {
 /**
  * Ground forces and moments (body axes, about the centre of gravity) for the current state.
  * gearPos 0 (up) .. 1 (down and locked): the wheels touch only when locked down.
+ * runways: { paved: { rolling }, grass: { rolling } }, the surface table from the aircraft data.
  * Returns { force, moment, onGround (any wheel loaded), loads: [N per wheel], sink (m/s at the
  * first wheel touching), crash (reason or null) }.
  */
-export function groundForces(uc, state, controls, surface) {
+export function groundForces(uc, state, controls, runways) {
+  const groundY = (p) => state.ground?.height(p.x, p.z) ?? 0;
+  const surfaceAt = (p) => state.ground?.surface(p.x, p.z) ?? state.surface;
   let force = vec();
   let moment = vec();
   const loads = [];
@@ -82,9 +88,13 @@ export function groundForces(uc, state, controls, surface) {
   if (state.gearPos >= 1) {
     for (const w of uc.wheels) {
       const { p, v } = pointState(state, w.pos);
-      if (p.y >= 0) { loads.push(0); continue; }
+      const depth = groundY(p) - p.y;
+      if (depth <= 0) { loads.push(0); continue; }
+      const surfaceName = surfaceAt(p);
+      if (surfaceName === 'water') { crash ??= 'the aircraft ditched in water'; loads.push(0); continue; }
+      const surface = runways[surfaceName] ?? runways.grass;
       maxSink = Math.max(maxSink, -v.y);
-      const n = Math.max(0, w.k * -p.y - w.c * v.y);
+      const n = Math.max(0, w.k * depth - w.c * v.y);
       // Rolling direction: the nose's heading; a steerable tailwheel turns with the rudder.
       let roll = fh;
       if (!w.main && uc.tailwheel === 'steerable') { // (the steering type applies to a nosewheel too)
@@ -111,7 +121,8 @@ export function groundForces(uc, state, controls, surface) {
   if (onGround && maxSink > uc.maxSink) crash = 'hard landing: the undercarriage collapsed';
   for (const c of uc.crashPoints) {
     if (state.gearPos >= 1 && c.name === 'tail' && uc.layout !== 'nosewheel') continue; // the tailwheel takes the tail's weight
-    if (pointState(state, c.pos).p.y < 0) crash ??= `the ${c.name} struck the ground`;
+    const { p } = pointState(state, c.pos);
+    if (p.y < groundY(p)) crash ??= `the ${c.name} struck the ground`;
   }
   return { force, moment, onGround, loads, sink: maxSink, crash };
 }

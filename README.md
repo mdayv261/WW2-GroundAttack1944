@@ -15,9 +15,11 @@ npm run build    # production build in dist/
 ```
 
 ## Credits
-- Map data (from Phase 4): © OpenStreetMap contributors, licensed under the Open Database Licence
-  (ODbL), https://www.openstreetmap.org/copyright
-- Elevation (proposed): Copernicus DEM, provided under COPERNICUS by the European Union and ESA
-  (exact credit wording to be confirmed; see docs/MAP_DATA.md).
+- Map data: © OpenStreetMap contributors, licensed under the Open Database Licence (ODbL),
+  https://www.openstreetmap.org/copyright. The game's processed map (public/map/) is a derived
+  database, offered under the ODbL (public/map/LICENSE.txt).
+- Elevation: produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+- 1944 airfields and town populations: Wikipedia and French Wikipedia (citing the EHESS "Cassini"
+  census database and INSEE); details in docs/MAP_DATA.md.
 - Aircraft data sources are listed in docs/AIRCRAFT_DATA.md.
 - Built with Three.js, Vite and Vitest (MIT licence).

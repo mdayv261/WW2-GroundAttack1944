@@ -18,7 +18,7 @@ import { checkStructure } from './structure.js';
 import { groundForces, restingHeight } from './undercarriage.js';
 import { createPilot, updatePilot } from './pilot.js';
 
-/** Below this height (m) the wheels and crash points are checked against the ground. */
+/** Below this height above the ground (m) the wheels and crash points are checked against it. */
 const GROUND_CHECK_HEIGHT = 20;
 /** Automatic slats open (or close) fully in this time (s), and close below this share of their opening lift. */
 const SLAT_TIME = 0.5;
@@ -29,7 +29,8 @@ const WEIGHT_ON_WHEELS_DELAY = 1;
 /**
  * New flight state. options: { altitude (m), speed (m/s true), heading (rad), pitch, bank, mass (kg),
  * stores: ['gondolas', ...], onGround (runway start: at rest on the wheels), x, z (m), surface,
- * enginesRunning (default true) }.
+ * enginesRunning (default true), ground (src/world/terrain.js: height and surface under a point;
+ * default the flat plane y = 0) }. An air start's altitude is above sea level.
  */
 export function createFlightState(model, options = {}) {
   const heading = options.heading ?? 0;
@@ -39,7 +40,8 @@ export function createFlightState(model, options = {}) {
   const speed = onGround ? 0 : options.speed ?? 100;
   const forward = rotate(q, vec(1, 0, 0));
   // A runway start begins settled on the legs (compressed by their static stroke).
-  const altitude = onGround ? restingHeight(model.undercarriage, q) - model.undercarriage.staticStroke : options.altitude ?? 3000;
+  const groundHere = options.ground?.height(options.x ?? 0, options.z ?? 0) ?? 0;
+  const altitude = onGround ? groundHere + restingHeight(model.undercarriage, q) - model.undercarriage.staticStroke : options.altitude ?? 3000;
   const engines = createEngines(model, options.enginesRunning ?? true);
   if (onGround) for (const e of engines) if (e.jet && e.lit) { e.rpm = model.engine.idleRpm; e.egt = model.engine.egt.idle; }
   return {
@@ -53,6 +55,7 @@ export function createFlightState(model, options = {}) {
     slats: 0, // automatic slats, 0 closed .. 1 open
     gearPos: onGround ? 1 : 0, // 0 up .. 1 down and locked
     surface: options.surface ?? 'paved',
+    ground: options.ground ?? null,
     onGround,
     sinceOnGround: onGround ? 0 : Infinity, // seconds since the wheels last carried weight
     crashReason: null,
@@ -134,8 +137,9 @@ export function computeForces(model, state, controls, dt = 0) {
 
   // Wheels and crash points near the ground.
   let ground = null;
-  if (state.pos.y < GROUND_CHECK_HEIGHT) {
-    ground = groundForces(model.undercarriage, state, controls, model.runway[state.surface] ?? model.runway.paved);
+  const groundBelow = state.ground?.height(state.pos.x, state.pos.z) ?? 0;
+  if (state.pos.y - groundBelow < GROUND_CHECK_HEIGHT) {
+    ground = groundForces(model.undercarriage, state, controls, model.runway);
     force = add(force, ground.force);
     moment = add(moment, ground.moment);
   }
@@ -144,6 +148,7 @@ export function computeForces(model, state, controls, dt = 0) {
   const thrust = pp.engines.reduce((s, e) => s + e.thrust, 0);
   state.out = {
     ground,
+    heightAboveGround: state.pos.y - groundBelow,
     air, vBody, speed, mach, qDyn, ias,
     thrust,
     power: pp.engines.reduce((s, e) => s + e.power, 0),
@@ -210,7 +215,7 @@ export function step(model, state, controls, dt) {
   const ground = state.out.ground;
   state.onGround = Boolean(ground?.onGround);
   state.sinceOnGround = state.onGround ? 0 : state.sinceOnGround + dt;
-  const crash = ground?.crash ?? (state.pos.y < 0 ? 'the aircraft struck the ground' : null);
+  const crash = ground?.crash ?? (state.out.heightAboveGround < 0 ? 'the aircraft struck the ground' : null);
   if (crash) {
     state.crashed = true;
     state.crashReason = crash;
