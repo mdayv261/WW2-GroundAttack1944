@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WW2 Ground Attack 1944</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #7eb6e8; font-family: system-ui, sans-serif; }
+      #app { position: fixed; inset: 0; }
+      .overlay { position: fixed; left: 16px; color: #fff; text-shadow: 0 1px 2px #0008; }
+      #title { top: 12px; font-size: 22px; font-weight: 600; }
+      #status { top: 44px; font-size: 13px; font-variant-numeric: tabular-nums; }
+      #credits { bottom: 10px; font-size: 11px; opacity: 0.9; }
+      #credits a { color: inherit; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="title" class="overlay">WW2 Ground Attack 1944 <small>(Phase 0 skeleton)</small></div>
+    <div id="status" class="overlay">starting…</div>
+    <div id="credits" class="overlay">
+      Map data (from Phase 4): &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, ODbL.
+      Elevation: to be confirmed (see docs/MAP_DATA.md).
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

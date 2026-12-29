@@ -1,0 +1,107 @@
+# Design Decisions
+
+Each entry records what was decided, why, and when. Newest entries go at the bottom.
+
+---
+
+## D1. Toolchain and versions (29 Dec 2026, Phase 0)
+**Decision:**
+- **Tools and versions:** Vite 8.3.4 (dev server and build), Three.js 0.186.1 (3D), Vitest 5.0.3 (tests).
+- **Exact pins:** each is pinned to an exact version in `package.json`, with no `^` ranges.
+- **Node versions:** this Mac runs Node 25.9.0. GitHub's build machine uses Node 24.
+
+**Why:**
+- **Same as the other games.** These are the versions the other two WW2/WW1 games use, so Mike's projects stay consistent.
+- **Deliberate upgrades.** Exact pins stop a later `npm install` from silently changing behaviour. Upgrades are logged here.
+- **Node 25 warning.** Vitest 5.0.3 lists Node 22, 24 and 26 or later, not the odd-numbered Node 25. It prints a warning but runs correctly here. The deploy uses Node 24, which is supported.
+
+**Licences:** Three.js, Vite and Vitest are MIT-licensed. Map data licences are in docs/MAP_DATA.md.
+
+## D2. Module map (29 Dec 2026, Phase 0)
+```
+src/
+  core/      fixed-step loop, constants, shared maths              (Phase 0)
+  render/    Three.js scene, cameras, models, effects              (scene in Phase 0)
+  physics/   rigid body, atmosphere, aerodynamics, engines, propellers, jets, ground contact
+  aircraft/  DATA FILES ONLY: one per aircraft, every figure traceable to docs/AIRCRAFT_DATA.md
+  input/     keyboard, mouse, joystick -> a ControlInput object
+  weapons/   guns, rockets, bombs, ballistics, gunsights
+  damage/    aircraft systems damage; ground-target strength
+  ai/        pilot behaviour (interceptor, attacker, Me 262) -> a ControlInput object
+  world/     terrain, sector loading, roads/rail/rivers/towns, airfields, trains, flak
+  mission/   briefing, objectives, ground control vectoring, results
+  ui/        menus, 2D map, instruments, HUD, F3 debug overlay
+  audio/     synthesised engines, guns, explosions, warnings
+scripts/     map data pipeline, flight validation
+tests/       one test file per module
+```
+Each folder is created in the phase that needs it, so the repository never holds empty scaffolding.
+
+## D3. Data flow (29 Dec 2026, Phase 0)
+```
+keyboard / mouse / joystick ─┐
+                             ├─> ControlInput { pitch, roll, yaw, throttle, flaps, gear, fire, release, ... }
+AI pilot ────────────────────┘                    │
+                                                  v
+                 fixed physics step (120 Hz): aerodynamics, engines, weapons, damage, ground
+                                                  │
+                                                  v
+                    simulation state (position, quaternion, velocities, systems, stores)
+                              │                                  │
+                              v                                  v
+             render: blends the last two states            audio, HUD, map, debug overlay
+```
+1. **One set of rules.** The player and every AI aircraft produce the same `ControlInput` and run through the same physics, weapons and damage code. This enforces the rule "no hidden AI advantage".
+2. **Physics stays separate.** Physics never imports render, UI or audio code and never touches the page, so it is testable in Node and identical in tests and in the game.
+3. **State flows one way.** Rendering, audio and the HUD read the state; they never change it.
+
+## D4. Fixed physics step (29 Dec 2026, Phase 0)
+- **Fixed step:** physics runs at a fixed 120 Hz (`src/core/constants.js`), driven by an accumulator loop (`src/core/fixedStepLoop.js`).
+- **Blending:** the renderer receives a blend fraction (alpha) for smooth drawing.
+- **Catch-up cap:** after a stall the loop runs at most 12 steps (0.1 s) in one frame and drops the rest. The game pauses briefly instead of lurching forward.
+- **Why:** the same inputs give the same flight on every computer and in every test.
+
+## D5. Units (29 Dec 2026, Phase 0)
+- **Inside the simulation:** SI units throughout (m, kg, s, N, Pa, rad).
+- **Display:** units are selectable, either mph and feet or km/h and metres. Whether the default follows the aircraft's nation (as in Battle of Britain) is an open question.
+
+## D6. Period (29 Dec 2026, Phase 0, product owner)
+- **Period:** June to August 1944, from D-Day to the liberation of Paris.
+- **What follows from it:**
+  - full invasion stripes on Allied aircraft;
+  - German airfields around Paris active;
+  - Allied landing grounds in Normandy;
+  - only stores in service in those months.
+
+## D7. Sources (29 Dec 2026, Phase 0, product owner)
+- **Allowed sources:**
+  - museum records;
+  - pilot's manuals and period flight test reports;
+  - official histories;
+  - recognised reference books;
+  - NACA/NASA reports.
+- **Archive scans:** scans and transcriptions of period documents hosted on archive sites (wwiiaircraftperformance.org, kurfurst.org, archive.org) count as the original document, labelled "scan on archive site". This is the same rule as Battle of Britain.
+- **Not allowed:** Wikipedia, Reddit, forums and game websites.
+
+## D8. Repository (29 Dec 2026, Phase 0, product owner)
+- **Public repository:** `mdayv261/WW2-GroundAttack1944` is public, so free GitHub Pages can publish it.
+- **Not yet visible:** on 29 Dec 2026 the signed-in GitHub account (mdayv261) could not see this repository. The name is to be confirmed before the first push.
+- **Not pushed:** nothing has been pushed.
+
+## D9. Me 262 as an interceptor over France (29 Dec 2026, Phase 0, accepted deviation)
+- **History:** in France in mid-1944 the Me 262 flew mainly as a fighter-bomber, not as an interceptor. The fighter-bomber completion was the A-2a. NASM says Hitler ordered about 30% of airframes completed that way (AIRCRAFT_DATA S19).
+- **The game:** offers the A-1a as an interceptor flown by the player or by AI.
+- **Accepted:** the product owner accepted this in the brief.
+- **Not included:** R4M rockets, which came later than this period.
+
+## D10. No code copied from the reference projects (29 Dec 2026, Phase 0)
+- **What was taken:** Dawn Patrol and Battle of Britain were used only for the process, the document layout, the source-table format and the deploy workflow pattern.
+- **Phase 0 code:** all of it was written fresh.
+- **Adapting a module:** if a module looks worth adapting, Mike is asked first, one module at a time.
+
+## D11. Reading scanned documents (29 Dec 2026, Phase 0)
+- **The problem:** many period reports are scanned images with no text layer, and this Mac has no PDF renderer.
+- **The approach:**
+  - scans are read by eye from the page images;
+  - the embedded page images are extracted from the PDFs with a small one-off Python script, kept in the session scratchpad and not in the repository;
+  - figures read from a graph say so in Notes, with their reading accuracy.

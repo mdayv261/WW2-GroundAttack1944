@@ -1,0 +1,13 @@
+node_modules
+dist
+.DS_Store
+*.log
+
+# Raw map downloads (OpenStreetMap extracts, elevation tiles) are fetched by the map script
+# and never committed. Only the processed, simplified tiles under public/ are published.
+data/raw/
+
+# Reference photos kept in the project folder (not for publishing)
+/*.jpg
+/*.jpeg
+/*.png
