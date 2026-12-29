@@ -18,7 +18,10 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
   documents hosted on archive sites (wwiiaircraftperformance.org, kurfurst.org, archive.org) count, and
   are labelled "scan on archive site" (product owner, 29 Dec 2026, D7). Wikipedia is allowed where
   those sources are lacking (product owner, 29 Dec 2026, D12): it fills gaps only, never overrides a
-  period document, and alone it is `medium`. No forums or game sites.
+  period document, and alone it is `medium`. The War Thunder wiki is a last resort for performance
+  figures and weapon loadouts only (product owner, 29 Dec 2026, D13): it fills a gap only where no other
+  source has a figure, and is always `estimate`. Where another source already has the figure, the
+  War Thunder value appears in Notes as a cross-check only. No forums; no other game sites.
 - `tests/aircraftData.test.js` checks every data row: a known source ID (or ASSUMPTION), a valid
   confidence, and a note on every estimate.
 - Unit conversions: 1 PS = 0.7355 kW; 1 hp = 0.7457 kW; 1 lb = 0.4536 kg; 1 ft = 0.3048 m;
@@ -81,6 +84,7 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | S38 | Wikipedia, "M8 (rocket)"; revision 1350949783, 25 Apr 2026 | https://en.wikipedia.org/w/index.php?oldid=1350949783 | Wikipedia (D12) |
 | S39 | Wikipedia, "M2 Browning"; revision 1391323438, 13 Dec 2026 | https://en.wikipedia.org/w/index.php?oldid=1391323438 | Wikipedia (D12) |
 | S40 | Wikipedia, "Daimler-Benz DB 605"; revision 1358725691, 10 Jun 2026 | https://en.wikipedia.org/w/index.php?oldid=1358725691 | Wikipedia (D12) |
+| S41 | War Thunder wiki, "P-47D-30 (China)", game version 2.63.0.31, read 29 Dec 2026. Each row has four values: Realistic fully upgraded / Realistic stock / Arcade upgraded / Arcade stock (confirmed from the page code). Only the first is used | https://wiki.warthunder.com/unit/p-47d_30_china | Game website: last resort, always `estimate` (D13) |
 
 ## Focke-Wulf Fw 190 A-8
 
@@ -239,17 +243,31 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | Quantity | SI value | Original figure | Source | Confidence | Notes |
 |---|---|---|---|---|---|
 | Wing area | 27.87 m² | Total wing area, sq ft 300 | S17, S23 | high | NACA D-30 and Wikipedia D-40 agree |
-| Wing span | 12.43 m | 40 ft 9 5/16 in | S23 | medium | D-40 specification (close variant) |
-| Length | 11.02 m | 36 ft 1 3/4 in | S23 | medium | D-40 |
+| Wing span | 12.43 m | 40 ft 9 5/16 in | S23 | medium | D-40 specification (close variant). War Thunder D-30: 12.4 m (S41, cross-check) |
+| Length | 11.02 m | 36 ft 1 3/4 in | S23 | medium | D-40. War Thunder D-30: 10.6 m (S41, cross-check), 4% shorter |
 | Height | 4.47 m | 14 ft 8 1/16 in | S23 | medium | D-40 |
 | Empty / gross / max take-off weight | 4536 / 6001 / 7938 kg | 10,000 / 13,230 / 17,500 lb | S23 | medium | D-40. The NACA D-30 test weights of 11,870-13,200 lb are consistent |
 | Take-off and military power | 1491 kW | 2,000 hp at 2,700 rpm (take-off); military 2,000 hp at 2,700 rpm at 1,500 ft, or 2,500 rpm at 25,000 ft with turbocharger | S23 | medium | R-2800-59 |
 | War emergency power, water injection | 1715 kW | 2,300 hp with water injection | S23 | medium | Manifold pressure 70 inHg (from the speed note) |
 | Propeller diameter | 3.96 m | 13 ft 0 in, Curtiss Electric C542S | S23 | medium | |
-| Max speed, water injection | 198.5 m/s at 7071 m | 444 mph at 23,200 ft, 70 inHg | S23 | medium | D-40 |
+| Max speed, water injection | 198.5 m/s at 7071 m | 444 mph at 23,200 ft, 70 inHg | S23 | medium | D-40. War Thunder D-30: 714 km/h at 7,071 m (S41), the same figure at the same height, so the game appears to use this published value |
 | Max speed, without water injection | 192.2 m/s at 7742 m | 430 mph at 25,400 ft, 65 inHg | S23 | medium | D-40 |
-| Service ceiling | 12802 m | 42,000 ft | S23 | medium | D-40 |
-| Guns | 8 × .50 AN/M2, four in each wing | "eight .50-caliber … Browning AN/M2 machine guns, four in each wing" | S23 | medium | 350 rounds per box is the XP-47B design figure; the D's rounds per gun are not yet found |
+| Service ceiling | 12802 m | 42,000 ft | S23 | medium | D-40. War Thunder "max altitude" 12,500 m (S41, cross-check) |
+| Guns | 8 × .50 AN/M2, four in each wing | "eight .50-caliber … Browning AN/M2 machine guns, four in each wing" | S23, S41 | medium | 350 rounds per box is the XP-47B design figure |
+| Ammunition (D-30) | 3,400 rounds in total, 425 per gun | 3,400 rounds | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference"). 425 per gun is total ÷ 8 |
+| Rate of climb (D-30) | 15.6 m/s | 15.6 m/s | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference"). Height and weight not stated (probably sea level) |
+| Turn time (D-30) | 23 s | 23 s | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference"). A full 360° turn, conditions not stated. Useful only as a rough handling check |
+| Take-off run (D-30) | 700 m | 700 m | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference"). Weight and runway not stated |
+| Base weight (D-30) | 5300 kg | 5.3 t | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference"). The game's definition of base weight is not stated: above Wikipedia's empty 4536 kg, below gross 6001 kg |
+| Fuel in main tanks (D-30) | 1030 kg (about 1430 l at 0.72 kg/l) | 1.03 t (1h 6m) | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference"). Litres converted by me, assuming avgas at 0.72 kg/l |
+| Max IAS limit (D-30) | 245.8 m/s IAS | 885 km/h | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference"). Game structural speed limit, not a period placard. Period dive limits still to find |
+| Mach number limit (D-30) | 0.9 | 0.9 M | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference"). Game structural limit, not the onset of compressibility effects |
+| G limit (D-30) | about -5 / +12 g | ≈ -5/12 G | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference"). Almost certainly the game's break-up limit, not the design limit load factor (which is usually far lower). Must not be used as the pilot's g limit without a period source |
+| Flap speed limits (D-30) | landing 88.9 m/s, take-off 130.3 m/s IAS | 320 / 469 km/h (combat setting 498 km/h) | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference"). The game's "combat flap" setting has no real equivalent on the P-47 |
+| Gear speed limit (D-30) | 125.0 m/s IAS | 450 km/h | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference") |
+| External stores, maximum (D-30) | 1970 kg total; 935 kg per wing; 680 kg maximum left-right difference | 1,970 kg; 935 kg; 680 kg | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference") |
+| Store types offered (D-30) | HVAR 62.8 kg; AN-M57 250 lb bomb 117.9 kg; AN-M64A1 500 lb 242.6 kg; AN-M65A1 1000 lb 500.8 kg | as listed | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference"). No M8 rockets in the game's list. HVARs reached only the last P-47Ds in 1944 (S23), probably after this game's period (see Historical problems) |
+| Gun belts offered (D-30) | Default API-T/AP/AP/I; also ground-target, universal, tracer and stealth belts | as listed | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference"). Belt choices are a game feature; real unit belting practice still to find |
 | Bubble canopy block | D-25 | "590 bubbletop P-47D-25s, designated Thunderbolt Mark IIs" | S23 | medium | |
 | Stores | 500 lb and 1,000 lb bombs; M8 4.5 in rockets in M10 triple tubes; HVAR from the last D models in 1944 | "midproduction versions of the P-47D could carry 1000 lb bombs and M8 … rockets" | S23 | medium | Date the M8 reached P-47s in France not stated |
 | Engine | Pratt & Whitney R-2800-59 | R-2800-59 | S17 | medium | D-30 |
@@ -316,12 +334,14 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 
 | Quantity | SI value | Original figure | Source | Confidence | Notes |
 |---|---|---|---|---|---|
-| .50 M2 aircraft gun, rate of fire | 11.7-14.2 rounds/s | 700 to 850 rounds per minute | S20, S39 | high | Wikipedia: AN/M2 750-850 rpm, about 800 in use |
+| .50 M2 aircraft gun, rate of fire | 11.7-14.2 rounds/s | 700 to 850 rounds per minute | S20, S39 | high | Wikipedia: AN/M2 750-850 rpm, about 800 in use. War Thunder uses 750 (S41, cross-check) |
 | 20 mm Hispano (HS.404 family), rate and velocity | 10-14 rounds/s; 840-880 m/s | 600-850 rounds per minute; 840-880 m/s depending on barrel | S34 | medium | British Mk V lighter with a higher rate. Exact Mk II figures still to pin down |
 | MG 131, rate / velocity / mass | 15 rounds/s; 750 m/s; 16.6 kg | 900 round/min; 750 m/s; 16.6 kg | S35, S21 | high | Velocity agrees with the Rechlin table |
 | MK 108, rate / velocity / mass | 10.8 rounds/s; 500 m/s; 58 kg | 650 rounds/min; 500 m/s; 58 kg | S36, S21 | high | Velocity agrees with the Rechlin table |
 | RP-3, motor mass and speed with 60 lb head | 17.2-17.9 kg motor; 230 m/s | 35 lb (Mk 1 motor 17.9 kg, Mk 2-4 17.2 kg); 230 m/s with 60 lb warhead | S37 | medium | 380 m/s with the 25 lb head |
 | M8 4.5 in rocket | 17.2 kg total; 1.95 kg filling; 268 m/s; 114 mm | 38 lb; 4.3 lb; 880 ft/s; 114 mm | S38 | medium | |
+| US GP bombs, total mass | AN-M57 250 lb 117.9 kg; AN-M64A1 500 lb 242.6 kg; AN-M65A1 1000 lb 500.8 kg | as listed | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference"). Filling masses not given |
+| HVAR 5 in rocket, mass | 62.8 kg | 62.8 kg | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference") |
 | .50 M2 aircraft gun, mass (fixed) | 27.9 kg | 61.4 pounds | S20 | medium | |
 | MG 151/20 mine shell (M-Gesch.), mass and muzzle velocity | 0.092 kg, 775-790 m/s | 92 g; 775 m/s, revised to 790 m/s (May 1943) | S21 | medium | 95 g / 770 m/s in the 1945 revision |
 | MK 108 mine shell, mass and muzzle velocity | 0.330 kg, 500 m/s | 330 g; 500 m/s (Ausf. A) | S21 | medium | 20 Jul 1944 revision: 370 g, 485 m/s (its own note says 475 m/s) |
@@ -344,11 +364,10 @@ Since D12 (Wikipedia allowed where other sources are lacking), every aircraft ha
 - Period documents to retry: the Typhoon IB Aircraft Data Sheet and the A&AEE reports.
 
 **P-47D:**
-- rounds per gun;
-- dive limits and g limit;
+- period sources for the figures that are now only War Thunder estimates (rounds per gun, climb, fuel, speed limits);
+- dive limits and g limit from a period source (the game's -5/+12 g is not usable as a pilot limit);
 - stall speed;
 - climb against height;
-- internal fuel;
 - the D-25 figures (the specifications are for the D-40);
 - the date the D-30 and the M8 rockets reached France.
 
@@ -400,3 +419,4 @@ Since D12 (Wikipedia allowed where other sources are lacking), every aircraft ha
 7. **P-47D-30 dive flaps** (S17). The D-25 bubble-top had none. When the D-30 reached France is not yet sourced.
 8. **Typhoon tail failures** continued despite Mod 286 "right up to the end" (S24). A rare structural-failure risk could be modelled, or left out.
 9. **Wikipedia specifications are sometimes for a neighbouring variant:** P-47D-40, P-38L and Mosquito B Mk XVI. Only figures that carry over (wing, dimensions, guns) are used from those, each marked as a close variant.
+10. **HVAR rockets on the P-47D.** The War Thunder D-30 offers HVARs and no M8s. Wikipedia says HVARs came "from the last version of the P-47D in 1944" and that the M8 came earlier (S23). For June-August 1944 the M8 is the period choice; HVARs would be a deviation.

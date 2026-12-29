@@ -114,3 +114,13 @@ AI pilot ────────────────────┘        
   - **Confidence.** Wikipedia alone is `medium`. It is a summary of other works, mostly reference books, not an original record. A figure is `high` only if an independent period document or museum record agrees.
 - **Why:** the archive site has removed its P-47, P-38 and Typhoon documents. Museum fact sheets block automated reading, so several aircraft had large gaps after the first research pass.
 - **Replaces:** the "no Wikipedia" part of D7. The rest of D7 stands.
+
+## D13. War Thunder wiki as a last-resort source (29 Dec 2026, Phase 0, product owner)
+- **Allowed:** the War Thunder wiki (wiki.warthunder.com), a game company's site, may be used for **performance figures and weapon loadouts** only. It is a last resort: it fills a gap only where no museum record, manual, test report, official history, reference book or Wikipedia article gives a figure.
+- **How it is used:**
+  - **Grading.** Every figure taken from it is graded `estimate`, with the reason "game website, values may be tuned for gameplay".
+  - **Cross-check.** Where another source already gives the figure, the War Thunder value goes in Notes as a cross-check only and never replaces the sourced figure.
+  - **Labelled.** Each page is listed with its exact address and the date it was read.
+- **Why:** Mike asked for it for the P-47D-30, where period sources found so far are thin.
+- **Risk:** game values may be adjusted for balance, and a page may describe a different service variant (for example the in-game Chinese-service P-47D-30). Flight-model validation (the 10% check) still targets period or museum figures wherever they exist.
+- **Replaces:** part of the "no game websites" rule in D7 and the brief, for this one site and these two kinds of data.

@@ -45,7 +45,9 @@ Repository: mdayv261/WW2-GroundAttack1944 (public). Live game: https://mdayv261.
   Scans of period documents on archive sites (wwiiaircraftperformance.org, kurfurst.org,
   archive.org) count, labelled "scan on archive site". Wikipedia may be used for technical and period
   information where those sources are lacking (D12): label it "Wikipedia", give the article, section and
-  revision date, and mark it medium unless an independent source agrees. No Reddit, forums or game websites.
+  revision date, and mark it medium unless an independent source agrees. The War Thunder wiki is a last
+  resort for performance figures and weapon loadouts where no other source has a figure (D13): always
+  `estimate`, never overriding another source. No Reddit or forums; no other game websites.
 - Flag every deviation from published or historical figures to Mike and record it in docs/DECISIONS.md.
 - Validation: top speed, climb, stall and ceiling within 10% of sourced figures; a table per aircraft.
 - Write tests for every physics, weapons, AI and map-processing change. Run npm test before saying done.
