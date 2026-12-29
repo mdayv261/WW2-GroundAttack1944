@@ -10,5 +10,7 @@ export default defineConfig(({ command, isPreview }) => ({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.js'],
+    // The validation and handling tests run the full solver and minutes of simulated flight.
+    testTimeout: 120000,
   },
 }));

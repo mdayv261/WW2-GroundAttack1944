@@ -1,0 +1,60 @@
+// Republic P-47D-30 Thunderbolt (R-2800-59, turbocharged, water injection, dive-recovery flaps), D14.
+// Figures: docs/AIRCRAFT_DATA.md, section "Republic P-47D Thunderbolt".
+
+import { UNIT } from '../core/units.js';
+import { sourced, estimate, calibrated } from './common.js';
+import { CALIBRATION } from './calibration.js';
+
+const HP = UNIT.HP;
+const CAL = CALIBRATION.p47d30;
+
+export const p47d30 = {
+  id: 'p47d30',
+  name: 'Republic P-47D-30 Thunderbolt',
+  side: 'Allied',
+  nation: 'US',
+  mass: {
+    reference: sourced(13230 * UNIT.LB, 'S23', 'Gross weight (D-40 specification)'),
+    empty: sourced(10000 * UNIT.LB, 'S23'),
+    fuel: estimate(1030, 'S41 game value 1.03 t (D13)'),
+  },
+  dimensions: {
+    span: sourced(12.43, 'S23'),
+    length: sourced(11.02, 'S23'),
+    wingArea: sourced(300 * UNIT.SQFT, 'S17'),
+  },
+  wing: {
+    clMax: estimate(1.4, 'No sourced stall speed for the P-47 (gap reported to Mike); typical clean maximum lift of a 1940s fighter wing'),
+    cd0: calibrated(CAL.cd0, 'S23: 430 mph at 25,400 ft, military power, 13,230 lb'),
+  },
+  engine: {
+    name: 'Pratt & Whitney R-2800-59',
+    reduction: estimate(0.45, 'Propeller to crankshaft speed ratio; not found'),
+    rotation: estimate(1, 'Propeller turns clockwise seen from behind; not found'),
+    sfc: estimate(0.33 / 3.6e6, 'Fuel use 0.33 kg/kWh for a turbocharged radial at high power; not found'),
+    lapse: estimate(1.0, 'Exhaust-driven turbocharger: above its critical height power falls in proportion to air density'),
+    ratings: {
+      combat: {
+        rpm: sourced(2700, 'S23'),
+        power: sourced([[0, 2000 * HP], [7620, 2000 * HP]], 'S23', 'Military 2,000 hp held by the turbocharger to 25,000 ft'),
+      },
+      boost: {
+        rpm: sourced(2700, 'S23'),
+        power: [
+          sourced([0, 2300 * HP], 'S23', 'With water injection'),
+          estimate([6700, 2300 * HP], 'Turbocharger critical height with water injection not found; set so the speed peak with ram falls near S23\'s 23,200 ft'),
+        ],
+      },
+    },
+  },
+  propeller: { diameter: sourced(13 * UNIT.FT, 'S23'), blades: sourced(4, 'S17') },
+  compressibility: {
+    mcrit: estimate(0.72, 'Critical Mach number not found; thick-section wing, typical figure'),
+    diveFlapRelief: estimate(0.8, 'Share of the compressibility nose-down tuck removed by the dive-recovery flaps'),
+    diveFlapDrag: estimate(0.012, 'Drag coefficient of the extended dive-recovery flaps, on wing area'),
+  },
+  structure: {
+    breakPositive: estimate(12, 'S41 game value ≈ +12 g (D13, D15)'),
+    breakNegative: estimate(-5, 'S41 game value ≈ -5 g (D13, D15)'),
+  },
+};

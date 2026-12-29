@@ -2,7 +2,60 @@
 
 Read this at the start of every session.
 
-## Current status: Phase 0 (foundations and research) done, 29 Dec 2026, apart from Mike's variant decisions. Wikipedia allowed as a gap-filler (D12).
+## Current status: Phase 1 (flight models) built and validated, 29 Dec 2026. Waiting for Mike's browser check, two decisions, and the go-ahead for the first GitHub push.
+
+## Phase 1: done
+- **Research (Step 0):** DB 605 AM data sheet (S42), Messerschmitt's calculated G-14/U4 performance with MW 50 (S43), War Thunder estimates for the Typhoon, 109 and 190 (S44-S46). The figures are recorded in AIRCRAFT_DATA.md.
+- **Physics (src/physics):**
+  - atmosphere;
+  - lifting surfaces (left and right wing, tailplane, fin);
+  - supercharged engine with time-limited ratings;
+  - propeller by momentum theory;
+  - compressibility and the P-47's dive-recovery flaps;
+  - airframe and pilot g limits;
+  - the 120 Hz flight model;
+  - the steady-flight solver.
+  - Method: D24.
+- **Aircraft files (src/aircraft):** P-47D-30, Typhoon Mk Ib, Bf 109 G-6 (MW 50) and Fw 190 A-8. Every number is marked sourced, estimate or calibrated, and a test checks it.
+- **Validation (docs/FLIGHT_VALIDATION.md, `npm run validate`):** 28 rows pass within 10%. Two rows await a decision (D28).
+  - Every level speed passes, most within 3.5%, including the Bf 109's eight calculated G-14 figures with gondola guns.
+  - The calibration rules and shared estimates are D25 and D26.
+- **Handling tests:**
+  - trimmed hands-off flight;
+  - stall with wing drop;
+  - spin and recovery;
+  - left torque swing at full power and low speed;
+  - compressibility tuck and the dive-flap relief;
+  - overstress and break-up;
+  - pilot blackout and redout reported.
+- **Browser:** air start in any of the four, keyboard flying, chase view, F3 flight-data readout in each nation's units. Checked in Chrome: 75 frames/s (this screen's maximum), no console errors.
+- **Tests:** 478 pass. The build is 556 KB.
+
+## What Mike should test (npm run dev, then open the address it prints)
+1. **Choose an aircraft** in the panel (top right), keep 3000 m and 450 km/h, and press Air start. It should fly level hands-off, drifting only slowly. Press F3 to hide or show the flight data.
+2. **Top speed.** Hold + until throttle 100%. For the German aircraft press E for emergency power or MW 50, or for the P-47 water injection. Fly level and watch the speed settle (about a minute):
+   - P-47 near 389 mph TAS with water injection;
+   - Typhoon near 420 mph TAS;
+   - Bf 109 near 630 km/h TAS with MW 50;
+   - Fw 190 near 611 km/h TAS on emergency power.
+   (These are the model's figures at 3000 m and full weight. The readout shows TAS beside IAS.)
+3. **Stall.** Throttle to 0, hold ↓ (stick back). The nose rises, the speed falls, STALL shows, and a wing drops.
+4. **Spin.** In the stall, hold ↓ and X (right rudder) for several seconds. To recover: rudder against the rotation, stick forward until the rotation stops, then centralise and ease out of the dive.
+5. **P-47 dive.** At 7000 m or more, dive steeply at full power. Above about Mach 0.72 the nose tucks down and the elevator goes heavy. Press B (dive flaps) and the tuck largely goes.
+6. **g.** Pull hard at speed: the g reading climbs. Above +6 g it warns that the pilot is blacking out. Past the airframe's limit it warns of overstress, then structural failure.
+
+## Phase 1: left
+- **Mike's decisions:** see "Questions for Mike" below.
+- **Mike's browser check.**
+- **The first GitHub push:** creating the repository `mdayv261/WW2-GroundAttack1944` and pushing. This waits for Mike's go-ahead.
+
+## Phase 1: known issues
+- **Spin direction.** With right rudder, the P-47 and Bf 109 sometimes spin left: the left wing stalls first and its roll wins. Recovery works when the rudder opposes the actual rotation. To review with the Phase 2 handling work.
+- **Slow left roll.** Hands-off at cruise all four roll slowly left (about 1-2° per second). The pilot holds a touch of right stick; rudder and aileron trim come in Phase 2.
+- **Typhoon engine curve.** Its power against height is estimated and fitted (no Sabre IIA curve found), and its fitted drag is low for the type.
+- **Keyboard focus.** Keys typed into the panel's boxes also move the controls. Phase 7's menus replace the panel.
+
+
 
 ## Phase 0: done
 - **Documents:**
@@ -49,8 +102,13 @@ Read this at the start of every session.
 - **Bf 109 G-6:** with MW 50 boost (D16).
 - **G limits:** each airframe has its own structural limit (P-47D-30: -5/+12 g); pilots have no g-suit, so +6 g blackout and -2 g redout (D15).
 
-## Questions for Mike
-All Phase 0 questions are answered (29 Dec 2026):
+## Questions for Mike (Phase 1)
+1. **German landing speeds (D28).** The Fw 190 and Bf 109 sheets give a landing (touchdown) speed, not a stall speed. Options: (a) compare the model's stall with the landing speed divided by a typical touchdown margin; (b) find a true stall figure; (c) accept that these two aircraft have no stall check.
+2. **P-47 stall.** No stall speed was found for the P-47 in any source. Should the estimate (about 111 mph clean) stand, with a note?
+3. **GitHub.** May I create the public repository `mdayv261/WW2-GroundAttack1944` and push, which publishes the game to GitHub Pages?
+
+## Phase 0 questions
+All answered (29 Dec 2026):
 - **P-38J-25 rockets:** included as an accepted deviation (D17).
 - **German WGr 21 rockets:** left out (D18).
 - **Display units:** follow the aircraft's nation (D19).

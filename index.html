@@ -12,12 +12,22 @@
       #status { top: 44px; font-size: 13px; font-variant-numeric: tabular-nums; }
       #credits { bottom: 10px; font-size: 11px; opacity: 0.9; }
       #credits a { color: inherit; }
+      .box { position: fixed; background: rgba(20, 30, 40, 0.72); color: #eef; padding: 10px 12px; border-radius: 6px; font-size: 13px; line-height: 1.45; }
+      #flightdata { top: 70px; left: 16px; font-variant-numeric: tabular-nums; max-width: 560px; }
+      #flightdata .warn { color: #ffcf5a; font-weight: 600; }
+      #panel { top: 12px; right: 16px; }
+      #panel .row { margin: 4px 0; }
+      #panel input { width: 90px; }
+      #panel table td { padding: 0 8px 0 0; vertical-align: top; }
+      @media (max-width: 700px) { #flightdata { font-size: 11px; max-width: calc(100vw - 32px); } #panel { top: auto; bottom: 40px; } }
     </style>
   </head>
   <body>
     <div id="app"></div>
-    <div id="title" class="overlay">WW2 Ground Attack 1944 <small>(Phase 0 skeleton)</small></div>
+    <div id="title" class="overlay">WW2 Ground Attack 1944 <small>(Phase 1: flight models)</small></div>
     <div id="status" class="overlay">starting…</div>
+    <div id="flightdata" class="box"></div>
+    <div id="panel" class="box"></div>
     <div id="credits" class="overlay">
       Map data (from Phase 4): &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, ODbL.
       Elevation: to be confirmed (see docs/MAP_DATA.md).

@@ -184,3 +184,50 @@ AI pilot ────────────────────┘        
 ## D23. Repository name (29 Dec 2026, product owner)
 - **Name:** `mdayv261/WW2-GroundAttack1944`, public. This matches the brief's live address (https://mdayv261.github.io/WW2-GroundAttack1944/) and the build setting in `vite.config.js`.
 - **Not created yet.** Creating the repository on GitHub, and every push, still need Mike's go-ahead at the time (CLAUDE.md). This replaces the note in D8.
+
+## D24. Flight-model method (29 Dec 2026, Phase 1)
+- **Rigid body:** six degrees of freedom: position, velocity, orientation quaternion and body angular velocity, with a diagonal inertia.
+  - Integrated by semi-implicit Euler at the fixed 120 Hz step.
+  - The quaternion is renormalised every step.
+  - The planned separate `rigidBody.js` was folded into `src/physics/flightModel.js`, which stays well under 400 lines.
+- **Axes:** world +X east, +Y up, +Z south (as MAP_DATA); body +X forward, +Y up, +Z right. Three.js uses the same world axes, so the flight state's position and quaternion drive the 3D model directly.
+- **Aerodynamics by component build-up:** left wing, right wing, tailplane and fin are separate lifting surfaces, each with its own local airflow (including rotation, sideslip, downwash at the tail, and slipstream and swirl at the tail).
+  - Stability, damping, dihedral effect, wing drop at the stall and spins come out of this rather than being scripted.
+  - Parasite drag (one zero-lift drag coefficient per aircraft, plus flaps, gear, cooling flaps, stores and compressibility) acts at the centre of gravity.
+- **Engine:** each rating is a table of power against height from the data sheets.
+  - Above the full-throttle height, power falls with intake density to a set power (D26).
+  - The ram effect raises intake pressure.
+  - Time-limited ratings (MW 50 2 × 10 min, Fw 190 increased boost 10 min) need the pilot to switch them off before another run can start.
+- **Propeller:** constant speed, using momentum (actuator-disc) theory with a profile efficiency. This gives static thrust, thrust at speed, the slipstream, torque reaction and gyroscopic precession.
+- **Compressibility:** above an estimated critical Mach number, drag rises (Lock's rule plus a steeper term), the nose tucks down and the elevator weakens. The P-47D-30's dive-recovery flaps remove 80% of the tuck.
+- **Structure and pilot (D15):** g is measured along the body "up" axis.
+  - Overstress and break-up are recorded.
+  - The pilot's +6 g / −2 g are reported. Their vision effects come in Phase 2.
+- **Validation solver:** trims the aircraft using the same force calculation the flight uses, so the validation tests the real model.
+
+## D25. Calibration rule (29 Dec 2026, Phase 1)
+- **Fitted values:** one zero-lift drag coefficient per aircraft, to one sourced level speed. The Typhoon also has its estimated Sabre F.S.-gear power fitted, to its one sourced climb rate.
+- **Bf 109 gondola drag area:** fitted to S10's 7 mph loss.
+- **Everything else is an independent check:** all other speeds, climbs, times to height, ceilings and stalls.
+- **Marking:** fitted rows say "calibration point" in docs/FLIGHT_VALIDATION.md and must match within 1%.
+- **Refitting:** `npm run calibrate` refits and rewrites `src/aircraft/calibration.js`.
+
+## D26. Shared estimates chosen to fit the physics, not per aircraft (29 Dec 2026, Phase 1)
+- **The first run** over-predicted the climb of every aircraft by 10-28% and the ceilings by up to 26%.
+- **First idea rejected:** fitting the cooling-flap drag per aircraft would have needed the drag nearly doubled in the climb, which is not believable.
+- **Instead, three physical effects missing from the first model were added**, each with one value for all aircraft:
+  - radiator or cowl flaps open in the climb (+0.004 drag coefficient), as the German climb data state;
+  - a span efficiency of 0.72 that includes the profile drag rising with lift (0.8 for the wing alone);
+  - above the full-throttle height, power falling as density^1.15 for gear-driven superchargers (1.0 for the P-47's exhaust turbocharger).
+- **Result:** with these, every climb and ceiling check passes with nothing fitted to it.
+
+## D27. Rigging and trimmed air starts (29 Dec 2026, Phase 1)
+- **Rigging:** real fighters had fixed aileron tabs (rigging) so they flew straight at cruise power. The model has an equivalent fixed aileron angle that cancels the torque at 50% of sea-level combat power at 350 km/h IAS.
+  - Because it is an aerodynamic tab, its effect grows with speed.
+  - At full power and low speed the torque swing shows: a left swing with a clockwise propeller.
+- **Trimmed air start:** the air start sets the elevator trim for level flight at the chosen speed, so the aircraft starts hands-off.
+
+## D28. Stall comparisons (29 Dec 2026, Phase 1)
+- **Typhoon:** Wikipedia's 88 mph stall (S24) does not state the configuration. A clean stall at 11,400 lb would need an impossible lift coefficient (about 2.1), so it is taken as flaps and wheels down.
+- **German "Landegeschwindigkeit" (landing speed) is a touchdown speed, not a stall speed.** The model's flaps-down stalls (Bf 109 140 km/h, Fw 190 145 km/h) are 12-18% below the sheets' landing speeds (170 and 165 km/h). Awaiting Mike's decision on how to compare them.
+- **P-47D-30:** no stall speed found in any source. The model's estimate is about 111 mph clean at 13,230 lb.

@@ -1,0 +1,110 @@
+// Helpers and shared estimates for the aircraft data files.
+//
+// Every number in an aircraft file is wrapped, so its origin is always visible and testable
+// (tests/aircraftFiles.test.js):
+//   sourced(value, 'S4')             a figure from docs/AIRCRAFT_DATA.md source S4
+//   estimate(value, 'reason')        no source; the reason says how it was chosen
+//   calibrated(value, 'fitted to')   fitted by scripts/calibrate.mjs to one sourced figure
+// Values are SI. unwrap() turns a data file into plain numbers for the physics.
+
+import { UNIT } from '../core/units.js';
+
+export const sourced = (value, source, note = '') => ({ value, source, kind: 'sourced', note });
+export const estimate = (value, reason) => ({ value, reason, kind: 'estimate' });
+export const calibrated = (value, fittedTo) => ({ value, fittedTo, kind: 'calibrated' });
+
+const isWrapped = (x) => x !== null && typeof x === 'object' && 'kind' in x && 'value' in x;
+
+/** Replace every wrapped leaf with its plain value, recursively. */
+export function unwrap(x) {
+  if (isWrapped(x)) return unwrap(x.value);
+  if (Array.isArray(x)) return x.map(unwrap);
+  if (x !== null && typeof x === 'object') {
+    return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, unwrap(v)]));
+  }
+  return x;
+}
+
+/** Visit every wrapped leaf and every bare number (for the data-file test). */
+export function walk(x, visit, path = '') {
+  if (isWrapped(x)) return visit(x, path);
+  if (Array.isArray(x)) return x.forEach((v, i) => walk(v, visit, `${path}[${i}]`));
+  if (x !== null && typeof x === 'object') {
+    return Object.entries(x).forEach(([k, v]) => walk(v, visit, path ? `${path}.${k}` : k));
+  }
+  if (typeof x === 'number') visit(x, path);
+  return undefined;
+}
+
+const ROSKAM = 'Typical radius of gyration for single-engine propeller aircraft (Roskam, Airplane Design Part V)';
+const SHAPE = 'Typical value for WWII single-engine fighters; no type-specific source found';
+
+/** Estimates shared by all four Phase 1 aircraft. Each aircraft file may override any of them. */
+export const SHARED = {
+  // Moments of inertia from mass and size: I = m (k × dimension / 2)².
+  radiusOfGyration: {
+    roll: estimate(0.25, `${ROSKAM}, × span`),
+    pitch: estimate(0.38, `${ROSKAM}, × length`),
+    yaw: estimate(0.39, `${ROSKAM}, × (span + length)/2`),
+  },
+  wing: {
+    oswald: estimate(0.72, 'Span efficiency including the extra profile drag that comes with lift: about 0.8 for the wing alone, lower for a complete aircraft at climb speeds; 0.72 brings the independent Fw 190 and Bf 109 climb checks within tolerance without fitting them'),
+    liftCentroid: estimate(0.42, 'Spanwise centre of lift of each half wing, as a fraction of the half span (near-elliptic loading, 4/3π)'),
+    acBehindCg: estimate(0.03, 'Wing aerodynamic centre this fraction of the mean chord behind the centre of gravity; sets the static margin with the tail'),
+    incidence: estimate(1.5 * UNIT.DEG, SHAPE),
+    alpha0: estimate(-1.5 * UNIT.DEG, 'Zero-lift angle of a cambered NACA 230-series section'),
+    clMinRatio: estimate(0.8, 'Negative maximum lift as a fraction of positive (cambered section)'),
+    dihedral: estimate(5 * UNIT.DEG, SHAPE),
+    sectionSlope: estimate(2 * Math.PI * 0.95, 'Thin-aerofoil slope 2π reduced 5% for thickness and boundary layer'),
+  },
+  tail: {
+    horizontalVolume: estimate(0.5, `Horizontal tail volume coefficient; ${SHAPE}`),
+    verticalVolume: estimate(0.045, `Vertical tail volume coefficient; ${SHAPE}`),
+    horizontalArm: estimate(0.5, 'Tailplane centre behind the centre of gravity, as a fraction of fuselage length'),
+    verticalArm: estimate(0.52, 'Fin centre behind the centre of gravity, as a fraction of fuselage length'),
+    finHeight: estimate(0.9, 'Fin centre of pressure above the thrust line, m'),
+    horizontalAspect: estimate(4.5, SHAPE),
+    verticalAspect: estimate(1.6, SHAPE),
+    horizontalIncidence: estimate(-1 * UNIT.DEG, SHAPE),
+    clMax: estimate(1.1, 'Symmetrical tail section maximum lift'),
+  },
+  controls: {
+    elevator: estimate(13 * UNIT.DEG, 'Full elevator as an equivalent tailplane angle: about 28° deflection × 0.45 effectiveness; enough to stall the wing power-off, as in the real aircraft'),
+    aileron: estimate(5 * UNIT.DEG, 'Full aileron as an equivalent wing angle: about 15° deflection × 0.35 effectiveness'),
+    rudder: estimate(10 * UNIT.DEG, 'Full rudder as an equivalent fin angle: about 25° deflection × 0.4 effectiveness'),
+    trim: estimate(0.3, 'Elevator trim range as a fraction of full elevator'),
+    flapRate: estimate(0.25, 'Flap travel per second (full travel in about 4 s)'),
+  },
+  flaps: {
+    clMaxAdd: estimate(0.6, 'Extra maximum lift from split or plain landing flaps, fully down'),
+    clAdd: estimate(0.4, 'Extra lift at a given angle from landing flaps, fully down'),
+    cd: estimate(0.045, 'Drag coefficient of landing flaps fully down, on wing area'),
+  },
+  gearDrag: estimate(0.015, 'Drag coefficient of the lowered undercarriage, on wing area'),
+  coolingDrag: estimate(0.004, 'Extra drag coefficient with radiator or cowl flaps fully open for the climb (on wing area); German climb data state the climb flap setting (S43)'),
+  slipstream: {
+    tailShare: estimate(0.6, 'Share of the slipstream speed-up felt at the tail'),
+    swirlShare: estimate(0.12, 'Sideways swirl at the fin as a share of the slipstream speed-up'),
+  },
+  propeller: {
+    profileEfficiency: estimate(0.85, 'Blade drag and swirl losses of a constant-speed propeller at cruise'),
+    riggedTorqueFraction: estimate(0.5, 'A fixed aileron tab (rigging) cancels the propeller torque at this fraction of sea-level climb-and-combat power, at the rigging speed, so the aircraft flies straight at cruise'),
+    riggingSpeed: estimate(350 / 3.6, 'Indicated airspeed (m/s) at which the fixed aileron tab exactly cancels the rigged torque; a typical cruise'),
+    inertia: estimate(15, 'Polar moment of inertia of a fighter propeller and spinner, kg m²; affects only gyroscopic precession'),
+  },
+  engineCommon: {
+    ramRecovery: estimate(0.75, 'Share of dynamic pressure recovered as intake pressure (ram)'),
+    idleFraction: estimate(0.05, 'Idle power as a fraction of climb-and-combat power'),
+    lapse: estimate(1.15, 'Above full-throttle height, power falls as intake density to this power: a gear-driven supercharger takes more work as the air thins. 1.15 brings the independent ceiling checks of all three gear-driven engines within tolerance'),
+  },
+  compressibility: {
+    dragRise: estimate(20, 'Lock\'s drag-rise rule: extra CD = 20 (M - Mcrit)⁴'),
+    dragRiseSteep: estimate(3, 'Further extra CD = 3 (M - Mcrit)², the steep rise past drag divergence'),
+    tuck: estimate(0.6, 'Nose-down pitching-moment coefficient per unit Mach above Mcrit'),
+    elevatorLoss: estimate(3, 'Elevator effectiveness falls by this per unit Mach above Mcrit (minimum 30%)'),
+  },
+  structure: {
+    ultimateFactor: estimate(1.5, 'Design (limit) load = break-up load ÷ 1.5, the usual ultimate safety factor'),
+  },
+  fuelDensity: estimate(0.72, 'Aviation petrol, kg per litre'),
+};

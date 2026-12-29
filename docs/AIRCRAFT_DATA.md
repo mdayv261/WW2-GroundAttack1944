@@ -85,6 +85,11 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | S39 | Wikipedia, "M2 Browning"; revision 1391323438, 13 Dec 2026 | https://en.wikipedia.org/w/index.php?oldid=1391323438 | Wikipedia (D12) |
 | S40 | Wikipedia, "Daimler-Benz DB 605"; revision 1358725691, 10 Jun 2026 | https://en.wikipedia.org/w/index.php?oldid=1358725691 | Wikipedia (D12) |
 | S41 | War Thunder wiki, "P-47D-30 (China)", game version 2.63.0.31, read 29 Dec 2026. Each row has four values: Realistic fully upgraded / Realistic stock / Arcade upgraded / Arcade stock (confirmed from the page code). Only the first is used | https://wiki.warthunder.com/unit/p-47d_30_china | Game website: last resort, always `estimate` (D13) |
+| S42 | Daimler-Benz DB 605 AM data sheet (1944): ratings at 0 m, 4.0 km and 5.8 km, full-throttle height, propeller rotation | http://www.kurfurst.org/Engine/DB60x/DB605_datasheets_AM.html | Engine data sheet (transcription on archive site) |
+| S43 | Messerschmitt Oberammergau, "Leistungen Me 109 G-14/U4 mit DB 605 AM u. ASM", A/IV/140/44 and data sheet A/IV/141/44, 5 Jul 1944 (calculated values) | http://www.kurfurst.org/Performance_tests/109G14_PBLeistungen/Leistungen_g14u4_am-asm.html | Manufacturer calculated performance (transcription on archive site; the site notes the original is barely readable in places) |
+| S44 | War Thunder wiki, "Typhoon Mk Ib", game version 2.63, read 29 Dec 2026 (first of four values: Realistic, fully upgraded) | https://wiki.warthunder.com/unit/typhoon_mk1b | Game website: last resort, always `estimate` (D13) |
+| S45 | War Thunder wiki, "Bf 109 G-6", read 29 Dec 2026 (Realistic, fully upgraded) | https://wiki.warthunder.com/unit/bf-109g-6 | Game website: last resort, always `estimate` (D13) |
+| S46 | War Thunder wiki, "Fw 190 A-8", read 29 Dec 2026 (Realistic, fully upgraded) | https://wiki.warthunder.com/unit/fw-190a-8 | Game website: last resort, always `estimate` (D13) |
 
 ## Focke-Wulf Fw 190 A-8
 
@@ -128,6 +133,10 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | Guns, wing roots | 2 × MG 151/20, 250 rounds each | 2 MG 151 je 250 Schuß | S1, S4 | high | |
 | Guns, outer wings | 2 × MG 151/20, 140 rounds each | 2 MG 151 außen je 140 Schuß | S1, S4 | high | A-8/R-2: 2 × MK 108 with 55 rounds instead (S4) |
 | Bomb rack | ETC 501 (moved 200 mm forward), later ETC 504 | Rüstsatz ETC 501 / ETC 504 | S4 | medium | Load not stated in the pages read |
+| Top speed, game (cross-check only) | 181.1 m/s at 5500 m | 652 km/h at 5,500 m | S46 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded. Matches S3's increased-boost figure exactly (652 km/h at 5.5 km) |
+| Structural g limit, game | about -6 / +13 g | ≈ -6/13 G | S46 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded. Break-up reference (D15). The design load factor 6.0 at 4450 kg (S4) is the sourced limit |
+| Speed limits, game | 253.3 m/s IAS; Mach 0.83; gear 86.1 m/s IAS | 912 km/h; 0.83 M; gear 310 km/h | S46 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded |
+| Rate of climb, game | 14.1 m/s | 14.1 m/s | S46 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded. Close to S2's 14.4 m/s |
 
 ## Messerschmitt Bf 109 G-6
 
@@ -151,7 +160,19 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | Max rpm in a dive | 3000 rpm | 3000 U/min | S7 | medium | S8 gives 2800 U/min in a dive. Disagreement to resolve |
 | Crankshaft rotation | left (anticlockwise), seen in the direction of flight | Drehsinn der Kurbelwelle: links | S7 | medium | Propeller direction after the reduction gear still to be confirmed |
 | MW 50 use | 2 × 10 min | Einsatzfall 2 × 10 min Methanol | S6 | medium | Small print on the scan |
-| Engine with MW 50 | DB 605 AM (DB 605 A with MW 50) | "DB 605AM: 605A with MW-50 system, up to 1800 PS" | S40 | medium | |
+| Engine with MW 50 | DB 605 AM (DB 605 A with MW 50) | "DB 605AM: 605A with MW-50 system, up to 1800 PS" | S40, S42 | high | |
+| DB 605 AM maximum power (with MW 50), 2800 rpm | 1324 kW at 0 m; 1250 kW at 4000 m | 1800 PS at 0 m; 1700 PS at 4000 m | S42 | medium | MW 50 is cut off at 5.7 km, where power drops (S43) |
+| DB 605 AM combat power (Kurzleistung), 2600 rpm | 938 kW at 0 m; 919 kW at 5800 m | 1275 PS at 0 m; 1250 PS at 5800 m | S42 | medium | S7 and S6 give 1310 PS at sea level for the DB 605 A. The 2.7% difference is noted |
+| DB 605 AM continuous power | 772 kW at 0 m (2300 rpm); 794 kW at 5500 m | 1050 PS; 1080 PS | S42 | medium | |
+| DB 605 AM full-throttle height (combat power) | 5800 m | Volldruckhöhe 5800 m | S42 | medium | Supercharger coupling begins to slip in at 0.9 km |
+| Propeller rotation | right (clockwise seen from behind) | Drehrichtung Luftschraube: rechts | S42 | medium | Crankshaft turns left; the reduction gear reverses it |
+| Speeds, G-14/U4 with gondolas, combat power, 3501 kg | 135.0 / 152.2 / 168.3 / 171.7 / 161.7 m/s at 0 / 3 / 6 / 6.6 / 9 km | 486 / 548 / 606 / 618 (VH 6.6 km) / 582 km/h | S43 | medium | Calculated. 2 × MG 151 gondolas and MK 108 fitted. Used as a validation case with gondolas modelled as stores |
+| Speeds, G-14/U4 with gondolas, MW 50, 3501 kg | 154.7 / 174.4 / 181.1 / 179.7 / 168.1 m/s at 0 / 3 / 5.0 / 6 / 9 km | 557 / 628 / 652 (VH 5.0 km) / 647 / 605 km/h | S43 | medium | Calculated, as above |
+| G-14/U4 dimensions | span 9.92 m, length 9.02 m, height 3.60 m, wing area 16.10 m² | as printed | S43 | medium | Agrees with S27 span 9.925 m |
+| Top speed, game (cross-check only) | 185.8 m/s at 5500 m | 669 km/h at 5,500 m | S45 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded. Engine DB-605AM. Higher than S43's 652 km/h with gondolas |
+| Rate of climb, game | 19.6 m/s | 19.6 m/s | S45 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded. Height not stated |
+| Structural g limit, game | about -6 / +13 g | ≈ -6/13 G | S45 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded. Break-up reference (D15). Sourced design limits still to find |
+| Speed limits, game | 219.4 m/s IAS; Mach 0.82; gear 100.0 m/s IAS | 790 km/h; 0.82 M; gear 360 km/h | S45 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded. The sourced Luftwaffe dive limit is 750 km/h up to 3 km (S8, S9) and is used in preference |
 | Take-off and emergency power with MW 50 | 1324 kW | up to 1,800 PS for take-off | S40, S28 | medium | S28 gives the same 1,800 PS for the G-14 (the standardised G-6 with MW 50). Boost pressure (ata) and the power at full-throttle height with MW 50 are not yet found |
 | Fuel with MW 50 | C3 at first; B4 plus MW 50 from mid-1944 | "In mid-1944, the requirement for C3 was dropped and standard B4 fuel with MW-50 was used" | S40 | medium | |
 | Propeller | VDM 9-12087, 3 blades, 3.0 m | VDM 3,0 / 3 | S6, S10 | high | |
@@ -332,6 +353,12 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | Guns | 4 × 20 mm Hispano Mk II, 140 rounds each | "four belt-fed 20 mm Hispano Mk II cannon, with 140 rounds per gun" | S24 | medium | Stated for prototype P5216, "the prototype of the Typhoon IB series" |
 | Bombs | 2 × 500 lb or 2 × 1,000 lb | as printed | S24 | medium | |
 | Rockets | 8 × RP-3 | as printed | S24 | medium | |
+| Top speed, game (cross-check only) | 178.9 m/s at 6339 m | 644 km/h at 6,339 m (Sabre IIA) | S44 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded. Disagrees with Wikipedia's 422 mph at 12,500 ft (S24), which is used |
+| Rate of climb, game | 17.3 m/s | 17.3 m/s | S44 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded. Height not stated |
+| Structural g limit, game | about -6 / +11 g | ≈ -6/11 G | S44 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded. Break-up reference (D15) |
+| Speed limits, game | 234.7 m/s IAS; Mach 0.81; gear 88.9 m/s IAS; landing flaps 88.9 m/s IAS | 845 km/h; 0.81 M; gear 320 km/h; flaps 320 km/h | S44 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded |
+| Fuel in main tanks, game | 510 kg (about 710 l at 0.72 kg/l) | 0.51 t | S44 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded. Litres converted by me |
+| Ammunition, game | 576 rounds in total, 144 per gun; 600 rounds/min | 576 rounds; 600 shots/min | S44 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded. Wikipedia gives 140 per gun for the prototype (S24) |
 | Tail strengthening (Mod 286) | external fishplates on the rear fuselage joint | "Mod 286 … was only a partial remedy, and there were still failures right up to the end" | S24 | medium | Possible structural-failure risk to model |
 
 ## Weapons
@@ -354,11 +381,39 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | SC 500 bomb, total / filling | 500 kg / 220 kg | 500 kg / 220 kg | S22 | medium | |
 | 21 cm spin-stabilised HE rocket (Wgr. 42 Spr., the WGr 21 round), total / filling | 109.5 kg / 10.2 kg | 241.3 lb / 22.4 lb | S22 | medium | Burn time and velocity not in that entry |
 
+## Flight-model values: fitted and estimated (Phase 1)
+
+Each number below is also in the aircraft data files with the same reason (src/aircraft/*.js, src/aircraft/common.js).
+- **Fitted values** come from `npm run calibrate`. Each one is fitted to the single source figure named.
+- **Shared estimates** apply to all four aircraft unless the aircraft file overrides them.
+- Method: docs/DECISIONS.md D24-D28.
+
+| Quantity | SI value | Original figure | Source | Confidence | Notes |
+|---|---|---|---|---|---|
+| Zero-lift drag coefficient, P-47D-30 | 0.01967 | fitted | S23 | estimate | Fitted to 430 mph at 25,400 ft, military power (calibration point) |
+| Zero-lift drag coefficient, Typhoon Mk Ib | 0.0162 | fitted | S24 | estimate | Fitted to 422 mph at 12,500 ft (calibration point). Low for the type; it depends on the estimated Sabre power curve |
+| Sabre IIA power at the F.S. full-throttle height | 1420 kW at 3350 m | fitted (1,904 hp) | S24 | estimate | Fitted to 2,740 ft/min at 14,300 ft (calibration point). The 3,350 m height is an estimate |
+| Zero-lift drag coefficient, Bf 109 G-6 | 0.02607 | fitted | S6 | estimate | Fitted to 625 km/h at 6.5 km, climb-and-combat power (calibration point) |
+| Bf 109 gondola-gun drag area | 0.0221 m² | fitted | S10 | estimate | Fitted so two underwing guns cost 7 mph at top speed |
+| Zero-lift drag coefficient, Fw 190 A-8 | 0.02355 | fitted | S3 | estimate | Fitted to 614 km/h at 5.8 km, climb-and-combat power (calibration point) |
+| Span efficiency (all) | 0.72 | estimate | ASSUMPTION | estimate | Includes the profile drag that rises with lift. The wing alone is about 0.8. Chosen once for all aircraft, so the climb checks remain independent |
+| Power lapse above full-throttle height, gear-driven superchargers | density^1.15 | estimate | ASSUMPTION | estimate | The supercharger needs more work as the air thins. Chosen once for all three gear-driven engines; ceilings remain independent checks |
+| Power lapse above critical height, P-47 turbocharger | density^1.0 | estimate | ASSUMPTION | estimate | Exhaust-driven turbocharger |
+| Radiator / cowl flaps open in the climb | +0.004 drag coefficient | estimate | ASSUMPTION | estimate | The German climb data state the flap setting for the climb (S43). Used for every climb, time-to-height and ceiling check |
+| Wing maximum lift, clean | 1.4 to 1.5 by type | estimate | ASSUMPTION | estimate | No sourced clean stall speed for any of the four |
+| Landing-flap extra maximum lift | +0.6 | estimate | ASSUMPTION | estimate | Matches the Typhoon's 88 mph (taken as flaps down, D28) |
+| Propeller profile efficiency | 0.85 | estimate | ASSUMPTION | estimate | Momentum theory plus blade and swirl losses |
+| Ram recovery at the intake | 0.75 of dynamic pressure | estimate | ASSUMPTION | estimate | Moves the speed peak above the static full-throttle height, as in the sources |
+| Moments of inertia | from mass and size | estimate | ASSUMPTION | estimate | Typical radii of gyration for single-engine propeller aircraft (Roskam, Airplane Design Part V). Not checked against a measured value |
+| Tail sizes | tail volume coefficients 0.5 (tailplane) and 0.045 (fin) | estimate | ASSUMPTION | estimate | Typical of WWII single-engine fighters; not from drawings |
+| Fixed aileron tab (rigging) | cancels the torque at 50% of sea-level combat power at 350 km/h IAS | estimate | ASSUMPTION | estimate | The aircraft flies straight at cruise; torque shows at full power and low speed (D27) |
+
 ## Open research gaps
 
 Since D12 (Wikipedia allowed where other sources are lacking), every aircraft has the figures Phase 1 and Phase 3 need to start validation. The remaining gaps:
 
 **Typhoon Mk Ib:**
+- the Sabre IIA power against height, needed to replace the fitted and estimated curve;
 - weights by loading;
 - climb rate and speed against height (Wikipedia gives one point);
 - dive limit and g limit;
@@ -368,6 +423,7 @@ Since D12 (Wikipedia allowed where other sources are lacking), every aircraft ha
 - Period documents to retry: the Typhoon IB Aircraft Data Sheet and the A&AEE reports.
 
 **P-47D:**
+- a stall speed (none found anywhere; the model uses an estimated wing maximum lift);
 - period sources for the figures that are now only War Thunder estimates (rounds per gun, climb, fuel, speed limits);
 - dive limits and g limit from a period source (the game's -5/+12 g is not usable as a pilot limit);
 - stall speed;
@@ -391,12 +447,15 @@ Since D12 (Wikipedia allowed where other sources are lacking), every aircraft ha
 - outer-wing fuel.
 
 **Bf 109 G-6:**
+- a true stall speed (the data sheet gives a landing speed, see D28);
 - MW 50 boost pressure (ata), and power and speed against height with MW 50;
 - the 1.42 ata clearance date;
 - the propeller rotation direction.
 
 **Fw 190 A-8:**
-- bomb load on the ETC 501.
+- bomb load on the ETC 501;
+- a true stall speed (the data sheet gives a landing speed, see D28);
+- the full-throttle height and power at emergency and increased boost (estimated).
 
 **Me 262 A-1a:**
 - rounds per MK 108;

@@ -1,24 +1,53 @@
-// Three.js scene for the Phase 0 skeleton: a blue sky, a sun and a flat ground plane.
-// Terrain, clouds and aircraft replace these placeholders in later phases.
+// Three.js scene for Phase 1: a blue sky, the sun, and a flat ground with a field pattern that
+// follows the aircraft (so speed and height can be judged). Terrain, towns and clouds come in
+// Phase 4.
 
 import * as THREE from 'three';
 
-/** Placeholder look of the empty world. Colours are display choices, not physical data. */
+/** Display choices for the empty world (not physical data). */
 const LOOK = {
   skyColour: 0x7eb6e8,
   groundColour: 0x6f8f4e,
-  groundSizeM: 20000,
+  fieldColours: ['#6f8f4e', '#7d9a55', '#8a9e5a', '#667f45', '#93a463'],
+  fieldSizeM: 400, // one field square
+  fieldsAcross: 16, // fields in the repeating ground texture
+  groundSizeM: 60000,
   sunColour: 0xfff4e0,
   sunIntensity: 2.2,
   skyLightIntensity: 1.0,
-  // Sun direction: high in the south-south-west, as on a summer afternoon in northern France.
+  // Sun high in the south-south-west, as on a summer afternoon in northern France.
   sunDirection: new THREE.Vector3(-0.3, 0.8, 0.5),
   cameraFovDeg: 60,
-  cameraNearM: 0.5,
-  cameraFarM: 30000,
-  cameraHeightM: 300,
-  cameraPitchDeg: -4,
+  cameraNearM: 1,
+  cameraFarM: 40000,
 };
+
+function fieldTexture() {
+  const px = 32;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = LOOK.fieldsAcross * px;
+  const g = canvas.getContext('2d');
+  let seed = 7;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (let i = 0; i < LOOK.fieldsAcross; i += 1) {
+    for (let j = 0; j < LOOK.fieldsAcross; j += 1) {
+      g.fillStyle = LOOK.fieldColours[Math.floor(rand() * LOOK.fieldColours.length)];
+      g.fillRect(i * px, j * px, px, px);
+    }
+  }
+  g.strokeStyle = 'rgba(40,60,30,0.5)';
+  for (let i = 0; i <= LOOK.fieldsAcross; i += 1) {
+    g.beginPath(); g.moveTo(i * px, 0); g.lineTo(i * px, canvas.height); g.stroke();
+    g.beginPath(); g.moveTo(0, i * px); g.lineTo(canvas.width, i * px); g.stroke();
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.magFilter = THREE.NearestFilter;
+  tex.anisotropy = 8;
+  const tile = LOOK.fieldsAcross * LOOK.fieldSizeM;
+  tex.repeat.set(LOOK.groundSizeM / tile, LOOK.groundSizeM / tile);
+  return { tex, tile };
+}
 
 export function createScene(canvasParent) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -28,36 +57,32 @@ export function createScene(canvasParent) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(LOOK.skyColour);
-  scene.fog = new THREE.Fog(LOOK.skyColour, LOOK.cameraFarM * 0.2, LOOK.cameraFarM * 0.6);
-
-  const sky = new THREE.HemisphereLight(LOOK.skyColour, LOOK.groundColour, LOOK.skyLightIntensity);
-  scene.add(sky);
-
+  scene.fog = new THREE.Fog(LOOK.skyColour, LOOK.cameraFarM * 0.25, LOOK.cameraFarM * 0.9);
+  scene.add(new THREE.HemisphereLight(LOOK.skyColour, LOOK.groundColour, LOOK.skyLightIntensity));
   const sun = new THREE.DirectionalLight(LOOK.sunColour, LOOK.sunIntensity);
   sun.position.copy(LOOK.sunDirection).normalize();
   scene.add(sun);
 
+  const { tex, tile } = fieldTexture();
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(LOOK.groundSizeM, LOOK.groundSizeM),
-    new THREE.MeshLambertMaterial({ color: LOOK.groundColour }),
+    new THREE.MeshLambertMaterial({ map: tex }),
   );
   ground.rotation.x = -Math.PI / 2; // lie flat: +Y is up
   scene.add(ground);
 
   const camera = new THREE.PerspectiveCamera(
-    LOOK.cameraFovDeg,
-    window.innerWidth / window.innerHeight,
-    LOOK.cameraNearM,
-    LOOK.cameraFarM,
+    LOOK.cameraFovDeg, window.innerWidth / window.innerHeight, LOOK.cameraNearM, LOOK.cameraFarM,
   );
-  camera.position.set(0, LOOK.cameraHeightM, 0);
-  camera.rotation.x = THREE.MathUtils.degToRad(LOOK.cameraPitchDeg);
-
   window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
-  return { renderer, scene, camera };
+  /** Keep the ground centred under the aircraft, moving in whole texture tiles so it never slides. */
+  function followGround(x, z) {
+    ground.position.set(Math.round(x / tile) * tile, 0, Math.round(z / tile) * tile);
+  }
+  return { renderer, scene, camera, followGround };
 }
