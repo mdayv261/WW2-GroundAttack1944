@@ -90,6 +90,20 @@ describe.each(Object.keys(AIRCRAFT))('undercarriage: %s', (id) => {
   });
 });
 
+describe('Mosquito take-off swing (D42)', () => {
+  it('the rudder alone holds the take-off within 10°, with the centring tailwheel', () => {
+    const model = buildModel(AIRCRAFT.mosquitofb6);
+    const r = scriptedTakeoff(model, { setting: 'emergency', brakeSteer: false });
+    expect(r.crash).toBeNull();
+    expect(r.maxHeading).toBeLessThan(10);
+  });
+  it('a free castor (no centring) could not be held with the rudder alone', () => {
+    const model = buildModel(AIRCRAFT.mosquitofb6);
+    model.undercarriage.castorGrip = 0;
+    expect(scriptedTakeoff(model, { setting: 'emergency', brakeSteer: false }).maxHeading).toBeGreaterThan(30);
+  });
+});
+
 describe('ground crashes and gear', () => {
   const model = buildModel(AIRCRAFT.fw190a8);
   it('a belly landing (gear up) is a crash', () => {

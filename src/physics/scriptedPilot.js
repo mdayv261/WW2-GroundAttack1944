@@ -52,7 +52,8 @@ function attitude(s) {
 }
 
 /**
- * Fly a take-off from rest. options: { mass, setting ('combat' | 'emergency' | 'boost'), surface }.
+ * Fly a take-off from rest. options: { mass, setting ('combat' | 'emergency' | 'boost'), surface,
+ * brakeSteer (default true: differential brakes help a castoring wheel at low speed; false: rudder only) }.
  * Returns { groundRun (m), distance20 (m), liftoffSpeed (m/s), crash, maxHeading (deg) }.
  */
 export function scriptedTakeoff(model, options = {}) {
@@ -84,7 +85,7 @@ export function scriptedTakeoff(model, options = {}) {
     const yawRate = s.omega.y * DEG; // positive = nose turning left
     c.yaw = clamp(-a.heading * T.headingGain + yawRate * T.yawDamping, -1, 1);
     c.roll = clamp(-a.bank * T.bankGain - s.omega.x * DEG * T.rollDamping, -1, 1);
-    c.brake = castor && s.onGround && v < T.brakeSteerSpeed ? Math.min(1, Math.abs(c.yaw) * T.brakeSteerGain) : 0;
+    c.brake = castor && options.brakeSteer !== false && s.onGround && v < T.brakeSteerSpeed ? Math.min(1, Math.abs(c.yaw) * T.brakeSteerGain) : 0;
     if (jet) {
       const rpm = Math.min(...s.engines.map((e) => e.rpm));
       c.throttle = clamp((rpm + T.jetLead - jet.idleRpm) / (jet.maxRpm - jet.idleRpm), 0, 1);

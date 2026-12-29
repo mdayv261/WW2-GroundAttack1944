@@ -89,6 +89,7 @@ export const mosquitofb6 = {
   },
   gear: {
     tailwheel: sourced('castor', 'S26', 'Castoring tailwheel: the prototype\'s jammed and failed to castor; a Dowty castoring unit was fitted from mid-1941. Steered on the ground with the differential brakes'),
+    castorGrip: estimate(0.3, 'Castoring tailwheel with a centring spring or swivel friction, resisting sideways movement with 30% of a tyre\'s grip: enough for the rudder to hold the take-off swing, as in the prototype\'s "straightforward and easy" first take-off (S26). With none, the propellers\' torque swung it 68° (D42)'),
     cgHeight: estimate(1.9, 'Centre of gravity above the main-wheel contact, m; not found'),
     track: estimate(5.0, 'Main wheels under the engine nacelles; not found'),
   },

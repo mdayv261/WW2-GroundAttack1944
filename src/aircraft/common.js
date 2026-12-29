@@ -95,6 +95,7 @@ export const SHARED = {
     layout: estimate('tailwheel', 'Tailwheel or nosewheel (tricycle) undercarriage; set per aircraft'),
     tailwheel: estimate('steerable', 'Tailwheel steered with the rudder (locked or steerable types); castoring where a source says so'),
     steerAngle: estimate(15 * UNIT.DEG, 'Tailwheel steering angle at full rudder'),
+    castorGrip: estimate(0, 'Sideways grip of a castoring tail or nose wheel, as a share of full grip: a free castor gives none; set per aircraft where a centring spring or friction is assumed (D42)'),
     brakeFriction: estimate(0.3, 'Braking friction of a fully applied wartime pneumatic or hydraulic wheel brake; full brakes at taxi speed do not tip the aircraft on its nose, harsh braking at speed can'),
     sideFriction: estimate(0.7, 'Sideways tyre grip'),
     slipSpeed: estimate(0.3, 'Slip speed (m/s) over which rolling and braking friction builds up; keeps the contact model smooth at rest'),

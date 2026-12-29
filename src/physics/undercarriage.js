@@ -4,8 +4,9 @@
 //     direction decides which wheel brakes harder, as on the real aircraft's brake lever);
 //   - side grip across the wheel, growing with the tyre's slip angle (the angle between where the
 //     wheel points and where it is going) up to full grip at a few degrees, as real tyres do. A
-//     castoring tail or nose wheel gives no side grip (the pilot steers with differential brakes);
-//     a steerable one turns with the rudder.
+//     castoring tail or nose wheel swivels freely (the pilot steers with differential brakes),
+//     resisting sideways only as much as its centring spring or friction gives (castorGrip, a share of
+//     full grip; D42); a steerable one turns with the rudder.
 // Ground loops, nose-overs and weathercocking come from these forces, not from scripts.
 // Crash rules: a wingtip, the propeller or the belly touching the ground, or touching down on
 // the wheels faster than the gear can take.
@@ -96,7 +97,7 @@ export function groundForces(uc, state, controls, surface) {
       const brake = w.main ? wheelBrake(controls, w.name) : 0;
       const mu = surface.rolling + brake * uc.brakeFriction;
       const fLong = -mu * n * Math.tanh(vLong / uc.slipSpeed);
-      const sideGrip = !w.main && uc.tailwheel === 'castor' ? 0 : uc.sideFriction;
+      const sideGrip = !w.main && uc.tailwheel === 'castor' ? (uc.castorGrip ?? 0) * uc.sideFriction : uc.sideFriction;
       const slipAngle = Math.atan2(vSide, Math.abs(vLong) + uc.slipSpeed);
       const fSide = -sideGrip * n * Math.tanh(slipAngle / uc.slipAngle);
       const fWorld = add(add(vec(0, n, 0), scale(roll, fLong)), scale(side, fSide));

@@ -379,3 +379,12 @@ The P-38 manual's power-off indicated stall speeds (S15: 105 mph clean, 78 mph f
 - **The request:** the product owner could not keep the Mosquito straight on take-off without differential braking, and asked for a left and a right brake.
 - **What every aircraft now has:** a left brake (U) and a right brake (I), held down. The two joystick buttons are unassigned by default and are set in the J screen (product owner's choice).
 - **The existing brake is unchanged:** Space or button 12, shared between the wheels by the rudder, as on British and German fighters. Each wheel takes whichever brake is harder.
+
+## D42. Mosquito tailwheel: a centring castor (29 Dec 2026, product owner's choice)
+- **The finding:** with rudder alone, the scripted pilot could not keep the Mosquito straight on take-off: it swung 68°.
+  - **Cause:** both propellers turn the same way. Their torque acts along the nose-up thrust line, so on the ground part of it yaws the aircraft, and a free-castoring tailwheel gives nothing to resist it.
+  - **Checks:** with the torque removed, or the propellers counter-rotating, the take-off runs straight. Opening the throttles gradually did not help.
+  - **The source disagrees with the model:** the prototype's first take-off was "straightforward and easy" (S26).
+- **P-factor ruled out:** proposed first and approved, but too small on the ground: about a tenth of the torque effect at take-off speeds. Not added; the product owner chose this fix instead.
+- **Fix:** the Mosquito's castoring tailwheel resists sideways movement with 30% of a tyre's grip (estimate: castoring units had centring springs or swivel friction). The rudder alone now holds the take-off within about 6°, like the single-engine fighters.
+- **Unchanged:** other castoring wheels (the P-38 and Me 262 nosewheels) keep none; the separate brakes (D41) still help at low speed.
