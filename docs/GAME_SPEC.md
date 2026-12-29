@@ -21,7 +21,7 @@ All seven are flyable by the player and by the AI. Variants are confirmed in doc
 
 | Aircraft | Side | Engines | Weapons to confirm in research |
 |---|---|---|---|
-| Republic P-47D Thunderbolt (bubble canopy) | Allied | 1 × P&W R-2800 | 8 × .50 cal; bombs; air-to-ground rockets (M8) |
+| Republic P-47D-30 Thunderbolt (bubble canopy, dive-recovery flaps; D14) | Allied | 1 × P&W R-2800 | 8 × .50 cal; bombs; air-to-ground rockets (M8) |
 | Hawker Typhoon Mk Ib | Allied | 1 × Napier Sabre | 4 × 20 mm; 8 × 60 lb RP-3 OR 2 bombs up to 1,000 lb |
 | Lockheed P-38J Lightning | Allied | 2 × Allison V-1710, counter-rotating | nose 1 × 20 mm + 4 × .50 cal; bombs; rockets only if period-correct |
 | de Havilland Mosquito FB Mk VI | Allied | 2 × Merlin 25 | 4 × .303 + 4 × 20 mm; 2 × 500 lb internal + 2 × 500 lb under wings |
@@ -108,6 +108,9 @@ Here it is an interceptor (docs/DECISIONS.md D9).
 - **Equipment:** retractable gear, flaps, and dive brakes or dive-recovery flaps where fitted.
 - **External stores:** their weight and drag affect performance until they are released.
 - **Ground handling:** taxi, take-off and landing.
+- **G limits (D15):**
+  - each airframe has its own structural g limit, where it is damaged or breaks;
+  - every pilot, player or AI, without a g-suit: **+6 g blackout** and **-2 g redout**.
 - **Validation:** top speed, climb, stall and ceiling within 10% of sourced figures; a table per aircraft.
 - **Debug overlay (F3):**
   - airspeed (indicated and true), altitude, angle of attack, sideslip, g;

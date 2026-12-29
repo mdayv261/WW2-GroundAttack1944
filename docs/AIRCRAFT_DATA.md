@@ -32,7 +32,7 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 
 | Aircraft | Proposed variant | Why | Status |
 |---|---|---|---|
-| P-47D | D-25 (bubble canopy, water injection, no dive-recovery flaps) or D-30 (adds dive-recovery flaps) | The D-25 was the bubble-top block (590 went to the RAF as Thunderbolt IIs, S23). NACA tested a D-30 (S17). Wikipedia's specifications are for the D-40 (S23) | **Decision needed** |
+| P-47D | **D-30** with dive-recovery flaps (bubble canopy, R-2800-59 with water injection) | NACA tested a D-30 (S17); War Thunder page is a D-30 (S41). Wikipedia's specifications are for the D-40 (S23) | **Decided** by the product owner, 29 Dec 2026 (D14) |
 | Typhoon Mk Ib | Sabre IIA, four-blade propeller | Wikipedia's top speed is for the Sabre IIA with a 4-blade propeller (S24) | Medium |
 | P-38J | J-25 (power-boosted ailerons, dive-recovery flaps) | The final 210 J models; both features from this block (S16, S25) | High |
 | Mosquito | FB Mk VI with Merlin 25s | A&AEE tested FB VIs with Merlin 25s (S13, S14); Pilot's Notes give Merlin 25 limits (S12) | Medium |
@@ -262,7 +262,7 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | Fuel in main tanks (D-30) | 1030 kg (about 1430 l at 0.72 kg/l) | 1.03 t (1h 6m) | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference"). Litres converted by me, assuming avgas at 0.72 kg/l |
 | Max IAS limit (D-30) | 245.8 m/s IAS | 885 km/h | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference"). Game structural speed limit, not a period placard. Period dive limits still to find |
 | Mach number limit (D-30) | 0.9 | 0.9 M | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference"). Game structural limit, not the onset of compressibility effects |
-| G limit (D-30) | about -5 / +12 g | ≈ -5/12 G | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference"). Almost certainly the game's break-up limit, not the design limit load factor (which is usually far lower). Must not be used as the pilot's g limit without a period source |
+| G limit, airframe structural (D-30) | about -5 / +12 g | ≈ -5/12 G | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference"). Used as the airframe structural (break-up) reference by the product owner's decision (D15). The pilot's own limits are separate: +6 g blackout, -2 g redout (D15) |
 | Flap speed limits (D-30) | landing 88.9 m/s, take-off 130.3 m/s IAS | 320 / 469 km/h (combat setting 498 km/h) | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference"). The game's "combat flap" setting has no real equivalent on the P-47 |
 | Gear speed limit (D-30) | 125.0 m/s IAS | 450 km/h | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference") |
 | External stores, maximum (D-30) | 1970 kg total; 935 kg per wing; 680 kg maximum left-right difference | 1,970 kg; 935 kg; 680 kg | S41 | estimate | Game website (D13); value may be tuned for gameplay. Realistic mode, fully upgraded ("reference") |
@@ -368,7 +368,6 @@ Since D12 (Wikipedia allowed where other sources are lacking), every aircraft ha
 - dive limits and g limit from a period source (the game's -5/+12 g is not usable as a pilot limit);
 - stall speed;
 - climb against height;
-- the D-25 figures (the specifications are for the D-40);
 - the date the D-30 and the M8 rockets reached France.
 
 **P-38J:**
@@ -416,7 +415,7 @@ Since D12 (Wikipedia allowed where other sources are lacking), every aircraft ha
 4. **Bf 109 G-6 emergency power.** 1.42 ata was restricted because of engine problems (S40) and "temporarily barred" in April 1943 (S7). MW 50 came into service in 1944 (S28), and the August 1944 RLM sheet lists the G-6 with MW 50 (S6). A choice is needed for June-August 1944.
 5. **Fw 190 A-8 boost.** In March 1944 the fighter boost increase was "not yet approved by Rechlin" (S5). The October 1944 Focke-Wulf table quotes it (S3). Whether it was in service by June-August 1944 still needs confirming.
 6. **WGr 21 rockets** were an anti-bomber weapon (S27). Proposed: leave them out (open question).
-7. **P-47D-30 dive flaps** (S17). The D-25 bubble-top had none. When the D-30 reached France is not yet sourced.
+7. **P-47D-30 dive flaps** (S17). The D-25 bubble-top had none. The game models the D-30 (D14). When the D-30 first reached France in 1944 is not yet sourced; if it was after August, this is a deviation to record.
 8. **Typhoon tail failures** continued despite Mod 286 "right up to the end" (S24). A rare structural-failure risk could be modelled, or left out.
 9. **Wikipedia specifications are sometimes for a neighbouring variant:** P-47D-40, P-38L and Mosquito B Mk XVI. Only figures that carry over (wing, dimensions, guns) are used from those, each marked as a close variant.
 10. **HVAR rockets on the P-47D.** The War Thunder D-30 offers HVARs and no M8s. Wikipedia says HVARs came "from the last version of the P-47D in 1944" and that the M8 came earlier (S23). For June-August 1944 the M8 is the period choice; HVARs would be a deviation.

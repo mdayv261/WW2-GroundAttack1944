@@ -124,3 +124,18 @@ AI pilot ────────────────────┘        
 - **Why:** Mike asked for it for the P-47D-30, where period sources found so far are thin.
 - **Risk:** game values may be adjusted for balance, and a page may describe a different service variant (for example the in-game Chinese-service P-47D-30). Flight-model validation (the 10% check) still targets period or museum figures wherever they exist.
 - **Replaces:** part of the "no game websites" rule in D7 and the brief, for this one site and these two kinds of data.
+
+## D14. P-47D variant: D-30 with dive-recovery flaps (29 Dec 2026, Phase 0, product owner)
+- **Decision:** the game models the P-47D-30 Thunderbolt, with its electrically operated dive-recovery flaps, bubble canopy and R-2800-59 with water injection.
+- **Why:** this meets the spec's call for dive-recovery flaps "where fitted". It also has the most data: the NACA D-30 tests (S17) and the War Thunder D-30 page (S41).
+- **Possible deviation:** when the D-30 first reached P-47 units in France is not yet sourced. If it was after August 1944, its presence in a June-August mission becomes a recorded deviation.
+
+## D15. G limits: airframe structure and pilot (29 Dec 2026, Phase 0, product owner)
+- **Two separate limits:**
+  - **Airframe:** each aircraft has an airframe structural g limit, where it is damaged or breaks. For the P-47D-30 this is the War Thunder figure of about -5 / +12 g (S41, estimate). For the other aircraft, their sourced airframe limits are used (for example the Fw 190 A-8 design load factor of 6.0 at 4,450 kg, S4). Phase 1 settles how a design (limit) load factor relates to the break-up point, and asks Mike if a choice is needed.
+  - **Pilot:** typical limits for a pilot without a g-suit, the same for every aircraft and both sides: **+6 g blackout** and **-2 g redout** (product owner's figures).
+- **Why:** this keeps the aircraft's strength and the pilot's tolerance apart, so a strong airframe such as the P-47 can survive more than its pilot can sustain.
+- **Not yet decided (Phase 2):**
+  - how fast the vision effects build up and recover (greying before full blackout, and time at g);
+  - whether the AI pilots get the same effects. The default is yes, because the AI must follow the same rules as the player (D3).
+- **To check:** whether any P-47 or P-38 units over France already used early g-suits in mid-1944. If so, the no-g-suit rule is a deliberate simplification to record.

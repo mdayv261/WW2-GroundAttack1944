@@ -43,8 +43,12 @@ Read this at the start of every session.
 - **Vitest warning.** Vitest prints a warning that Node 25 is not on its list. Tests run correctly, and the deploy uses Node 24.
 - **Repository not visible.** The GitHub repository `mdayv261/WW2-GroundAttack1944` is not visible to the signed-in account (D8).
 
+## Decided 29 Dec 2026
+- **P-47:** the D-30 with dive-recovery flaps (D14).
+- **G limits:** each airframe has its own structural limit (P-47D-30: -5/+12 g); pilots have no g-suit, so +6 g blackout and -2 g redout (D15).
+
 ## Questions for Mike
-1. **P-47D variant.** The D-25 has no dive-recovery flaps; the D-30 has them, but it reached France later in 1944 (date still to be sourced). Which should the game use?
+1. ~~P-47D variant~~ **Decided:** the D-30 with dive-recovery flaps (D14).
 2. **Bf 109 G-6 engine.** Should it be the plain G-6 at 1.42 ata, or the G-6 with MW 50 (the August 1944 RLM sheet lists the G-6 with 2 × 10 min methanol)?
 3. **P-38J rockets.** Leave them off, or offer them as a flagged deviation? The rocket evidence is from 1945 (P-38L).
 4. **German WGr 21 rockets.** These were anti-bomber weapons. Leave them off, or offer them as a flagged option?
