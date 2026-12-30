@@ -1,18 +1,28 @@
 // The 1944 airfields drawn on the terrain: each runway as a strip at the airfield's level height
-// (src/world/airfieldFlats.js), concrete grey with threshold bars, or the laid track of a landing
+// (src/world/airfieldFlats.js): concrete toned down with sprayed patches and painted hedge lines
+// (moderate camouflage, D54, S65; no painted markings, which are post-war), or the laid track of a landing
 // ground (D53): square mesh on grass (green with a faint grid), hessian (dark brown) or pierced steel
 // planking (grey, plank seams); and the buildings and equipment of
-// src/world/airfieldLayout.js (illustrative layouts): hangars, control building, dispersal pens,
-// tents and a windsock. Parts of the same colour are merged, so each airfield costs few draw calls.
+// src/world/airfieldLayout.js (illustrative layouts): concrete taxiways and aprons, hangars, control
+// building, dispersal pens, tents and a windsock. Parts of the same colour are merged, so each airfield costs few draw calls.
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { AIRFIELDS } from '../world/airfieldFlats.js';
-import { airfieldLayout } from '../world/airfieldLayout.js';
+import { airfieldLayout, concretePads } from '../world/airfieldLayout.js';
+import { hash2 } from '../world/countryside1944.js';
 
 /** Display choices (not historical data). */
 const LOOK = {
-  paved: 0x77736b, grass: 0x5d7a3e, apron: 0x7a9450, bars: 0xe8e6dc, lift: 0.08,
+  grass: 0x5d7a3e, apron: 0x7a9450, lift: 0.08,
+  taxiway: 0x6e6a60, // concrete, toned down like the runway
+  // Moderate camouflage (product owner, D54): S65 lists brown, light green and yellow sprayed over the
+  // landing ground and hedges painted on; here about a third of the runway is patched, half-strength,
+  // and a dark hedge line crosses it every 150-300 m, so it still reads as a runway on finals.
+  camo: {
+    base: 0x6f6b61, colours: ['#6b5a3e', '#6e7d48', '#958a55'], patchAlpha: 0.5, patchesPer100m: 2.2,
+    hedge: '#3a4a2a', hedgeWidth: 3, hedgeEvery: [150, 300], pxPerM: [1.5, 0.75], // across, along
+  },
   hangar: 0x6f6a5c, roof: 0x4f5048, control: 0xb8b0a0, earth: 0x6b5a3e, tent: 0x6b6b45, pole: 0xdddddd, sock: 0xe2701c,
 };
 
@@ -49,6 +59,50 @@ function trackTexture(kind) {
 
 function strip(length, width, colour, y) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(width, 0.05, length), new THREE.MeshLambertMaterial({ color: colour }));
+  m.position.y = y;
+  return m;
+}
+
+/** A concrete runway's camouflage, painted in code, the same each time for each airfield (`seed`). */
+function camoTexture(g, seed) {
+  const C = LOOK.camo;
+  const w = Math.round(g.width * C.pxPerM[0]);
+  const h = Math.round(g.length * C.pxPerM[1]);
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = `#${C.base.toString(16).padStart(6, '0')}`;
+  ctx.fillRect(0, 0, w, h);
+  const rnd = (k, salt) => hash2(seed, k, salt);
+  ctx.globalAlpha = C.patchAlpha;
+  const patches = Math.round((g.length / 100) * C.patchesPer100m);
+  for (let k = 0; k < patches; k += 1) {
+    ctx.fillStyle = C.colours[Math.floor(rnd(k, 61) * C.colours.length)];
+    ctx.beginPath();
+    ctx.ellipse(rnd(k, 62) * w, rnd(k, 63) * h, (0.3 + 0.5 * rnd(k, 64)) * w, (15 + 45 * rnd(k, 65)) * C.pxPerM[1], rnd(k, 66) * Math.PI, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = C.hedge;
+  ctx.lineWidth = C.hedgeWidth * C.pxPerM[1];
+  for (let along = C.hedgeEvery[0] * rnd(0, 67), k = 0; along < g.length; k += 1) {
+    const slant = (rnd(k, 68) - 0.5) * 40; // m, so the line crosses at a slant like a field boundary
+    ctx.beginPath();
+    ctx.moveTo(0, (along - slant / 2) * C.pxPerM[1]);
+    ctx.lineTo(w, (along + slant / 2) * C.pxPerM[1]);
+    ctx.stroke();
+    along += C.hedgeEvery[0] + (C.hedgeEvery[1] - C.hedgeEvery[0]) * rnd(k, 69);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+/** A concrete runway, camouflaged. */
+function concreteStrip(g, y, seed) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(g.width, 0.05, g.length), new THREE.MeshLambertMaterial({ map: camoTexture(g, seed) }));
   m.position.y = y;
   return m;
 }
@@ -102,23 +156,16 @@ function itemParts(item, y, parts) {
 /** A group for every airfield; `heightOf(g)` gives its level height (the terrain's flat). */
 export function createAirfieldMeshes(heightOf) {
   const all = new THREE.Group();
-  for (const g of AIRFIELDS) {
+  AIRFIELDS.forEach((g, n) => {
     const field = new THREE.Group();
     const y = heightOf(g) + LOOK.lift;
     field.add(strip(g.length + 200, g.width + 120, LOOK.apron, y - 0.03));
     if (g.track && TRACKS[g.track]) field.add(trackStrip(g, y));
-    else field.add(strip(g.length, g.width, g.surface === 'paved' ? LOOK.paved : LOOK.grass, y));
-    if (g.surface === 'paved') {
-      for (const end of [-1, 1]) {
-        for (let k = -3; k <= 3; k += 1) {
-          if (k === 0) continue;
-          const bar = strip(20, 2.5, LOOK.bars, y + 0.03);
-          bar.position.set(k * (g.width / 8), y + 0.03, end * (g.length / 2 - 15));
-          field.add(bar);
-        }
-      }
-    }
+    else if (g.surface === 'paved') field.add(concreteStrip(g, y, n + 1));
+    else field.add(strip(g.length, g.width, LOOK.grass, y));
     const parts = {};
+    // Taxiways and aprons, just below the runway so the runway is drawn over any overlap.
+    for (const p of concretePads(g)) (parts[LOOK.taxiway] ??= []).push(placed(new THREE.BoxGeometry(p.width, 0.05, p.length), p.across, y - 0.01, -p.along));
     for (const item of airfieldLayout(g)) itemParts(item, y, parts);
     for (const [colour, list] of Object.entries(parts)) {
       field.add(new THREE.Mesh(mergeGeometries(list.map((p) => p.toNonIndexed())), new THREE.MeshLambertMaterial({ color: Number(colour) })));
@@ -127,6 +174,6 @@ export function createAirfieldMeshes(heightOf) {
     field.rotation.y = -g.headingRad;
     field.position.set(g.x, 0, g.z);
     all.add(field);
-  }
+  });
   return all;
 }

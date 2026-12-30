@@ -22,6 +22,7 @@ import { createVisionEffects } from './render/visionEffects.js';
 import { createTerrain } from './world/terrain.js';
 import { createTileStreamer } from './world/tileStreamer.js';
 import { AIRFIELDS, addAirfieldFlats, runwayStart } from './world/airfieldFlats.js';
+import { concretePads } from './world/airfieldLayout.js';
 import { createTerrainRenderer } from './render/terrainMesh.js';
 import { createAirfieldMeshes } from './render/airfieldMeshes.js';
 import { createLandmarkMeshes } from './render/landmarkMeshes.js';
@@ -57,7 +58,7 @@ const streamer = createTileStreamer(MAP_URL, terrain, {
 const mapView = createMapView(document.body, MAP_URL);
 let worldReady = false;
 const worldLoading = streamer.loadOverview().then((overview) => {
-  addAirfieldFlats(terrain);
+  addAirfieldFlats(terrain, concretePads);
   worldView.addHorizon(overview);
   scene.add(createAirfieldMeshes((g) => terrain.height(g.x, g.z)));
   landmarks = createLandmarkMeshes((x, z) => terrain.height(x, z));

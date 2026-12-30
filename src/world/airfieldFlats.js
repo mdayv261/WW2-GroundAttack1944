@@ -49,8 +49,11 @@ export function clearOfRunways(box, dist = FLAT.treeClearance) {
   return (x, z) => !near.some((g) => nearRunway(g, x, z, dist));
 }
 
-/** A level area for one airfield at `height` (m), for terrain.addFlat. */
-export function airfieldFlat(g, height) {
+/**
+ * A level area for one airfield at `height` (m), for terrain.addFlat. `pads` are its concrete
+ * taxiways and aprons (airfieldLayout.concretePads), paved for the wheels.
+ */
+export function airfieldFlat(g, height, pads = []) {
   const halfL = g.length / 2;
   const halfW = g.width / 2;
   return {
@@ -62,7 +65,9 @@ export function airfieldFlat(g, height) {
     },
     surface(x, z) {
       const p = runwayLocal(g, x, z);
-      return Math.abs(p.along) <= halfL && Math.abs(p.across) <= halfW ? g.surface : 'grass';
+      if (Math.abs(p.along) <= halfL && Math.abs(p.across) <= halfW) return g.surface;
+      const onPad = pads.some((q) => Math.abs(p.along - q.along) <= q.length / 2 && Math.abs(p.across - q.across) <= q.width / 2);
+      return onPad ? 'paved' : 'grass';
     },
   };
 }
@@ -71,8 +76,8 @@ export function airfieldFlat(g, height) {
 export const AIRFIELDS = AIRFIELDS_1944.map(airfieldGeometry);
 
 /** Add every airfield's level area to the terrain, at the ground height at its centre. */
-export function addAirfieldFlats(terrain) {
-  for (const g of AIRFIELDS) terrain.addFlat(airfieldFlat(g, Math.round(terrain.height(g.x, g.z))));
+export function addAirfieldFlats(terrain, padsOf = () => []) {
+  for (const g of AIRFIELDS) terrain.addFlat(airfieldFlat(g, Math.round(terrain.height(g.x, g.z)), padsOf(g)));
 }
 
 /** Where a runway start begins: on the centre line, `back` m in from the threshold, facing along it. */
