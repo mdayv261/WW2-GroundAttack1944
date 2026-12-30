@@ -33,6 +33,8 @@ export const p47d30 = {
   flaps: {
     maxAngle: sourced(40 * UNIT.DEG, 'S17', 'Landing flaps about 40° fully down, read from Fig. 18 (approach condition); blow-up flaps that close as speed rises above about 145 mph'),
     takeoffAngle: estimate(20 * UNIT.DEG, 'Take-off flap setting not found; half travel, the usual intermediate setting'),
+    speedLimits: estimate([[20 * UNIT.DEG, 469 * UNIT.KMH], [40 * UNIT.DEG, 320 * UNIT.KMH]], 'S41 (game website, D13): take-off flaps 469 km/h, landing 320 km/h IAS. No period figure found'),
+    blowUp: sourced({ fullTo: 145 * UNIT.MPH, at: 175 * UNIT.MPH, angleAt: 28 * UNIT.DEG }, 'S17', 'Blow-up flaps: fully down (about 40°) up to about 145 mph IAS, about 28° at 175 mph (Fig. 18); taken to keep closing at the same rate above that (estimate)'),
   },
   engine: {
     name: 'Pratt & Whitney R-2800-59',

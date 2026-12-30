@@ -45,6 +45,7 @@ export const me262a1a = {
   flaps: {
     maxAngle: sourced(50 * UNIT.DEG, 'S47', 'Flap gradations 0-50° marked on the flap'),
     takeoffAngle: sourced(20 * UNIT.DEG, 'S47', '"the 20 degree position used for take-off"'),
+    speedLimits: estimate([[20 * UNIT.DEG, 529 * UNIT.KMH], [50 * UNIT.DEG, 380 * UNIT.KMH]], 'S48 (game website, D13): take-off flaps 529 km/h, landing 380 km/h IAS. S47 gives no flap limit (undercarriage 400 km/h)'),
     clMaxAdd: estimate(0.3, 'Inboard flaps between the nacelles and the fuselage; smaller gain than a full-span flap. With the slats, gives about 195 km/h at full weight against S47\'s 202 km/h'),
     clAdd: estimate(0.25, 'Inboard flaps only'),
   },

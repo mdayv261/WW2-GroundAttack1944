@@ -17,6 +17,7 @@ import { compressibility } from './compressibility.js';
 import { checkStructure } from './structure.js';
 import { groundForces, restingHeight } from './undercarriage.js';
 import { createPilot, updatePilot, pilotControls } from './pilot.js';
+import { createFlapDamage, flapTarget, updateFlapDamage, flapSides } from './flapDamage.js';
 
 /** Below this height above the ground (m) the wheels and crash points are checked against it. */
 const GROUND_CHECK_HEIGHT = 20;
@@ -54,6 +55,7 @@ export function createFlightState(model, options = {}) {
     mass: options.mass ?? model.mass.reference,
     stores: options.stores ?? [],
     flaps: 0,
+    flapDamage: createFlapDamage(), // overspeed damage: jammed, torn (D47)
     slats: 0, // automatic slats, 0 closed .. 1 open
     gearPos: onGround ? 1 : 0, // 0 up .. 1 down and locked
     surface: options.surface ?? 'paved',
@@ -105,15 +107,20 @@ export function computeForces(model, state, controls, dt = 0) {
   const aileron = clamp(controls.roll, -1, 1) * c.aileron + model.rigAileron; // stick plus fixed rigging tab
   const rudderTrim = model.hasRudderTrim ? c.rudderTrim * clamp(controls.rudderTrim ?? 0, -1, 1) : 0;
   const rudder = -(clamp(controls.yaw, -1, 1) + rudderTrim) * c.rudder;
-  const flapLift = (state.flaps * model.flaps.clAdd) / model.slope; // flap lift as an angle shift
+  const sides = flapSides(state); // a torn flap carries no lift (D47)
+  const flapLift = (side) => (side * model.flaps.clAdd) / model.slope; // flap lift as an angle shift
   const downwash = (2 * state.wingCl) / (Math.PI * model.aspect);
-  const clMaxAdd = state.flaps * model.flaps.clMaxAdd + (model.slats ? state.slats * model.slats.clMaxAdd : 0);
+  const slatAdd = model.slats ? state.slats * model.slats.clMaxAdd : 0;
   const flowBase = { vBody, omega: state.omega, rho: air.density, slipstream: pp.slipMean, swirl: pp.swirl };
 
   const broken = state.structure.broken;
   const parts = {
-    wingLeft: surfaceForces(model.surfaces.wingLeft, { ...flowBase, slipstream: pp.slipLeft, alphaShift: flapLift + aileron, clMaxAdd }),
-    wingRight: surfaceForces(model.surfaces.wingRight, { ...flowBase, slipstream: pp.slipRight, alphaShift: flapLift - aileron, clMaxAdd }),
+    wingLeft: surfaceForces(model.surfaces.wingLeft, {
+      ...flowBase, slipstream: pp.slipLeft, alphaShift: flapLift(sides.left) + aileron, clMaxAdd: sides.left * model.flaps.clMaxAdd + slatAdd,
+    }),
+    wingRight: surfaceForces(model.surfaces.wingRight, {
+      ...flowBase, slipstream: pp.slipRight, alphaShift: flapLift(sides.right) - aileron, clMaxAdd: sides.right * model.flaps.clMaxAdd + slatAdd,
+    }),
     tail: surfaceForces(model.surfaces.tail, { ...flowBase, alphaShift: elevator - downwash }),
     fin: surfaceForces(model.surfaces.fin, { ...flowBase, alphaShift: rudder }),
   };
@@ -133,7 +140,8 @@ export function computeForces(model, state, controls, dt = 0) {
 
   // Parasite drag of the whole aircraft, along the airflow, at the centre of gravity.
   const cdParasite = model.cd0 + comp.cd
-    + state.flaps * model.flaps.cd + state.gearPos * model.gearDrag
+    + ((sides.left + sides.right) / 2) * model.flaps.cd + (state.flapDamage.torn ? model.flapDamage.tornDrag : 0)
+    + state.gearPos * model.gearDrag
     + clamp(controls.coolingFlaps ?? 0, 0, 1) * model.coolingDrag;
   const dragArea = cdParasite * model.wingArea + storeLoad(model, state);
   if (speed > 0.5) force = add(force, scale(vBody, (-qDyn * dragArea) / speed));
@@ -180,9 +188,9 @@ export function step(model, state, pilotInput, dt) {
   const controls = pilotControls(state.pilot, pilotInput); // hands off while the pilot is out (D44)
   // Flaps and undercarriage move at a finite rate. The gear will not retract with weight on the
   // wheels (the real aircraft had a safety switch or simply could not lift the weight).
-  const flapTarget = clamp(controls.flaps, 0, 1);
+  // Jammed flaps stay put; blow-up flaps (P-47) are pushed back by the airflow (D47).
   const flapStep = model.controls.flapRate * dt;
-  state.flaps += clamp(flapTarget - state.flaps, -flapStep, flapStep);
+  state.flaps += clamp(flapTarget(model, state, controls.flaps) - state.flaps, -flapStep, flapStep);
   const weightOnWheels = state.sinceOnGround < WEIGHT_ON_WHEELS_DELAY;
   const gearTarget = controls.gearDown || weightOnWheels ? 1 : 0;
   const gearStep = dt / model.undercarriage.retractTime;
@@ -190,6 +198,7 @@ export function step(model, state, pilotInput, dt) {
 
   const { force, moment, wingCl } = computeForces(model, state, controls, dt);
   state.wingCl = wingCl;
+  updateFlapDamage(model, state, dt);
   // Automatic slats: the airflow pulls them open at high lift and they close again below it.
   if (model.slats) {
     const open = wingCl > model.slats.openCl ? 1 : wingCl < SLAT_CLOSE * model.slats.openCl ? 0 : state.slats;

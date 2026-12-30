@@ -48,6 +48,7 @@ export const mosquitofb6 = {
   flaps: {
     maxAngle: sourced(45 * UNIT.DEG, 'S57', '"The maximum flap angle is 45° although the gauge is marked up to 70°"'),
     takeoffAngle: sourced(15 * UNIT.DEG, 'S57', 'Take-off with "flaps up or 15° down"'),
+    speedLimits: sourced([[25 * UNIT.DEG, 175 * UNIT.KT], [45 * UNIT.DEG, 130 * UNIT.KT]], 'S57', 'Limitations: flaps not more than 25° down 175 knots; flaps fully down 130 knots'),
   },
   engine: {
     name: 'Rolls-Royce Merlin 25',

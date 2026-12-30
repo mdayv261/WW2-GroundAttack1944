@@ -41,6 +41,7 @@ export const p38j25 = {
   flaps: {
     maxAngle: estimate(50 * UNIT.DEG, 'Fowler flaps; fully-down angle not given in S15 (positions only)'),
     takeoffAngle: estimate(25 * UNIT.DEG, 'S15: the "maneuver" position, about half flaps, used for take-off with drop tanks; half of the estimated full angle'),
+    speedLimits: sourced([[25 * UNIT.DEG, 250 * UNIT.MPH], [50 * UNIT.DEG, 150 * UNIT.MPH]], 'S15', '"Don\'t lower full flaps at airspeeds over 150 mph IAS, or maneuver flaps over 250 mph IAS"; the angles are estimates (maneuver flaps about half)'),
     clMaxAdd: estimate(1.0, 'Fowler flaps fully down: about twice the lift gain of a split flap'),
     clAdd: estimate(0.6, 'Fowler flaps add area as well as camber'),
   },

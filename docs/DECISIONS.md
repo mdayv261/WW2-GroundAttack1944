@@ -453,3 +453,16 @@ The P-38 manual's power-off indicated stall speeds (S15: 105 mph clean, 78 mph f
   - **Handling change:** the aircraft are more responsive in pitch. At 200 m/s, 10% of stick now gives about +2.3 g (before: about +1.4 g). The joystick sensitivity setting in the J screen can soften this.
   - **Spin test:** the autorotation check now asks for 40°/s rather than 45°/s (no sourced spin rate; the Typhoon spins at about 41°/s).
 
+## D47. Flap speed limits and overspeed damage (30 Dec 2026, product owner)
+- **Request:** flap speed limits, with structural damage above them.
+- **Limits** (indicated airspeed, take-off position / fully down; table in AIRCRAFT_DATA.md): P-38 250 / 150 mph (S15) and Mosquito 175 kt up to 25° / 130 kt (S57) are sourced. The P-47, Typhoon, Bf 109, Fw 190 and Me 262 figures come from the War Thunder wiki (D13, estimates); the Fw 190's 700 km/h take-off figure is above its top speed and is capped at an estimated 450 km/h. Between the two points the limit falls in proportion to the flap angle.
+- **Damage** (product owner's choices):
+  - up to 5% over the limit: a warning only;
+  - beyond it, damage builds: from none to a flap torn away in 2 s at 10% over, faster further over;
+  - at 40% damage the bent flaps jam and stop answering the lever;
+  - at full damage one flap tears away (the side meeting the sideslip, or the right one): that wing loses its flap lift, so the aircraft rolls towards it and must be held with aileron, and the torn structure adds drag;
+  - repaired only by a restart.
+- **P-47D-30 blow-up flaps** (product owner, S17): the airflow pushes them back above 145 mph (about 28° at 175 mph, closing further at the same rate), so they stay inside their limit and are not damaged.
+- **Warnings:** a notice when the limit is passed and at each damage stage; the F3 panel shows how far over.
+- **Same rules for the AI pilots** (D3): the damage is in the flight model.
+

@@ -33,6 +33,7 @@ export const bf109g6 = {
   flaps: {
     maxAngle: estimate(40 * UNIT.DEG, 'Not found in an allowed source (S11 says only that the flap position is shown by lines painted on the flap); typical slotted-flap landing angle'),
     takeoffAngle: estimate(20 * UNIT.DEG, 'Not found in an allowed source; half travel'),
+    speedLimits: estimate([[20 * UNIT.DEG, 409 * UNIT.KMH], [40 * UNIT.DEG, 260 * UNIT.KMH]], 'S45 (game website, D13): take-off flaps 409 km/h, landing 260 km/h IAS. No period figure found'),
   },
   engine: {
     name: 'DB 605 AM',

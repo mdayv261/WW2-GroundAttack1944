@@ -32,6 +32,7 @@ export const fw190a8 = {
   flaps: {
     maxAngle: estimate(60 * UNIT.DEG, 'Not found in an allowed source; typical split-type landing flap angle. Electrically set to three positions (up, take-off, landing)'),
     takeoffAngle: estimate(10 * UNIT.DEG, 'Not found in an allowed source; a small take-off setting, as on electrically set flaps of the period'),
+    speedLimits: estimate([[10 * UNIT.DEG, 450 * UNIT.KMH], [60 * UNIT.DEG, 310 * UNIT.KMH]], 'Landing flaps 310 km/h IAS from S46 (game website, D13). S46 gives 700 km/h for the take-off position, above the aircraft\'s top speed; capped at an estimated 450 km/h, between the Bf 109 and P-47 figures'),
   },
   engine: {
     name: 'BMW 801 D-2',

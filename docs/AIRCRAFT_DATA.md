@@ -478,6 +478,7 @@ Each number below is also in the aircraft data files with the same reason (src/a
 | Pitch rigging (tailplane setting) | P-47 +0.93°, Typhoon +0.85°, Bf 109 +0.88°, Fw 190 +0.73°, P-38 +0.25°, Mosquito +0.72°, Me 262 +1.50° | fitted | ASSUMPTION, S47 | estimate | Fitted by `npm run calibrate` so level flight needs no elevator trim at cruise: 350 km/h indicated at 3,000 m (propeller aircraft); 8,400 rpm, S47's maximum continuous, at 3,000 m (Me 262, about 748 km/h true against S47's 750 km/h cruising speed) (D46) |
 | Fuselage and nacelle pitching moment | +0.75 per radian of angle of attack (on wing area and mean chord), not growing beyond 20° | estimate | ASSUMPTION | estimate | Destabilising body moment, not otherwise modelled; brings the stick-fixed static margin to 8-13% of the chord (typical WWII fighters). The NACA P-47D-30 tests (S17) found it close to neutral with power on at 26-29% MAC (D46) |
 | Elevator power | full elevator = 9° of tailplane angle | estimate | ASSUMPTION | estimate | About 20° deflection × 0.45 effectiveness; full back stick reaches just past the stall. Was 13° until the static margin was lowered (D46) |
+| Flap overspeed damage | 5% margin; full damage in 2 s at 10% over (faster further over); flaps jam at 40% damage; torn flap +0.01 drag coefficient | estimate | ASSUMPTION | estimate | Product owner's choices for the margin and the jam-then-tear sequence (D47); the times and drag are estimates |
 | Elevator trim range | ±43% of full elevator (±3.9° of tailplane angle) | estimate | ASSUMPTION | estimate | Shown in the cockpit as degrees of tailplane angle, + nose up (D46). Covers S47's Me 262 stabiliser settings for take-off (0° to +3°) |
 
 ### Phase 3: twins and jet (D38)
@@ -514,6 +515,20 @@ The flap lever has three stops: up, the aircraft's take-off angle, and fully dow
 | Bf 109 G-6 | 40° | 20° | ASSUMPTION | estimate | Not found in an allowed source; S11 says only that the position is shown by lines painted on the flap |
 | Fw 190 A-8 | 60° | 10° | ASSUMPTION | estimate | Not found in an allowed source; electrically set to three positions |
 | Me 262 A-1a | 50° | 20° | S47 | medium | Gradations 0-50° marked on the flap; 20° for take-off |
+
+### Flap limit speeds (D47)
+
+Indicated airspeed; between the two points the limit falls in proportion to the flap angle. Above the limit (after a 5% margin) the flaps are damaged.
+
+| Aircraft | Take-off position | Fully down | Source | Confidence | Notes |
+|---|---|---|---|---|---|
+| P-47D-30 | 469 km/h (20°) | 320 km/h (40°) | S41 | estimate | Game website (D13). Blow-up flaps (S17): fully down to 145 mph, about 28° at 175 mph, closing further at the same rate, so the airflow keeps them inside the limit |
+| Typhoon Mk Ib | 450 km/h (20°) | 320 km/h (60°) | S44; ASSUMPTION | estimate | Landing figure from the game website (D13); take-off figure estimated |
+| P-38J-25 | 250 mph (25°) | 150 mph (50°) | S15 | medium | "Don't lower full flaps at airspeeds over 150 mph IAS, or maneuver flaps over 250 mph IAS"; angles estimated |
+| Mosquito FB VI | 175 kt (up to 25°) | 130 kt (45°) | S57 | medium | Pilot's Notes limitations |
+| Bf 109 G-6 | 409 km/h (20°) | 260 km/h (40°) | S45 | estimate | Game website (D13) |
+| Fw 190 A-8 | 450 km/h (10°) | 310 km/h (60°) | S46; ASSUMPTION | estimate | Landing figure from the game website (D13). Its 700 km/h take-off figure is above the top speed; capped at an estimated 450 km/h |
+| Me 262 A-1a | 529 km/h (20°) | 380 km/h (50°) | S48 | estimate | Game website (D13). S47 gives no flap limit (undercarriage 400 km/h) |
 
 ## Open research gaps
 

@@ -74,7 +74,7 @@ const joystick = new Joystick();
 const joystickPanel = new JoystickPanel(joystick);
 let joystickSeen = false;
 
-const sim = { model: null, state: null, controls: createControlInput(), autopilot: createAutopilot(), levers: null, mesh: null, start: null, paused: false, messageIds: [], gearWarned: false };
+const sim = { model: null, state: null, controls: createControlInput(), autopilot: createAutopilot(), levers: null, mesh: null, start: null, paused: false, messageIds: [], gearWarned: false, flapEvents: 0, flapWarned: false };
 const SIDE = ['Left engine', 'Right engine'];
 
 async function airStart(start) {
@@ -109,6 +109,8 @@ async function airStart(start) {
   sim.levers = createTwinLevers(sim.controls, sim.model.engines.length);
   sim.messageIds = sim.state.engines.map((e) => e.messageId ?? 0);
   sim.gearWarned = false;
+  sim.flapEvents = 0;
+  sim.flapWarned = false;
   if (sim.mesh) scene.remove(sim.mesh);
   sim.mesh = createAircraftPlaceholder(sim.model);
   scene.add(sim.mesh);
@@ -168,6 +170,14 @@ function engineMessages() {
     notice(`Undercarriage lowered above ${Math.round(limit * 3.6)} km/h: the nose rises sharply (S47)`);
   }
   if (!sim.controls.gearDown) sim.gearWarned = false;
+  // Flap overspeed (D47): a warning when the limit is passed, and each stage of damage.
+  const fd = sim.state.flapDamage;
+  if (fd.over > 0 && !sim.flapWarned) notice('Flap speed limit exceeded: raise the flaps or slow down');
+  sim.flapWarned = fd.over > 0;
+  if (fd.events !== sim.flapEvents) {
+    sim.flapEvents = fd.events;
+    notice(fd.torn ? `Overspeed: the ${fd.torn} flap has torn away` : 'Overspeed: the flaps are bent and jammed');
+  }
 }
 
 const loop = createFixedStepLoop({

@@ -2,7 +2,17 @@
 
 Read this at the start of every session.
 
-## Current status: Phase 4 part A pushed and live, 30 Dec 2026, waiting for Mike's navigation test. Pilot g limits amended (D44); autopilot added (D45); trim and flaps in degrees, trim buttons swapped, pitch rigging and stability (D46). Mike's Phase 2 and 3 flight tests continue alongside.
+## Current status: Phase 4 part A pushed and live, 30 Dec 2026, waiting for Mike's navigation test. Pilot g limits amended (D44); autopilot added (D45); trim and flaps in degrees, trim buttons swapped, pitch rigging and stability (D46); flap speed limits and damage (D47). Mike's Phase 2 and 3 flight tests continue alongside.
+
+## Flap speed limits and damage (30 Dec 2026, D47)
+- **Limits:** each aircraft has a take-off and a fully-down flap limit speed (P-38 and Mosquito from their manuals; others estimates).
+- **Over the limit:** a warning; beyond 5% over, damage builds: the flaps jam, then one tears away and the aircraft rolls towards the torn side. A restart repairs them.
+- **P-47:** blow-up flaps ease back with speed (NACA S17), so they protect themselves.
+- **Test:**
+  1. Bf 109 at 3,000 m, 450 km/h: press F twice (full flap). A warning, then "flaps bent and jammed", then "flap has torn away": the aircraft rolls; hold it with aileron.
+  2. Restart, slow below 260 km/h and lower full flap: no warning.
+  3. P-47 at 450 km/h: select full flap; the F3 panel shows the flaps staying nearly up, with no damage.
+- **Tests:** 1,100 pass; validation unchanged.
 
 ## Trim, flaps, rigging and stability (30 Dec 2026, D46)
 - **Joystick:** button 5 is now trim nose down (trim tab up), button 3 nose up. A saved layout is swapped automatically.

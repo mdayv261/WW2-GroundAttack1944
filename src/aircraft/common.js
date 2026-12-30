@@ -77,6 +77,14 @@ export const SHARED = {
     flapRate: estimate(0.25, 'Flap travel per second (full travel in about 4 s)'),
   },
   fuselagePitch: estimate(0.75, 'Nose-up pitching moment coefficient per radian of angle of attack from the fuselage, engine cowling and nacelles (Munk moment and the propeller\'s normal force), on wing area and mean chord. Not modelled as lifting bodies, so set to bring the stick-fixed static margin to about 10% of the chord, typical of WWII fighters (the NACA flight tests of the P-47D-30, S17, found it close to neutral with power on at 26-29% MAC) (D46)'),
+  // Flap overspeed damage (D47), the product owner's choices: up to `margin` over the limit only a
+  // warning; beyond it damage builds, faster the further over; the flaps jam, then one tears away.
+  flapDamage: {
+    margin: estimate(0.05, 'Fraction over the flap limit speed before damage starts (product owner\'s choice, D47): a typical structural margin'),
+    buildSeconds: estimate(2, 'Seconds from no damage to a flap torn away at 10% over the limit (product owner\'s choice, D47); faster further over'),
+    jamAt: estimate(0.4, 'Damage level (0..1) at which the bent flaps jam and stop answering the lever'),
+    tornDrag: estimate(0.01, 'Extra drag coefficient (on wing area) of the torn flap structure and the open flap bay'),
+  },
   // Pitch rigging (D46): each aircraft's tailplane is set so it flies level hands-off with the elevator
   // trim at 0° in cruise. Propeller aircraft: the D27 rigging speed (350 km/h indicated) in level flight at
   // this height. The Me 262 overrides it with its cruise rpm.

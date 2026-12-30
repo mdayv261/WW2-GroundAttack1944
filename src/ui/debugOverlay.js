@@ -81,6 +81,10 @@ export function createDebugOverlay(element) {
     else if (p?.out === 'redout') lines.push('<span class="warn">PILOT INCAPACITATED (beyond −3 g): controls not answering</span>');
     else if (p?.grey > 0.05) lines.push(`<span class="warn">PILOT GREYING OUT ${(p.grey * 100).toFixed(0)}%</span>`);
     else if (p?.red > 0.05) lines.push(`<span class="warn">PILOT REDDING OUT ${(p.red * 100).toFixed(0)}%</span>`);
+    const fd = state.flapDamage;
+    if (fd?.torn) lines.push(`<span class="warn">FLAP TORN AWAY (${fd.torn}): the aircraft rolls ${fd.torn}; hold it with aileron</span>`);
+    else if (fd?.jammed) lines.push('<span class="warn">FLAPS JAMMED: overspeed damage</span>');
+    if (fd?.over > 0) lines.push(`<span class="warn">FLAP SPEED LIMIT: ${Math.round(fd.over * 100)}% over</span>`);
     if (s.overstressed) lines.push('<span class="warn">AIRFRAME OVERSTRESSED</span>');
     if (s.broken) lines.push('<span class="warn">STRUCTURAL FAILURE: wings have failed</span>');
     if (state.crashed) lines.push(`<span class="warn">CRASHED: ${state.crashReason ?? 'ground contact'}. Press R to restart</span>`);

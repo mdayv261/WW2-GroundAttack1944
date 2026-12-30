@@ -33,6 +33,7 @@ export const typhoon1b = {
   flaps: {
     maxAngle: estimate(60 * UNIT.DEG, 'Split flaps; no Typhoon figure found in an allowed source. Typical fully-down angle of a split landing flap'),
     takeoffAngle: estimate(20 * UNIT.DEG, 'Take-off flap setting not found in an allowed source; a third of travel'),
+    speedLimits: estimate([[20 * UNIT.DEG, 450 * UNIT.KMH], [60 * UNIT.DEG, 320 * UNIT.KMH]], 'Landing flaps 320 km/h IAS from S44 (game website, D13); take-off setting not given, 450 km/h estimated between the Bf 109 and P-47 figures'),
   },
   engine: {
     name: 'Napier Sabre IIA',
