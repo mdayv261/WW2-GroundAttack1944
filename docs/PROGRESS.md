@@ -4,6 +4,10 @@ Read this at the start of every session.
 
 ## Current status: Phase 4 part B built, 30 Dec 2026: churches, landmarks, towns with houses, 1944 forests and fields, the bocage, airfield buildings, haze. Waiting for Mike's go-ahead to push, then the Phase 4 exit check.
 
+## Railway track: rails on sleepers (30 Dec 2026, D51)
+- Railways now drawn as two black rails on light-brown timber sleepers with grey ballast, at twice real size so they show from the air (6.4 m strip). Sidings the same. Single track only (no double-track data).
+- To check: fly low (100-300 m) along a main line, e.g. out of Paris or along the Seine, and say whether the rails and sleepers are clear enough, and the frame rate.
+
 ## Roads, railways, stations (30 Dec 2026, D50)
 - **Fixed:** roads, railways and rivers were never drawn (the strips faced downwards); now visible.
 - **Roads** mid grey; **avenues** of three rows of trees along main and secondary roads near the aircraft; **railway stations** as brown buildings with platforms (866).

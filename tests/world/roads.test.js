@@ -4,6 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { ribbon } from '../../src/render/terrainMesh.js';
 import { roadTreeSpots, ROAD_TREES } from '../../src/render/countrysideMeshes.js';
 import { nearestTrack } from '../../src/render/townMeshes.js';
+import { TRACK, trackPartAt } from '../../src/render/railTexture.js';
 import { tileBounds } from '../../src/world/geo.js';
 import { COVER, COVER_N, COVER_STEP } from '../../src/world/tileFormat.js';
 
@@ -23,6 +24,45 @@ describe('road, railway and river ribbons', () => {
         expect(normalY).toBeGreaterThan(0);
       }
     }
+  });
+});
+
+describe('railway track (D51)', () => {
+  it('texture runs across the track (0 to 1) and along it in sleeper pitches, restarting per line', () => {
+    const out = { pos: [], index: [], uv: [] };
+    ribbon(flat, [[0, 0], [130, 0], [130, 260]], TRACK.width, out, TRACK.pitch);
+    expect(out.uv.length / 2).toBe(out.pos.length / 3);
+    for (let k = 0; k < out.uv.length; k += 4) {
+      expect(out.uv[k]).toBe(0);
+      expect(out.uv[k + 2]).toBe(1);
+      expect(out.uv[k + 1]).toBe(out.uv[k + 3]);
+    }
+    const last = out.uv[out.uv.length - 1];
+    expect(last * TRACK.pitch).toBeCloseTo(390, 6); // 130 m + 260 m
+    // Each vertex pair sits on the line, the track's width apart.
+    expect(Math.hypot(out.pos[0] - out.pos[3], out.pos[2] - out.pos[5])).toBeCloseTo(TRACK.width, 6);
+    const second = { pos: [], index: [], uv: [] };
+    ribbon(flat, [[500, 500], [600, 500]], TRACK.width, second, TRACK.pitch);
+    expect(second.uv[1]).toBe(0);
+  });
+  it('is twice real size: standard gauge, 2.6 m sleepers', () => {
+    expect(TRACK.gauge).toBeCloseTo(2 * 1.435, 6);
+    expect(TRACK.sleeperLength).toBeCloseTo(5.2, 6);
+    expect(TRACK.width).toBeGreaterThan(TRACK.sleeperLength);
+  });
+  it('two black rails on the sleepers, ballast between the sleepers and beyond their ends', () => {
+    const atM = (m, along) => trackPartAt(0.5 + m / TRACK.width, along);
+    const railCentre = TRACK.gauge / 2 + TRACK.railWidth / 2;
+    for (const along of [0.05, 0.5]) {
+      expect(atM(railCentre, along)).toBe('rail');
+      expect(atM(-railCentre, along)).toBe('rail');
+    }
+    expect(atM(0, 0.5)).toBe('sleeper'); // middle of the sleeper
+    expect(atM(0, 0.02)).toBe('ballast'); // between sleepers
+    expect(atM(TRACK.sleeperLength / 2 + 0.2, 0.5)).toBe('ballast'); // beyond the sleeper end
+    let rails = 0;
+    for (let k = 0; k < 1000; k += 1) if (trackPartAt((k + 0.5) / 1000, 0.5) === 'rail') rails += 1;
+    expect(rails / 1000).toBeCloseTo((2 * TRACK.railWidth) / TRACK.width, 2);
   });
 });
 

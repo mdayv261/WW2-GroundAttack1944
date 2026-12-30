@@ -13,6 +13,7 @@ import { keepForest, inBocage } from '../world/countryside1944.js';
 import { createGroundMaterial } from './groundMaterial.js';
 import { townCells, houseMeshes, blockMesh, churchMeshes, stationMeshes } from './townMeshes.js';
 import { treeMesh, hedgeMesh, roadTreeSpots, roadTreeMesh } from './countrysideMeshes.js';
+import { TRACK, createRailTexture } from './railTexture.js';
 
 /** Display choices (not geographical data). */
 const LOOK = {
@@ -23,7 +24,7 @@ const LOOK = {
   ribbonLift: 0.6, // m above the ground
   ribbonStep: 100, // m: long segments are split so ribbons follow the ground
   river: { river: [28, 0x4f7896], canal: [14, 0x4f7896] },
-  rail: { main: [5, 0x4a4038], siding: [4, 0x5a5048] },
+  railKinds: ['main', 'siding'], // both drawn as track (railTexture.js, D51)
   road: { main: [9, 0x7d7d7d], secondary: [6, 0x858585], minor: [4, 0x8e8e8e] }, // mid grey (product owner, D50)
   sub: 25, // cells (100 m) along a sub-block's side: 2.5 km
   nearRing: 1, // tiles around the aircraft's own that get the near detail
@@ -90,8 +91,10 @@ function groundGeometry(terrain, box, step, drawCover) {
 /**
  * A flat ribbon along a polyline (game metres), laid on the ground. Its triangles face upwards (wound
  * anticlockwise seen from above); facing down, they were culled and never drawn (fixed in D50).
+ * If `out.uv` is given, each vertex also gets texture coordinates: u 0 and 1 on the two edges, v the
+ * distance along the ribbon divided by `repeat` m (for the railway track image, D51).
  */
-export function ribbon(terrain, pts, width, out) {
+export function ribbon(terrain, pts, width, out, repeat = 1) {
   const dense = [];
   for (let i = 0; i + 1 < pts.length; i += 1) {
     const [x0, z0] = pts[i];
@@ -101,7 +104,10 @@ export function ribbon(terrain, pts, width, out) {
   }
   dense.push(pts[pts.length - 1]);
   const base = out.pos.length / 3;
+  let along = 0;
   for (let i = 0; i < dense.length; i += 1) {
+    if (i > 0) along += Math.hypot(dense[i][0] - dense[i - 1][0], dense[i][1] - dense[i - 1][1]);
+    if (out.uv) out.uv.push(0, along / repeat, 1, along / repeat);
     const a = dense[Math.max(0, i - 1)];
     const b = dense[Math.min(dense.length - 1, i + 1)];
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
@@ -117,23 +123,27 @@ export function ribbon(terrain, pts, width, out) {
   }
 }
 
+/** Ribbons of one map layer. A style is [width, colour], or [width, texture] for the railway track. */
 function linesMesh(terrain, tile, layer, styles) {
   const box = tileBounds(tile.i, tile.j);
   const group = new THREE.Group();
-  for (const [kind, [width, colour]] of Object.entries(styles)) {
-    const out = { pos: [], index: [] };
+  for (const [kind, [width, look]] of Object.entries(styles)) {
+    const textured = look instanceof THREE.Texture;
+    const out = { pos: [], index: [], uv: textured ? [] : null };
     for (const f of tile.features[layer] ?? []) {
       if (f.k !== kind) continue;
       const pts = [];
       for (let k = 0; k < f.p.length; k += 2) pts.push([box.minX + f.p[k], box.minZ + f.p[k + 1]]);
-      if (pts.length > 1) ribbon(terrain, pts, width, out);
+      if (pts.length > 1) ribbon(terrain, pts, width, out, textured ? TRACK.pitch : 1);
     }
     if (!out.index.length) continue;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(out.pos, 3));
+    if (textured) g.setAttribute('uv', new THREE.Float32BufferAttribute(out.uv, 2));
     g.setIndex(out.index);
     g.computeVertexNormals();
-    const mat = new THREE.MeshLambertMaterial({ color: colour, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const paint = textured ? { map: look } : { color: look };
+    const mat = new THREE.MeshLambertMaterial({ ...paint, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     group.add(new THREE.Mesh(g, mat));
   }
   return group;
@@ -205,6 +215,8 @@ function dropDetail(rec) {
 export function createTerrainRenderer(scene, terrain) {
   const meshes = new Map(); // "i,j" -> { tile, drawCover, group, subs, detail }
   const groundMat = createGroundMaterial();
+  const track = createRailTexture();
+  const railStyles = Object.fromEntries(LOOK.railKinds.map((k) => [k, [TRACK.width, track]]));
   let far = null;
   return {
     /** The coarse whole-area mesh, from the overview grid. */
@@ -247,7 +259,7 @@ export function createTerrainRenderer(scene, terrain) {
       const drawCover = drawnCover(terrain, tile);
       group.add(new THREE.Mesh(groundGeometry(terrain, tileBounds(tile.i, tile.j), LOOK.meshStep, drawCover), groundMat));
       group.add(linesMesh(terrain, tile, 'river', LOOK.river));
-      group.add(linesMesh(terrain, tile, 'rail', LOOK.rail));
+      group.add(linesMesh(terrain, tile, 'rail', railStyles));
       group.add(linesMesh(terrain, tile, 'road', { main: LOOK.road.main, secondary: LOOK.road.secondary }));
       const churches = churchMeshes(terrain, tile);
       if (churches) group.add(churches);
