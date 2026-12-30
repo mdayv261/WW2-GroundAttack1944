@@ -9,11 +9,13 @@ import { AIRCRAFT } from './aircraft/index.js';
 import { buildModel } from './physics/aircraftModel.js';
 import { createFlightState, step } from './physics/flightModel.js';
 import { levelTrim } from './physics/performance.js';
+import { createAutopilot, engageAutopilot, disengageAutopilot, autopilotControls, pilotOverride } from './physics/autopilot.js';
 import { createKeyboard } from './input/keyboard.js';
 import { Joystick } from './input/joystick.js';
 import { updateControls } from './input/inputMapper.js';
 import { createTwinLevers, applyTwinLevers, selectNextEngine, toggleRunning, toggleFeather } from './input/twinLevers.js';
 import { equivalentAirspeed } from './physics/atmosphere.js';
+import { UNIT } from './core/units.js';
 import { createAircraftPlaceholder } from './render/aircraftPlaceholder.js';
 import { createCameraRig } from './render/cameraRig.js';
 import { createVisionEffects } from './render/visionEffects.js';
@@ -72,7 +74,7 @@ const joystick = new Joystick();
 const joystickPanel = new JoystickPanel(joystick);
 let joystickSeen = false;
 
-const sim = { model: null, state: null, controls: createControlInput(), levers: null, mesh: null, start: null, paused: false, messageIds: [], gearWarned: false };
+const sim = { model: null, state: null, controls: createControlInput(), autopilot: createAutopilot(), levers: null, mesh: null, start: null, paused: false, messageIds: [], gearWarned: false };
 const SIDE = ['Left engine', 'Right engine'];
 
 async function airStart(start) {
@@ -89,6 +91,7 @@ async function airStart(start) {
   }
   sim.model = buildModel(AIRCRAFT[start.id]);
   sim.controls = createControlInput();
+  disengageAutopilot(sim.autopilot);
   if (start.onGround) {
     // Runway start: engine running at idle, wheels down, brakes on (hold Space or button 12 to keep them on).
     sim.state = createFlightState(sim.model, { ...start, ...place, surface: field.surface, ground });
@@ -123,7 +126,31 @@ function handle(action) {
   else if (action === 'engineSelect') notice(selectNextEngine(sim.levers, sim.controls));
   else if (action === 'engineRun') notice(toggleRunning(sim.levers, sim.controls, sim.state.engines.map((e) => (e.jet ? e.lit || e.starting : e.running !== false))));
   else if (action === 'feather') notice(toggleFeather(sim.levers, sim.controls, sim.model));
+  else if (action === 'autopilot') toggleAutopilot();
   // 'fire' arrives with the weapons (Phase 5).
+}
+
+/** Autopilot (H, D45): on holds the present heading and height; refused on the ground. */
+function toggleAutopilot() {
+  const ap = sim.autopilot;
+  if (ap.on) { disengageAutopilot(ap); notice('Autopilot off'); return; }
+  if (pilotOverride(sim.controls)) { notice('Autopilot: centre the stick and rudder first'); return; }
+  notice(engageAutopilot(ap, sim.state, sim.controls) ? `Autopilot on: ${autopilotText()}` : 'Autopilot: not on the ground');
+}
+
+/** Held heading and height, in the aircraft's units (Allied feet, German metres). */
+function autopilotText() {
+  const ap = sim.autopilot;
+  const height = sim.model.side === 'German' ? `${Math.round(ap.height)} m` : `${Math.round(ap.height / UNIT.FT).toLocaleString('en-GB')} ft`;
+  return `heading ${String(Math.round(ap.heading) % 360).padStart(3, '0')}° · ${height}`;
+}
+
+/** The autopilot hands back control on a firm stick movement, a crash or touching down. */
+function checkAutopilot() {
+  const ap = sim.autopilot;
+  if (!ap.on) return;
+  if (pilotOverride(sim.controls)) { disengageAutopilot(ap); notice('Autopilot off: you have control'); }
+  else if (sim.state.crashed || sim.state.onGround) disengageAutopilot(ap);
 }
 
 /** Engine events (jet flame-out, compressor stall, relight refused) and the Me 262's gear-speed limit. */
@@ -146,7 +173,7 @@ function engineMessages() {
 const loop = createFixedStepLoop({
   step: (dt) => {
     if (!sim.state || sim.paused) return;
-    step(sim.model, sim.state, sim.controls, dt);
+    step(sim.model, sim.state, autopilotControls(sim.autopilot, sim.state, sim.controls, dt), dt);
   },
 });
 
@@ -166,7 +193,7 @@ function frame(nowMs) {
   for (const action of updateControls(sim.controls, sim.model, keyboard, joy, dt)) handle(action);
   if (sim.levers) applyTwinLevers(sim.levers, sim.controls);
   loop.advance(dt);
-  if (sim.state) engineMessages();
+  if (sim.state) { engineMessages(); checkAutopilot(); }
 
   if (sim.state) {
     const { pos, q } = sim.state;
@@ -192,7 +219,7 @@ function frame(nowMs) {
     secondStart = nowMs;
   }
   if (nowMs > noticeUntil) noticeEl.style.display = 'none';
-  status.textContent = `${fps} frames/s · ${joy ? 'joystick' : 'keyboard (press the trigger to use the joystick)'}${sim.paused ? ' · PAUSED (P)' : ''}`;
+  status.textContent = `${fps} frames/s · ${joy ? 'joystick' : 'keyboard (press the trigger to use the joystick)'}${sim.paused ? ' · PAUSED (P)' : ''}${sim.autopilot.on ? ` · AUTOPILOT ${autopilotText()}` : ''}`;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

@@ -2,7 +2,14 @@
 
 Read this at the start of every session.
 
-## Current status: Phase 4 part A pushed and live, 30 Dec 2026, waiting for Mike's navigation test. Pilot g limits amended (D44). Mike's Phase 2 and 3 flight tests continue alongside.
+## Current status: Phase 4 part A pushed and live, 30 Dec 2026, waiting for Mike's navigation test. Pilot g limits amended (D44); autopilot added (D45). Mike's Phase 2 and 3 flight tests continue alongside.
+
+## Autopilot added (30 Dec 2026, D45; not historical)
+- **H** (or an assignable joystick button in the J screen) switches it on or off. It holds the heading and height you had when you pressed it: rolls level first, then turns back (up to 20° of bank) and climbs or descends (up to 5 m/s, about 1,000 ft/min) to the held height.
+- Moving the stick or rudder past about a third of its travel hands control back ("Autopilot off: you have control"). It will not switch on on the ground, and switches off on touchdown, a crash or restart.
+- Throttle, trim, flaps and gear stay with you. The status line shows the held heading and height.
+- **Test:** in level flight press H, let go of the stick: height and heading should hold. Switch on in a gentle climbing turn: it levels out and returns to the heading and height at the moment you pressed H. Move the stick firmly: control comes back to you.
+- **Tests:** 1,015 pass; every aircraft holds within 2° and 20 m at slow and fast cruise, and recovers from a steep bank without exceeding about 2.5 g.
 
 ## Pilot g limits amended (30 Dec 2026, D44)
 - **Positive g:** grey from +4.1 g, full blackout at +4.7 g, loss of consciousness (G-LOC) when held past +5.4 g.

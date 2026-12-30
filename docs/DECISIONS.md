@@ -422,3 +422,15 @@ The P-38 manual's power-off indicated stall speeds (S15: 105 mph clean, 78 mph f
 - **Hands off:** while out, the pilot's stick, rudder and wheel brakes go to neutral, so the aircraft flies on its trim. Throttle, trim, flaps, gear and the other levers stay where they were.
 - **Same rule for AI pilots** (D3): `pilotControls` in `src/physics/pilot.js` filters every pilot's input inside the flight model.
 - **Code:** `src/physics/structure.js` (`PILOT_LIMITS`), `src/physics/pilot.js`, `src/physics/flightModel.js`; screen effects in `src/render/visionEffects.js`; F3 warnings in `src/ui/debugOverlay.js`.
+
+## D45. Autopilot: heading and height hold (30 Dec 2026, product owner's request; deliberate deviation from history)
+- **Deviation:** none of the seven aircraft had an autopilot in 1944 (single-seat fighters had none; I have not checked whether any Mosquito FB VI carried one). Added at Mike's request as a convenience for long transits.
+- **Use:** one key, **H**, toggles it (plus an assignable joystick button, unassigned by default). It holds the heading (present track) and height at the moment it is switched on; to change them, switch off, fly, and switch on again (product owner's choice).
+- **Takeover:** moving the stick or rudder past 35% of its travel switches it off (product owner's choice). It refuses to engage on the ground and switches off on touchdown, a crash or restart.
+- **How it flies** (`src/physics/autopilot.js`, pure, no page code): through the same ControlInput as the pilot, stick and rudder only, so the flight model and validation are unchanged (D3). Throttle, trim, flaps, gear and engine levers stay with the pilot.
+  - Height: wanted climb rate 0.08 m/s per metre of error, at most 5 m/s; turned into a pitch attitude; elevator with an integrator that finds the trim.
+  - Heading: 2.5° of bank per degree of error, at most 20°; ailerons hold the bank; rudder holds zero sideslip.
+  - Banked beyond 30° it rolls level before working on the height (beyond 60° only rolls), and keeps the g between 0 and +2.5 while recovering.
+  - Gains scale with dynamic pressure, so the same settings suit every aircraft from slow cruise to fast.
+- **G-LOC:** the pilot's hands-off rule (D44) is applied after the autopilot, so an unconscious pilot's autopilot input is also dropped. Within the autopilot's 2.5 g limit this cannot arise.
+- **Phase 6:** AI pilots do not use it.
