@@ -48,7 +48,7 @@ export const SHARED = {
     yaw: estimate(0.39, `${ROSKAM}, × (span + length)/2`),
   },
   wing: {
-    oswald: estimate(0.72, 'Span efficiency including the extra profile drag that comes with lift: about 0.8 for the wing alone, lower for a complete aircraft at climb speeds; 0.72 brings the independent Fw 190 and Bf 109 climb checks within tolerance without fitting them'),
+    oswald: estimate(0.67, 'Span efficiency including the extra profile drag that comes with lift: about 0.8 for the wing alone, lower for a complete aircraft at climb speeds. Re-set from 0.72 to 0.67 when the trim solver began to follow the downwash at the tail and the static margin was lowered (D46): it keeps the independent climb checks within tolerance without fitting them'),
     liftCentroid: estimate(0.42, 'Spanwise centre of lift of each half wing, as a fraction of the half span (near-elliptic loading, 4/3π)'),
     acBehindCg: estimate(0.03, 'Wing aerodynamic centre this fraction of the mean chord behind the centre of gravity; sets the static margin with the tail'),
     incidence: estimate(1.5 * UNIT.DEG, SHAPE),
@@ -69,12 +69,20 @@ export const SHARED = {
     clMax: estimate(1.1, 'Symmetrical tail section maximum lift'),
   },
   controls: {
-    elevator: estimate(13 * UNIT.DEG, 'Full elevator as an equivalent tailplane angle: about 28° deflection × 0.45 effectiveness; enough to stall the wing power-off, as in the real aircraft'),
+    elevator: estimate(9 * UNIT.DEG, 'Full elevator as an equivalent tailplane angle: about 20° deflection × 0.45 effectiveness; enough to stall the wing power-off, as in the real aircraft. Reduced from 13° with the static margin (D46), so full back stick takes the wing just past the stall as before rather than deep beyond it'),
     aileron: estimate(5 * UNIT.DEG, 'Full aileron as an equivalent wing angle: about 15° deflection × 0.35 effectiveness'),
     rudder: estimate(10 * UNIT.DEG, 'Full rudder as an equivalent fin angle: about 25° deflection × 0.4 effectiveness'),
-    trim: estimate(0.3, 'Elevator trim range as a fraction of full elevator'),
+    trim: estimate(0.43, 'Elevator trim range as a fraction of full elevator: ±3.9° of tailplane angle, as before the elevator was reduced (D46); covers the Me 262 stabiliser settings S47 gives for take-off (0° to +3°)'),
     rudderTrim: estimate(0.25, 'Rudder trim range as a fraction of full rudder'),
     flapRate: estimate(0.25, 'Flap travel per second (full travel in about 4 s)'),
+  },
+  fuselagePitch: estimate(0.75, 'Nose-up pitching moment coefficient per radian of angle of attack from the fuselage, engine cowling and nacelles (Munk moment and the propeller\'s normal force), on wing area and mean chord. Not modelled as lifting bodies, so set to bring the stick-fixed static margin to about 10% of the chord, typical of WWII fighters (the NACA flight tests of the P-47D-30, S17, found it close to neutral with power on at 26-29% MAC) (D46)'),
+  // Pitch rigging (D46): each aircraft's tailplane is set so it flies level hands-off with the elevator
+  // trim at 0° in cruise. Propeller aircraft: the D27 rigging speed (350 km/h indicated) in level flight at
+  // this height. The Me 262 overrides it with its cruise rpm.
+  pitchRigging: {
+    ias: estimate(350 / 3.6, 'Typical cruise, indicated (m/s): the same speed as the aileron rigging tab (D27)'),
+    height: estimate(3000, 'Typical cruising height (m) for the rigging check'),
   },
   flaps: {
     clMaxAdd: estimate(0.6, 'Extra maximum lift from split or plain landing flaps, fully down'),

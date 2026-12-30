@@ -2,7 +2,7 @@
 // the real stick is checked by the product owner in the browser.
 
 import { describe, it, expect } from 'vitest';
-import { Joystick, choosePad, hatDirection, DEFAULT_MAPPING, centred, sensitivity, SENSITIVITIES, shape, DEADZONES } from '../../src/input/joystick.js';
+import { Joystick, choosePad, hatDirection, DEFAULT_MAPPING, migrateTrimButtons, MAPPING_VERSION, centred, sensitivity, SENSITIVITIES, shape, DEADZONES } from '../../src/input/joystick.js';
 
 const HAT_CENTRED = 1.2857;
 
@@ -25,9 +25,9 @@ describe('joystick buttons and hat', () => {
     expect(hatDirection(HAT_CENTRED)).toBeNull();
     expect(hatDirection(undefined)).toBeNull();
   });
-  it('uses the product owner\'s Battle of Britain layout (trim 5 and 3, flaps 4 and 6, brakes 12, gear 11, view 10)', () => {
+  it('uses the product owner\'s layout (trim nose down 5, nose up 3; flaps 4 and 6, brakes 12, gear 11, view 10)', () => {
     const printed = (name) => DEFAULT_MAPPING.buttons[name] + 1;
-    expect([printed('trimUp'), printed('trimDown'), printed('flapsUp'), printed('flapsDown')]).toEqual([5, 3, 4, 6]);
+    expect([printed('trimDown'), printed('trimUp'), printed('flapsUp'), printed('flapsDown')]).toEqual([5, 3, 4, 6]);
     expect([printed('brake'), printed('gear'), printed('view')]).toEqual([12, 11, 10]);
     expect([printed('fireMg'), printed('fireCannon'), printed('power'), printed('diveFlaps')]).toEqual([1, 2, 7, 9]);
     expect(DEFAULT_MAPPING.throttle.invert).toBe(true);
@@ -36,14 +36,26 @@ describe('joystick buttons and hat', () => {
   });
   it('held commands are reported while held; others once per press', () => {
     const { joy, buttons, flight } = stick([0, 0, 0, 0, 0, 0, -1, 0, 0, HAT_CENTRED]);
-    buttons[4].pressed = true; // trim nose up
+    buttons[4].pressed = true; // button 5: trim nose down
     buttons[10].pressed = true; // undercarriage
     let r = joy.reading(flight);
-    expect(r.held.has('trimUp')).toBe(true);
+    expect(r.held.has('trimDown')).toBe(true);
     expect(r.pressedNow).toEqual(['gear']);
     r = joy.reading(flight);
-    expect(r.held.has('trimUp')).toBe(true);
+    expect(r.held.has('trimDown')).toBe(true);
     expect(r.pressedNow).toEqual([]); // still held: not pressed again
+  });
+  it('a layout saved before the swap has its trim buttons swapped once; one the owner changed is left alone', () => {
+    expect(migrateTrimButtons({ trimDown: 2, trimUp: 4 }, 1)).toEqual({ trimDown: 4, trimUp: 2 });
+    expect(migrateTrimButtons({ trimDown: 7, trimUp: 4 }, 1)).toEqual({ trimDown: 7, trimUp: 4 });
+    expect(migrateTrimButtons({ trimDown: 2, trimUp: 4 }, MAPPING_VERSION)).toEqual({ trimDown: 2, trimUp: 4 }); // chosen after the swap
+  });
+  it('loads an old saved layout with the trim buttons swapped', () => {
+    const saved = { ...structuredClone(DEFAULT_MAPPING), version: 1 };
+    Object.assign(saved.buttons, { trimDown: 2, trimUp: 4 });
+    const { joy } = stick([0, 0, 0, 0, 0, 0, -1, 0, 0, HAT_CENTRED], { 'groundAttack1944.joystick': JSON.stringify(saved) });
+    expect(joy.mapping.buttons.trimDown).toBe(4);
+    expect(joy.mapping.buttons.trimUp).toBe(2);
   });
 });
 

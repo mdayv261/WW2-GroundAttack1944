@@ -161,7 +161,10 @@ export function buildModel(data) {
     surfaces,
     inertiaFor,
     cd0: d.wing.cd0,
-    flaps: d.flaps,
+    // Flap lever stops as fractions of full travel: up, the aircraft's take-off setting, fully down (D46).
+    fuselagePitch: d.fuselagePitch, // nose-up pitching moment per radian of angle of attack (D46)
+    pitchRigging: d.pitchRigging, // cruise condition for zero elevator trim (D46)
+    flaps: { ...d.flaps, stops: [0, d.flaps.takeoffAngle / d.flaps.maxAngle, 1] },
     slats: d.slats ?? null, // automatic leading-edge slats: { clMaxAdd, openCl }
     gearSpeedLimit: d.gearSpeedLimit ?? null,
     gearDrag: d.gearDrag,

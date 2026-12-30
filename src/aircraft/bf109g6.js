@@ -27,6 +27,13 @@ export const bf109g6 = {
     clMax: estimate(1.5, 'Slatted wing, clean; no sourced clean stall speed'),
     cd0: calibrated(CAL.cd0, 'S6: 625 km/h at 6.5 km, climb-and-combat power, 3200 kg'),
   },
+  tail: {
+    horizontalIncidence: calibrated(CAL.tailIncidence, 'Rigging (D46): the tailplane setting at which level flight at 350 km/h indicated, 3,000 m, needs no elevator trim'),
+  },
+  flaps: {
+    maxAngle: estimate(40 * UNIT.DEG, 'Not found in an allowed source (S11 says only that the flap position is shown by lines painted on the flap); typical slotted-flap landing angle'),
+    takeoffAngle: estimate(20 * UNIT.DEG, 'Not found in an allowed source; half travel'),
+  },
   engine: {
     name: 'DB 605 AM',
     reduction: sourced(1 / 1.685, 'S42', 'Reduction gear 1:1.685'),

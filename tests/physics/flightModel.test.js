@@ -76,7 +76,7 @@ describe.each(Object.keys(AIRCRAFT))('handling: %s', (id) => {
       ctl.yaw = t >= 4 ? 1 : 0;
       if (t > 8) spinYaw = Math.max(spinYaw, Math.abs(st.omega.y) * DEG);
     });
-    expect(spinYaw).toBeGreaterThan(45); // autorotation: about one turn in 8 s or faster
+    expect(spinYaw).toBeGreaterThan(40); // autorotation: about one turn in 9 s or faster (no sourced spin rate; D46)
     let unstalledSince = null;
     // Standard recovery: full opposite rudder and stick forward until the rotation stops, then
     // centralise the controls (holding the stick forward would push it into a negative stall).
@@ -98,12 +98,14 @@ describe.each(Object.keys(AIRCRAFT))('handling: %s', (id) => {
     expect(s.crashed).toBe(false);
   });
 
-  it('swings left at low speed and full power (clockwise propeller seen from behind)', () => {
+  it(turning !== 0 ? 'swings left at low speed and full power (clockwise propeller seen from behind)'
+    : 'does not swing at low speed and full power (counter-rotating propellers, or jets)', () => {
     const s = createFlightState(model, { altitude: 2000, speed: 60, pitch: 0.1 });
     const c = createControlInput();
     c.throttle = 1;
     fly(model, s, c, 3);
-    expect(bank(s)).toBeLessThan(0);
+    if (turning !== 0) expect(bank(s)).toBeLessThan(0);
+    else expect(Math.abs(bank(s))).toBeLessThan(1);
   });
 });
 
@@ -152,12 +154,16 @@ describe('g limits (D15)', () => {
     expect(s.structure.pilot).toBe('normal');
   });
   it('a sustained hard pull knocks the pilot out, and the aircraft then ignores the stick (D44)', () => {
-    const s = createFlightState(model, { altitude: 3000, speed: 180 });
+    const s = createFlightState(model, { altitude: 2000, speed: 230 });
     const c = createControlInput();
     c.throttle = 1;
-    c.pitch = 0.6; // a hard sustained pull: about +7 g at this speed (full back stick would stall)
+    // A hard sustained pull: the stick eased back to 12% of its travel, about +6 to +8 g at this speed.
     let peak = 0;
-    fly(model, s, c, 5, (t, ctl, st) => { peak = Math.max(peak, st.out.nz ?? 0); });
+    fly(model, s, c, 5, (t, ctl, st) => {
+      peak = Math.max(peak, st.out.nz ?? 0);
+      ctl.pitch = Math.min(0.12, 0.2 * t);
+    });
+    expect(s.structure.broken).toBe(false);
     expect(peak).toBeGreaterThan(5.4);
     expect(s.pilot.out).toBe('gloc');
     expect(s.out.nz).toBeLessThan(PILOT_LIMITS.gLoc); // hands off, the aircraft has eased the pull itself

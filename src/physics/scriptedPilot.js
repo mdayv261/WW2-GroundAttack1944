@@ -1,7 +1,7 @@
 // A scripted pilot that flies a standard take-off, used to check take-off distances against the
 // sources (validation) and in the tests. It flies with the same ControlInput as the player.
 // Technique, as in the period pilot's notes:
-//   1. full take-off power, flaps at the take-off setting, brakes off. A jet is run up on the brakes
+//   1. full take-off power, flaps at the aircraft's take-off setting (D46), brakes off. A jet is run up on the brakes
 //      with the throttles opened only as fast as the engines follow (S47), then the brakes come off;
 //   2. rudder keeps the heading, aileron keeps the wings level; with a castoring tail or nose wheel,
 //      differential brakes help the rudder until the rudder alone is enough;
@@ -19,7 +19,6 @@ import { PHYSICS_STEP_S } from '../core/constants.js';
 
 /** Technique and controller settings (pilot choices, not aircraft data). */
 export const TAKEOFF = Object.freeze({
-  flaps: 0.5, // take-off flap setting (the half stop)
   tailUpFraction: 0.5, // raise the tail from this fraction of the stall speed
   rotateFactor: 1.1, // lift off at this multiple of the stall speed
   tailUpPitch: 3, // degrees, attitude with the tail up
@@ -63,9 +62,9 @@ export function scriptedTakeoff(model, options = {}) {
   const c = createControlInput();
   c.gearDown = true;
   c.throttle = 1;
-  c.flaps = T.flaps;
+  c.flaps = model.flaps.stops[1];
   c.powerLevel = { emergency: POWER.EMERGENCY, boost: POWER.BOOST }[options.setting] ?? POWER.NORMAL;
-  const vStall = stallSpeed(model, mass, T.flaps);
+  const vStall = stallSpeed(model, mass, model.flaps.stops[1]);
   const nose = model.undercarriage.layout === 'nosewheel';
   const castor = model.undercarriage.tailwheel === 'castor';
   const rotatePitch = nose ? T.rotatePitchNose : T.rotatePitch;

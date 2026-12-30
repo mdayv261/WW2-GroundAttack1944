@@ -38,11 +38,16 @@ export const mosquitofb6 = {
     yaw: estimate(0.42, `${TWIN}, × (span + length)/2`),
   },
   tail: {
+    horizontalIncidence: calibrated(CAL.tailIncidence, 'Rigging (D46): the tailplane setting at which level flight at 350 km/h indicated, 3,000 m, needs no elevator trim'),
     verticalVolume: estimate(0.07, 'Vertical tail volume coefficient typical of twin-engine aircraft (Raymer, Aircraft Design: A Conceptual Approach, table of tail volume coefficients: 0.07, against 0.04 for single-engine aircraft); larger fins so the aircraft can be held straight on one engine'),
   },
   wing: {
     clMax: estimate(1.3, 'Thick wooden wing with large nacelles, clean; checked against the Pilot\'s Notes 120 mph stall (S26)'),
     cd0: calibrated(CAL.cd0, 'S13: 368 mph at 12,000 ft, F.S. gear, +18 lb, drop tanks off'),
+  },
+  flaps: {
+    maxAngle: sourced(45 * UNIT.DEG, 'S57', '"The maximum flap angle is 45° although the gauge is marked up to 70°"'),
+    takeoffAngle: sourced(15 * UNIT.DEG, 'S57', 'Take-off with "flaps up or 15° down"'),
   },
   engine: {
     name: 'Rolls-Royce Merlin 25',

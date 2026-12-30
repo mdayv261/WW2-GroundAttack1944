@@ -4,8 +4,15 @@
 
 import { POWER } from '../core/controlInput.js';
 
-/** Flap lever stops: up, half (take-off), down (landing). */
-const FLAP_STOP = 0.5;
+/** Flap lever stops (fractions of full travel) when no aircraft is loaded: up, half, down. */
+const DEFAULT_FLAP_STOPS = [0, 0.5, 1];
+const STOP_TOLERANCE = 1e-6;
+
+/** The next flap stop above (dir +1) or below (dir -1) the present setting, or null at the end. */
+export function nextFlapStop(stops, flaps, dir) {
+  const list = dir > 0 ? stops : [...stops].reverse();
+  return list.find((s) => (dir > 0 ? s > flaps + STOP_TOLERANCE : s < flaps - STOP_TOLERANCE)) ?? null;
+}
 
 /** Apply `action` to the controls. Returns the action name if main.js must handle it. */
 export function applyAction(action, controls, model) {
@@ -13,14 +20,14 @@ export function applyAction(action, controls, model) {
     case 'power':
       controls.powerLevel = nextPowerLevel(controls.powerLevel, model);
       return null;
-    case 'flaps':
-      controls.flaps = controls.flaps >= 1 ? 0 : controls.flaps + FLAP_STOP;
+    case 'flaps': // up → take-off → down → up
+      controls.flaps = nextFlapStop(flapStops(model), controls.flaps, 1) ?? 0;
       return null;
     case 'flapsDown':
-      controls.flaps = Math.min(1, controls.flaps + FLAP_STOP);
+      controls.flaps = nextFlapStop(flapStops(model), controls.flaps, 1) ?? controls.flaps;
       return null;
     case 'flapsUp':
-      controls.flaps = Math.max(0, controls.flaps - FLAP_STOP);
+      controls.flaps = nextFlapStop(flapStops(model), controls.flaps, -1) ?? controls.flaps;
       return null;
     case 'gear':
       controls.gearDown = !controls.gearDown;
@@ -35,6 +42,8 @@ export function applyAction(action, controls, model) {
       return action; // restart, pause, view, readout, joystickPanel, map, engineSelect, engineRun, feather, fire
   }
 }
+
+const flapStops = (model) => model?.flaps?.stops ?? DEFAULT_FLAP_STOPS;
 
 /** Next power level the aircraft has: normal → emergency (if fitted) → boost (if fitted) → normal. */
 export function nextPowerLevel(level, model) {

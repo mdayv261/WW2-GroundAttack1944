@@ -15,6 +15,7 @@ import { createFlightState, computeForces } from './flightModel.js';
 import { createControlInput, POWER } from '../core/controlInput.js';
 
 const CEILING_CLIMB = 100 * UNIT.FPM; // service ceiling definition, 100 ft/min
+const DOWNWASH_PASSES = 3; // passes to settle the tail's downwash on the wing's lift in a trim
 
 function controlsFor(setting, cooling) {
   const c = createControlInput();
@@ -62,6 +63,8 @@ function residuals(model, state, controls, V, theta, elev, weight) {
   state.vel = vec(0, 0, -V); // heading north, level
   state.omega = vec();
   controls.pitch = elev;
+  // The downwash at the tail follows the wing's lift: settle it before reading the forces.
+  for (let k = 0; k < DOWNWASH_PASSES; k += 1) state.wingCl = computeForces(model, state, controls, 0).wingCl;
   const { force, moment } = computeForces(model, state, controls, 0);
   const fWorld = rotate(state.q, force);
   if (state.out.stalled > 0.02) return { lift: 1e9, moment: 1e9, excess: 0 };
@@ -74,6 +77,44 @@ function residuals(model, state, controls, V, theta, elev, weight) {
  */
 export function levelTrim(model, V, h, mass, throttle) {
   return trimLevel(model, V, h, mass, 'combat', [], 0, true, throttle);
+}
+
+/** Bisection on x in [lo, hi] for the root of f, which changes sign across the range; `rising` if f grows with x. */
+function bisect(f, lo, hi, rising, steps = 40) {
+  for (let i = 0; i < steps; i += 1) {
+    const mid = (lo + hi) / 2;
+    if ((f(mid) < 0) === rising) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+/**
+ * The aircraft's cruise rigging condition (D46): level flight at the pitch-rigging height, either at the
+ * rigging indicated speed with the throttle that holds it level, or (a jet) at the cruise rpm and the
+ * speed that rpm holds level. Returns { V (m/s true), h, throttle }, or null if it cannot fly level there.
+ */
+export function cruiseCondition(model) {
+  const rig = model.pitchRigging;
+  const h = rig.height;
+  const mass = model.mass.reference;
+  if (model.jet && rig.rpm) {
+    const e = model.engine;
+    const throttle = (rig.rpm - e.idleRpm) / (e.maxRpm - e.idleRpm);
+    const excess = (V) => trimLevel(model, V, h, mass, 'combat', [], 0, false, throttle) ?? -1e9;
+    const V = bisect(excess, 1.3 * stallSpeed(model, mass) / Math.sqrt(atmosphere(h).density / SEA_LEVEL.density), 320, false);
+    return { V, h, throttle };
+  }
+  const V = rig.ias / Math.sqrt(atmosphere(h).density / SEA_LEVEL.density);
+  const excess = (throttle) => trimLevel(model, V, h, mass, 'combat', [], 0, false, throttle) ?? -1e9;
+  if (excess(1) < 0) return null;
+  return { V, h, throttle: bisect(excess, 0, 1, true) };
+}
+
+/** Stick position (-1..1) needed for level flight at the cruise rigging condition; 0 once rigged (D46). */
+export function cruiseTrim(model) {
+  const c = cruiseCondition(model);
+  if (!c) return null;
+  return { ...c, ...levelTrim(model, c.V, c.h, model.mass.reference, c.throttle) };
 }
 
 /** Fastest level speed (m/s true) at height h, or null. */

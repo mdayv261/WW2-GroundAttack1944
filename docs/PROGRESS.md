@@ -2,7 +2,20 @@
 
 Read this at the start of every session.
 
-## Current status: Phase 4 part A pushed and live, 30 Dec 2026, waiting for Mike's navigation test. Pilot g limits amended (D44); autopilot added (D45). Mike's Phase 2 and 3 flight tests continue alongside.
+## Current status: Phase 4 part A pushed and live, 30 Dec 2026, waiting for Mike's navigation test. Pilot g limits amended (D44); autopilot added (D45); trim and flaps in degrees, trim buttons swapped, pitch rigging and stability (D46). Mike's Phase 2 and 3 flight tests continue alongside.
+
+## Trim, flaps, rigging and stability (30 Dec 2026, D46)
+- **Joystick:** button 5 is now trim nose down (trim tab up), button 3 nose up. A saved layout is swapped automatically.
+- **F3 panel:** trim in degrees of tailplane angle (+ nose up, range ±3.9°); flaps in degrees.
+- **Flap lever:** three stops per aircraft: up, its real take-off angle, fully down (Me 262 20°/50°, Mosquito 15°/45°, P-47 20°/40°; others estimated).
+- **Rigging:** every aircraft flies level hands-off with trim 0° at cruise (350 km/h indicated at 3,000 m; Me 262 at 8,400 rpm, about 750 km/h).
+- **Stability:** lowered to a typical 10% of chord, so trim changes far less with speed: every aircraft trims hands-off from 300 to 650 km/h. The aircraft are livelier in pitch (about 1.6× the g per stick movement at high speed).
+- **Validation:** every counted row still within 10%. Tests: 1,078 pass.
+- **Test:**
+  1. Air start in the Me 262 at 3,000 m, 750 km/h, throttle to 8,400 rpm (about 96%): it should hold height with trim near 0°.
+  2. Slow to about 450 km/h: about +1° nose-up trim (button 3) holds it hands-off.
+  3. Press F (or buttons 4/6): flaps step 0° → 20° → 50°.
+  4. In any aircraft, check that high-speed pitch feels controllable; if it is too lively, lower the pitch sensitivity in the J screen and tell me.
 
 ## Autopilot added (30 Dec 2026, D45; not historical)
 - **H** (or an assignable joystick button in the J screen) switches it on or off. It holds the heading and height you had when you pressed it: rolls level first, then turns back (up to 20° of bank) and climbs or descends (up to 5 m/s, about 1,000 ft/min) to the held height.

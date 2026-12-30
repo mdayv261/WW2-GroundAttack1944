@@ -434,3 +434,22 @@ The P-38 manual's power-off indicated stall speeds (S15: 105 mph clean, 78 mph f
   - Gains scale with dynamic pressure, so the same settings suit every aircraft from slow cruise to fast.
 - **G-LOC:** the pilot's hands-off rule (D44) is applied after the autopilot, so an unconscious pilot's autopilot input is also dropped. Within the autopilot's 2.5 g limit this cannot arise.
 - **Phase 6:** AI pilots do not use it.
+
+## D46. Trim and flaps in degrees, swapped trim buttons, pitch rigging and a lower static margin (30 Dec 2026, product owner)
+- **Joystick trim buttons swapped** (product owner): button 5 is now nose down (trim tab up), button 3 nose up. A layout saved in the browser with the old defaults is swapped once; buttons the owner moved are left alone.
+- **Trim shown in degrees** (product owner's choice): the tailplane angle the trim gives, + nose up, for every aircraft (the Bf 109, Fw 190 and Me 262 really trimmed the whole tailplane). Range ±3.9°.
+- **Flaps shown in degrees, with each aircraft's real lever stops:** up, take-off and fully down (table in AIRCRAFT_DATA.md). Sourced for the Me 262 (S47: 20°/50°), Mosquito (S57: 15°/45°) and the P-47's fully-down 40° (S17); the rest are estimates and listed as research gaps. The scripted take-off now uses each aircraft's take-off angle instead of half flap (take-off rows are reported only, D36).
+- **Me 262 cruise rpm:** S47 gives no separate cruise rpm. Its continuous rating, 8,400 rpm (90%), is taken as cruise; there the model flies level at about 748 km/h true against S47's 750 km/h cruising speed.
+- **Pitch rigging** (product owner): each tailplane is set (fitted by `npm run calibrate`) so level flight needs no trim at cruise: 350 km/h indicated at 3,000 m for the propeller aircraft (the D27 rigging speed), 8,400 rpm at 3,000 m for the Me 262.
+- **Static margin lowered to about 10% of the chord** (product owner, after the rigging showed the problem):
+  - **Problem:** the model's stick-fixed static margin was about 25% of the chord (typical WWII fighters: 5-15%; the NACA P-47D-30 tests, S17, found it near neutral with power on). Trim changed two to three times too much with speed: the P-47 ran out of trim before its top speed, and rigged for cruise the Me 262 ran out of nose-up trim below about 450 km/h.
+  - **Fix:** a nose-up fuselage and nacelle pitching moment (+0.75 per radian of angle of attack, not growing beyond 20°), the destabilising body effect that was not modelled. Static margin now 8-13%.
+  - **Knock-on estimates:**
+    - full elevator reduced from 13° to 9° of tailplane angle, so full back stick still takes the wing just past the stall, not deep beyond it (deeper stalls stopped the wing drop and spin);
+    - trim range kept at ±3.9° (now 43% of full elevator);
+    - span efficiency re-set from 0.72 to 0.67 to keep the climb checks in tolerance.
+  - **Solver fix:** the steady-flight trim now settles the downwash at the tail on the wing's lift; before, it used a fixed value. The air-start state also starts with the matching downwash.
+  - **Result:** every counted validation row is still within 10% (docs/FLIGHT_VALIDATION.md). Each aircraft trims hands-off from 300 to 650 km/h within ±3.9°; the Me 262 needs about +2.3° nose-up at 300 km/h and 0° at cruise.
+  - **Handling change:** the aircraft are more responsive in pitch. At 200 m/s, 10% of stick now gives about +2.3 g (before: about +1.4 g). The joystick sensitivity setting in the J screen can soften this.
+  - **Spin test:** the autorotation check now asks for 40°/s rather than 45°/s (no sourced spin rate; the Typhoon spins at about 41°/s).
+

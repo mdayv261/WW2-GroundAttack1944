@@ -30,10 +30,10 @@ const SLIDER_MOVE = 0.05; // the slider takes over the throttle once moved this 
 // The product owner's Extreme 3D Pro in Chrome on macOS, as set in Battle of Britain's panel: stick X axis 0,
 // stick Y axis 1, twist axis 5, throttle slider axis 6 (reversed), hat axis 9. Buttons are numbered from 0
 // here, one less than the number printed on the stick (and shown in the panel). Battle of Britain's layout
-// (product owner, 29 Dec 2026): trigger 1 machine guns, thumb 2 cannon, trim nose down 3, flaps up 4, trim
-// nose up 5, flaps down 6, view 10, undercarriage 11, brakes 12. WW2-only commands: power / MW 50 on 7 and the
+// (product owner, 29 Dec 2026): trigger 1 machine guns, thumb 2 cannon, trim nose up 3, flaps up 4, trim
+// nose down 5 (trim tab up; swapped from Battle of Britain at the product owner's request, 30 Dec 2026), flaps down 6, view 10, undercarriage 11, brakes 12. WW2-only commands: power / MW 50 on 7 and the
 // P-47 dive flaps on 9; button 8 is kept free (bail-out in Battle of Britain). -1 = unassigned.
-export const MAPPING_VERSION = 1;
+export const MAPPING_VERSION = 2; // 2: trim buttons swapped (nose down on 5, nose up on 3)
 export const DEFAULT_MAPPING = {
   version: MAPPING_VERSION,
   roll: { axis: 0, invert: false, curve: 1, deadzone: DEADZONE },
@@ -42,7 +42,7 @@ export const DEFAULT_MAPPING = {
   throttle: { axis: 6, invert: true },
   hat: { axis: 9 },
   buttons: {
-    fireMg: 0, fireCannon: 1, trimDown: 2, flapsUp: 3, trimUp: 4, flapsDown: 5, power: 6, diveFlaps: 8,
+    fireMg: 0, fireCannon: 1, trimUp: 2, flapsUp: 3, trimDown: 4, flapsDown: 5, power: 6, diveFlaps: 8,
     view: 9, gear: 10, brake: 11, cooling: -1, rudderTrimLeft: -1, rudderTrimRight: -1, restart: -1,
     engineSelect: -1, engineRun: -1, feather: -1, brakeLeft: -1, brakeRight: -1, map: -1, autopilot: -1,
   },
@@ -70,6 +70,18 @@ export function hatDirection(v) {
   return ((Math.round((v + 1) * 3.5) % 8) + 8) % 8;
 }
 
+/**
+ * Version 2 swapped the trim buttons (nose down on 5, nose up on 3). A copy saved earlier with the old
+ * defaults (nose down 3, nose up 5) is swapped too; buttons the owner moved himself are left alone.
+ */
+export function migrateTrimButtons(buttons, savedVersion) {
+  if (savedVersion < 2 && buttons.trimDown === 2 && buttons.trimUp === 4) {
+    buttons.trimDown = 4;
+    buttons.trimUp = 2;
+  }
+  return buttons;
+}
+
 function loadMapping() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -81,6 +93,7 @@ function loadMapping() {
       const added = Object.entries(DEFAULT_MAPPING.buttons).filter(([key]) => !(key in (saved.buttons ?? {})))
         .map(([key, b]) => [key, taken.has(b) ? -1 : b]);
       mapping.buttons = { ...Object.fromEntries(added), ...saved.buttons };
+      migrateTrimButtons(mapping.buttons, saved.version ?? 1);
       mapping.version = MAPPING_VERSION;
       return mapping;
     }

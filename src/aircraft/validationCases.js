@@ -85,7 +85,7 @@ export const validationCases = {
         { kind: 'time', altitude: 6000, value: 7 * UNIT.MIN },
         { kind: 'ceiling', value: 11500 },
       ] },
-    { source: 'S6', label: 'Take-off on Startleistung 1.42 ata, half flaps (scripted pilot)', mass: 3200, setting: 'emergency',
+    { source: 'S6', label: 'Take-off on Startleistung 1.42 ata, take-off flaps (scripted pilot; D46)', mass: 3200, setting: 'emergency',
       points: [
         { kind: 'takeoffRun', value: 300, reportOnly: 'take-off distances depend mostly on pilot technique (flap setting, lift-off speed), which the sources do not state (D36)' },
         { kind: 'takeoff20', value: 585, reportOnly: 'take-off distances depend mostly on pilot technique (flap setting, lift-off speed), which the sources do not state (D36)' },
@@ -113,12 +113,12 @@ export const validationCases = {
       ] },
     { source: 'S2', label: 'Time to 8 km (rating not stated; climb-and-combat assumed)', mass: 4365, setting: 'combat',
       points: [{ kind: 'time', altitude: 8000, value: 13.4 * UNIT.MIN }] },
-    { source: 'S3', label: 'Take-off on concrete, Start- u. Notleistung, half flaps (scripted pilot)', mass: 4300, setting: 'emergency',
+    { source: 'S3', label: 'Take-off on concrete, Start- u. Notleistung, take-off flaps (scripted pilot; D46)', mass: 4300, setting: 'emergency',
       points: [
         { kind: 'takeoffRun', value: 430, reportOnly: 'take-off distances depend mostly on pilot technique (flap setting, lift-off speed), which the sources do not state (D36)' },
         { kind: 'takeoff20', value: 715, reportOnly: 'take-off distances depend mostly on pilot technique (flap setting, lift-off speed), which the sources do not state (D36)' },
       ] },
-    { source: 'S2', label: 'Take-off (surface not stated), half flaps (scripted pilot); S2 and S3 disagree by 20%', mass: 4365, setting: 'emergency',
+    { source: 'S2', label: 'Take-off (surface not stated), take-off flaps (scripted pilot; D46); S2 and S3 disagree by 20%', mass: 4365, setting: 'emergency',
       points: [
         { kind: 'takeoffRun', value: 350, reportOnly: 'take-off distances depend mostly on pilot technique (flap setting, lift-off speed), which the sources do not state (D36)' },
         { kind: 'takeoff20', value: 650, reportOnly: 'take-off distances depend mostly on pilot technique (flap setting, lift-off speed), which the sources do not state (D36)' },

@@ -31,6 +31,7 @@ export const p38j25 = {
     yaw: estimate(0.42, `${TWIN}, × (span + length)/2`),
   },
   tail: {
+    horizontalIncidence: calibrated(CAL.tailIncidence, 'Rigging (D46): the tailplane setting at which level flight at 350 km/h indicated, 3,000 m, needs no elevator trim'),
     verticalVolume: estimate(0.07, 'Vertical tail volume coefficient typical of twin-engine aircraft (Raymer, Aircraft Design: A Conceptual Approach, table of tail volume coefficients: 0.07, against 0.04 for single-engine aircraft); larger fins so the aircraft can be held straight on one engine'),
   },
   wing: {
@@ -38,6 +39,8 @@ export const p38j25 = {
     cd0: calibrated(CAL.cd0, 'S49: 421.5 mph at 25,800 ft, 60 in Hg, 16,597 lb'),
   },
   flaps: {
+    maxAngle: estimate(50 * UNIT.DEG, 'Fowler flaps; fully-down angle not given in S15 (positions only)'),
+    takeoffAngle: estimate(25 * UNIT.DEG, 'S15: the "maneuver" position, about half flaps, used for take-off with drop tanks; half of the estimated full angle'),
     clMaxAdd: estimate(1.0, 'Fowler flaps fully down: about twice the lift gain of a split flap'),
     clAdd: estimate(0.6, 'Fowler flaps add area as well as camber'),
   },

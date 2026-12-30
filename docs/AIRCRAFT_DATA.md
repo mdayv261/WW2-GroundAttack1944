@@ -96,6 +96,7 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | S51 | AAF Engineering Division, Memorandum Report Eng-47-1749-A, "Flight Tests on the Lockheed P-38J Airplane, AAF No. 43-28392 Using 44-1 Fuel", 5 Jul 1944 | https://www.wwiiaircraftperformance.org/p-38/p-38.html | Period flight test (summary on archive site) |
 | S52 | AAF Materiel Command, Engineering Division (Brig. Gen. F. O. Carroll), "Performance Data on Fighter Aircraft", 26 Jul 1944, with Table I (P-38J, P-47, P-51B, P-80A) | https://www.wwiiaircraftperformance.org/mustang/Performance_Data_on_Fighter_Aircraft.pdf | Period official comparison (scan on archive site). Computed for comparison at 10,000 ft density height |
 | S53 | Rolls-Royce, "Merlin 24, 25, 26, 27, 224, 225 Engines: altitude performance at 3,000 r.p.m. with 400 m.p.h. ram" (Fig. 1, TNA AVIA 6/5817) | https://www.wwiiaircraftperformance.org/mosquito/merlin25-powercurve.jpg | Engine manufacturer's chart (scan on archive site) |
+| S57 | Air Ministry, A.P. 2019E-P.N., "Mosquito FB VI Pilot's Notes", January 1950 edition: para 18 (flaps), para 40 (take-off), para 52 (limitations) | https://airpages.ru/eng/uk/mos_02.shtml (and mos_03, mos_05) | Pilot's notes (transcription on archive site; OCR errors visible, figures checked for consistency) |
 | S48 | War Thunder wiki, "Me 262 A-1a", read 29 Dec 2026 (Realistic, fully upgraded) | https://wiki.warthunder.com/unit/me-262a-1a | Game website: last resort, always `estimate` (D13) |
 
 ## Focke-Wulf Fw 190 A-8
@@ -449,13 +450,13 @@ Each number below is also in the aircraft data files with the same reason (src/a
 
 | Quantity | SI value | Original figure | Source | Confidence | Notes |
 |---|---|---|---|---|---|
-| Zero-lift drag coefficient, P-47D-30 | 0.01967 | fitted | S23 | estimate | Fitted to 430 mph at 25,400 ft, military power (calibration point) |
-| Zero-lift drag coefficient, Typhoon Mk Ib | 0.0162 | fitted | S24 | estimate | Fitted to 422 mph at 12,500 ft (calibration point). Low for the type; it depends on the estimated Sabre power curve |
-| Sabre IIA power at the F.S. full-throttle height | 1420 kW at 3350 m | fitted (1,904 hp) | S24 | estimate | Fitted to 2,740 ft/min at 14,300 ft (calibration point). The 3,350 m height is an estimate |
-| Zero-lift drag coefficient, Bf 109 G-6 | 0.02607 | fitted | S6 | estimate | Fitted to 625 km/h at 6.5 km, climb-and-combat power (calibration point) |
-| Bf 109 gondola-gun drag area | 0.0221 m² | fitted | S10 | estimate | Fitted so two underwing guns cost 7 mph at top speed |
-| Zero-lift drag coefficient, Fw 190 A-8 | 0.02355 | fitted | S3 | estimate | Fitted to 614 km/h at 5.8 km, climb-and-combat power (calibration point) |
-| Span efficiency (all) | 0.72 | estimate | ASSUMPTION | estimate | Includes the profile drag that rises with lift. The wing alone is about 0.8. Chosen once for all aircraft, so the climb checks remain independent |
+| Zero-lift drag coefficient, P-47D-30 | 0.01937 | fitted | S23 | estimate | Fitted to 430 mph at 25,400 ft, military power (calibration point) |
+| Zero-lift drag coefficient, Typhoon Mk Ib | 0.01591 | fitted | S24 | estimate | Fitted to 422 mph at 12,500 ft (calibration point). Low for the type; it depends on the estimated Sabre power curve |
+| Sabre IIA power at the F.S. full-throttle height | 1416 kW at 3350 m | fitted (1,899 hp) | S24 | estimate | Fitted to 2,740 ft/min at 14,300 ft (calibration point). The 3,350 m height is an estimate |
+| Zero-lift drag coefficient, Bf 109 G-6 | 0.02579 | fitted | S6 | estimate | Fitted to 625 km/h at 6.5 km, climb-and-combat power (calibration point) |
+| Bf 109 gondola-gun drag area | 0.022 m² | fitted | S10 | estimate | Fitted so two underwing guns cost 7 mph at top speed |
+| Zero-lift drag coefficient, Fw 190 A-8 | 0.02326 | fitted | S3 | estimate | Fitted to 614 km/h at 5.8 km, climb-and-combat power (calibration point) |
+| Span efficiency (all) | 0.67 | estimate | ASSUMPTION | estimate | Includes the profile drag that rises with lift. The wing alone is about 0.8. Chosen once for all aircraft, so the climb checks remain independent. Was 0.72 until D46 (trim solver now follows the downwash; lower static margin) |
 | Power lapse above full-throttle height, gear-driven superchargers | density^1.15 | estimate | ASSUMPTION | estimate | The supercharger needs more work as the air thins. Chosen once for all three gear-driven engines; ceilings remain independent checks |
 | Power lapse above critical height, P-47 turbocharger | density^1.0 | estimate | ASSUMPTION | estimate | Exhaust-driven turbocharger |
 | Radiator / cowl flaps open in the climb | +0.004 drag coefficient | estimate | ASSUMPTION | estimate | The German climb data state the flap setting for the climb (S43). Used for every climb, time-to-height and ceiling check |
@@ -474,15 +475,19 @@ Each number below is also in the aircraft data files with the same reason (src/a
 | Rudder trim range | ±25% of full rudder | estimate | ASSUMPTION | estimate | Pilot-adjustable rudder trim, assumed on all four except the Bf 109 (S11) |
 | Manifold pressure at idle (boost gauge) | 0.6 ata | estimate | ASSUMPTION | estimate | Display only |
 | Fixed aileron tab (rigging) | cancels the torque at 50% of sea-level combat power at 350 km/h IAS | estimate | ASSUMPTION | estimate | The aircraft flies straight at cruise; torque shows at full power and low speed (D27) |
+| Pitch rigging (tailplane setting) | P-47 +0.93°, Typhoon +0.85°, Bf 109 +0.88°, Fw 190 +0.73°, P-38 +0.25°, Mosquito +0.72°, Me 262 +1.50° | fitted | ASSUMPTION, S47 | estimate | Fitted by `npm run calibrate` so level flight needs no elevator trim at cruise: 350 km/h indicated at 3,000 m (propeller aircraft); 8,400 rpm, S47's maximum continuous, at 3,000 m (Me 262, about 748 km/h true against S47's 750 km/h cruising speed) (D46) |
+| Fuselage and nacelle pitching moment | +0.75 per radian of angle of attack (on wing area and mean chord), not growing beyond 20° | estimate | ASSUMPTION | estimate | Destabilising body moment, not otherwise modelled; brings the stick-fixed static margin to 8-13% of the chord (typical WWII fighters). The NACA P-47D-30 tests (S17) found it close to neutral with power on at 26-29% MAC (D46) |
+| Elevator power | full elevator = 9° of tailplane angle | estimate | ASSUMPTION | estimate | About 20° deflection × 0.45 effectiveness; full back stick reaches just past the stall. Was 13° until the static margin was lowered (D46) |
+| Elevator trim range | ±43% of full elevator (±3.9° of tailplane angle) | estimate | ASSUMPTION | estimate | Shown in the cockpit as degrees of tailplane angle, + nose up (D46). Covers S47's Me 262 stabiliser settings for take-off (0° to +3°) |
 
 ### Phase 3: twins and jet (D38)
 
 | Quantity | SI value | Original figure | Source | Confidence | Notes |
 |---|---|---|---|---|---|
-| Zero-lift drag coefficient, P-38J-25 | 0.03103 | fitted | S49 | estimate | Fitted to 421.5 mph at 25,800 ft, 60 in Hg (calibration point). Wikipedia gives 0.0268 for the P-38L (S25); the fit includes the slipstream over the wing |
-| Zero-lift drag coefficient, Mosquito FB VI | 0.02085 | fitted | S13 | estimate | Fitted to 368 mph at 12,000 ft, F.S. gear, +18 lb, drop tanks off |
-| Mosquito drop tanks, drag area | 0.0326 m² | fitted | S13 | estimate | Fitted to 363 mph with tanks against 368 without |
-| Me 262 jet thrust loss with speed | F/F0 = 1 - 0.531 M + 0.531 M² | fitted | S18 | estimate | Fitted to 488 mph at sea level, with the sourced drag (0.0246) |
+| Zero-lift drag coefficient, P-38J-25 | 0.03077 | fitted | S49 | estimate | Fitted to 421.5 mph at 25,800 ft, 60 in Hg (calibration point). Wikipedia gives 0.0268 for the P-38L (S25); the fit includes the slipstream over the wing |
+| Zero-lift drag coefficient, Mosquito FB VI | 0.02058 | fitted | S13 | estimate | Fitted to 368 mph at 12,000 ft, F.S. gear, +18 lb, drop tanks off |
+| Mosquito drop tanks, drag area | 0.0322 m² | fitted | S13 | estimate | Fitted to 363 mph with tanks against 368 without |
+| Me 262 jet thrust loss with speed | F/F0 = 1 - 0.507 M + 0.507 M² | fitted | S18 | estimate | Fitted to 488 mph at sea level, with the sourced drag (0.0246) |
 | Merlin 25 power at +9 lb, 2,850 rpm | 0.72 × the +18 lb power where boost is held; 0.95 × the full-throttle lines | estimate | ASSUMPTION | estimate | Not on the chart (S53); the climb checks use this rating |
 | Engine positions | P-38 hubs ±2.4 m, 2.0 m ahead; Mosquito ±2.6 m, 1.6 m ahead; Me 262 ±2.0 m, 0.3 m ahead, 0.5 m below | estimate | ASSUMPTION | estimate | No scaled drawings found |
 | Propeller diameters | P-38 11 ft 6 in; Mosquito 12 ft 6 in | estimate | ASSUMPTION | estimate | Not in the sources read |
@@ -496,9 +501,27 @@ Each number below is also in the aircraft data files with the same reason (src/a
 | Jumo 004 handling | idle 3,000 rpm; idle to full about 13 s; compressor stall when the throttle leads the engine by 1,500 rpm below 7,000 rpm; lowest stable rpm 1,800 at sea level to 6,000 at 11 km; turbine burns out after 3 s above 750 °C | estimate | ASSUMPTION | estimate | Shaped on S47's rules (7,000 rpm, 4 km relight, 650 °C limit); the numbers are estimates |
 | Jumo 004 fuel use | 1.5 lb per lb of thrust per hour | estimate | ASSUMPTION | estimate | From S47's 45-50 minutes low down on full tanks |
 
+### Flap angles (D46)
+
+The flap lever has three stops: up, the aircraft's take-off angle, and fully down. Flap lift scales with the share of full travel.
+
+| Aircraft | Fully down | Take-off | Source | Confidence | Notes |
+|---|---|---|---|---|---|
+| P-47D-30 | 40° | 20° | S17 (fully down, read from Fig. 18); take-off estimate | medium / estimate | Blow-up flaps: they close as speed rises above about 145 mph (S17). Take-off setting not found; half travel |
+| Typhoon Mk Ib | 60° | 20° | ASSUMPTION | estimate | No figure found in an allowed source; typical split flap |
+| P-38J-25 | 50° | 25° | S15 (positions only); ASSUMPTION | estimate | S15 names the "maneuver" position, about half flaps, used for take-off with drop tanks; no angles given |
+| Mosquito FB VI | 45° | 15° | S57 | medium | "The maximum flap angle is 45° although the gauge is marked up to 70°"; take-off "flaps up or 15° down" |
+| Bf 109 G-6 | 40° | 20° | ASSUMPTION | estimate | Not found in an allowed source; S11 says only that the position is shown by lines painted on the flap |
+| Fw 190 A-8 | 60° | 10° | ASSUMPTION | estimate | Not found in an allowed source; electrically set to three positions |
+| Me 262 A-1a | 50° | 20° | S47 | medium | Gradations 0-50° marked on the flap; 20° for take-off |
+
 ## Open research gaps
 
 Since D12 (Wikipedia allowed where other sources are lacking), every aircraft has the figures Phase 1 and Phase 3 need to start validation. The remaining gaps:
+
+**Flap angles (D46):** period figures still needed for the Typhoon, P-38J, Bf 109 G and Fw 190 A (fully down and take-off), and the P-47's take-off setting. Leads: the Bf 109 G-2/G-4/G-6 Bedienungsvorschrift (June 1943) and the US evaluation of the Fw 190 A-4 (PTR-1107), both on wwiiaircraftperformance.org; the Typhoon pilot's notes (A.P. 2804).
+
+**Me 262 stabiliser trim range:** S47 gives settings (0° to +3° for take-off) but not the full range.
 
 **Typhoon Mk Ib:**
 - the Sabre IIA power against height, needed to replace the fitted and estimated curve;

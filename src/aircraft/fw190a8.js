@@ -26,6 +26,13 @@ export const fw190a8 = {
     clMax: estimate(1.45, 'NACA 230-series wing with fuselage, clean; no sourced clean stall speed'),
     cd0: calibrated(CAL.cd0, 'S3: 614 km/h at 5.8 km, climb-and-combat power, 4300 kg'),
   },
+  tail: {
+    horizontalIncidence: calibrated(CAL.tailIncidence, 'Rigging (D46): the tailplane setting at which level flight at 350 km/h indicated, 3,000 m, needs no elevator trim'),
+  },
+  flaps: {
+    maxAngle: estimate(60 * UNIT.DEG, 'Not found in an allowed source; typical split-type landing flap angle. Electrically set to three positions (up, take-off, landing)'),
+    takeoffAngle: estimate(10 * UNIT.DEG, 'Not found in an allowed source; a small take-off setting, as on electrically set flaps of the period'),
+  },
   engine: {
     name: 'BMW 801 D-2',
     reduction: estimate(0.54, 'Propeller to crankshaft speed ratio; not found'),

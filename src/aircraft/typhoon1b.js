@@ -27,6 +27,13 @@ export const typhoon1b = {
     clMax: estimate(1.45, 'Thick NACA 22-series wing, clean; checked against S24\'s 88 mph stall'),
     cd0: calibrated(CAL.cd0, 'S24: 422 mph at 12,500 ft, Sabre IIA, 11,400 lb'),
   },
+  tail: {
+    horizontalIncidence: calibrated(CAL.tailIncidence, 'Rigging (D46): the tailplane setting at which level flight at 350 km/h indicated, 3,000 m, needs no elevator trim'),
+  },
+  flaps: {
+    maxAngle: estimate(60 * UNIT.DEG, 'Split flaps; no Typhoon figure found in an allowed source. Typical fully-down angle of a split landing flap'),
+    takeoffAngle: estimate(20 * UNIT.DEG, 'Take-off flap setting not found in an allowed source; a third of travel'),
+  },
   engine: {
     name: 'Napier Sabre IIA',
     reduction: estimate(0.274, 'Sabre II production reduction gear 0.274:1 (S32 lists it for the Sabre II)'),

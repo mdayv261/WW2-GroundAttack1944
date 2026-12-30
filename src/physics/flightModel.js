@@ -25,6 +25,8 @@ const SLAT_TIME = 0.5;
 const SLAT_CLOSE = 0.85;
 /** The undercarriage stays locked down until the wheels have been off the ground this long (s). */
 const WEIGHT_ON_WHEELS_DELAY = 1;
+const MAX_BODY_ALPHA = 0.35; // rad: the fuselage's nose-up moment stops growing beyond about 20° (separated flow)
+const INITIAL_GROUND_CL = 0.3; // wing lift coefficient assumed for the downwash before the first step on the ground
 
 /**
  * New flight state. options: { altitude (m), speed (m/s true), heading (rad), pitch, bank, mass (kg),
@@ -61,7 +63,10 @@ export function createFlightState(model, options = {}) {
     crashReason: null,
     engines,
     engine: engines[0], // the first (or only) engine, for single-engine displays
-    wingCl: 0.3, // last wing lift coefficient, for downwash at the tail
+    // Last wing lift coefficient, for downwash at the tail: in the air, the 1 g value at the start speed, so an
+    // air start begins in balance; on the ground, a typical small value.
+    wingCl: onGround ? INITIAL_GROUND_CL : clamp((options.mass ?? model.mass.reference) * G0
+      / (0.5 * atmosphere(altitude).density * speed * speed * model.wingArea), -1, 1.5),
     structure: { overstressCount: 0, overstressed: false, broken: false, maxG: 1, minG: 1 },
     pilot: createPilot(), // vision grey and red 0..1, and consciousness (pilot.js)
     crashed: false,
@@ -133,7 +138,11 @@ export function computeForces(model, state, controls, dt = 0) {
   const dragArea = cdParasite * model.wingArea + storeLoad(model, state);
   if (speed > 0.5) force = add(force, scale(vBody, (-qDyn * dragArea) / speed));
   // Compressibility tuck: nose-down pitching moment above the critical Mach number.
-  moment = add(moment, vec(0, 0, comp.cm * qDyn * model.wingArea * model.chord));
+  // Fuselage and nacelles: a nose-up moment growing with the angle of attack (Munk moment), which
+  // lowers the static stability that the wing and tail alone would give (D46).
+  const bodyAlpha = clamp(Math.atan2(-vBody.y, vBody.x), -MAX_BODY_ALPHA, MAX_BODY_ALPHA);
+  const cmBody = model.fuselagePitch * bodyAlpha;
+  moment = add(moment, vec(0, 0, (comp.cm + cmBody) * qDyn * model.wingArea * model.chord));
 
   // Wheels and crash points near the ground.
   let ground = null;

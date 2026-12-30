@@ -31,6 +31,7 @@ export const me262a1a = {
     yaw: estimate(0.42, 'Typical value with engines out on the wing (Roskam), × (span + length)/2'),
   },
   tail: {
+    horizontalIncidence: calibrated(CAL.tailIncidence, 'Rigging (D46): the tailplane setting at which level flight at 8,400 rpm (S47 maximum continuous), 3,000 m, needs no elevator trim'),
     verticalVolume: estimate(0.07, 'Vertical tail volume coefficient typical of twin-engine aircraft and jet fighters (Raymer, Aircraft Design: A Conceptual Approach, table of tail volume coefficients: 0.07, against 0.04 for single-engine aircraft); larger fins so the aircraft can be held straight on one engine'),
   },
   wing: {
@@ -42,10 +43,15 @@ export const me262a1a = {
     openCl: sourced(0.66, 'S47', 'Opening at 300 km/h in a glide (S47) at the 6,474 kg normal weight: wing lift coefficient 0.66. The same lift coefficient gives S47\'s 450 km/h in a turn at about 2.2 g'),
   },
   flaps: {
+    maxAngle: sourced(50 * UNIT.DEG, 'S47', 'Flap gradations 0-50° marked on the flap'),
+    takeoffAngle: sourced(20 * UNIT.DEG, 'S47', '"the 20 degree position used for take-off"'),
     clMaxAdd: estimate(0.3, 'Inboard flaps between the nacelles and the fuselage; smaller gain than a full-span flap. With the slats, gives about 195 km/h at full weight against S47\'s 202 km/h'),
     clAdd: estimate(0.25, 'Inboard flaps only'),
   },
   coolingDrag: estimate(0, 'No radiator or cowl flaps'),
+  pitchRigging: {
+    rpm: sourced(8400, 'S47', 'Maximum continuous (90%), taken as the cruise setting: S47 gives no separate cruise rpm (cruising speed 750 km/h). Level flight at this rpm at the rigging height'),
+  },
   engine: {
     type: 'jet',
     name: 'Junkers Jumo 004 B',

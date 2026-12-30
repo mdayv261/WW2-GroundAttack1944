@@ -17,6 +17,20 @@ function unitsFor(model) {
   return { speed: [UNIT.MPH, 'mph'], height: [UNIT.FT, 'ft'], climb: [UNIT.FPM, 'ft/min'], power: [UNIT.HP, 'hp'] };
 }
 
+/**
+ * Elevator trim as the tailplane angle it gives, in degrees, + nose up (D46): the trim range is a share of the
+ * full elevator, which the model expresses as an equivalent tailplane angle.
+ */
+export function trimDegrees(model, controls) {
+  return (controls.pitchTrim * model.controls.trim * model.controls.elevator) / UNIT.DEG;
+}
+
+function trimText(model, controls) {
+  const deg = trimDegrees(model, controls);
+  if (Math.abs(deg) < 0.05) return '0.0°';
+  return `${deg > 0 ? '+' : '−'}${Math.abs(deg).toFixed(1)}° ${deg > 0 ? 'nose up' : 'nose down'}`;
+}
+
 export function createDebugOverlay(element) {
   let visible = true;
   const show = (v) => { visible = v; element.style.display = v ? 'block' : 'none'; };
@@ -57,7 +71,7 @@ export function createDebugOverlay(element) {
         : `Power ${f(o.power, u.power)} (${RATING_NAMES[o.rating] ?? 'engine stopped'}) · ${o.rpm} rpm · throttle ${(controls.throttle * 100).toFixed(0)}%`,
       engineLine(model, state, controls, u, f, levers),
       `Selected: ${POWER_NAMES[controls.powerLevel]}${left !== null ? ` · ${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')} left` : ''}`,
-      `Trim ${(controls.pitchTrim * 100).toFixed(0)}% · Flaps ${(state.flaps * 100).toFixed(0)}% · Gear ${state.gearPos >= 1 ? 'down' : state.gearPos <= 0 ? 'up' : `moving ${(state.gearPos * 100).toFixed(0)}%`}${model.compressibility.hasDiveFlaps ? ` · Dive flaps ${controls.diveFlaps ? 'OUT' : 'in'}` : ''} · Cooling ${controls.coolingFlaps ? 'open' : 'closed'}`,
+      `Trim ${trimText(model, controls)} · Flaps ${Math.round(state.flaps * model.flaps.maxAngle / UNIT.DEG)}° · Gear ${state.gearPos >= 1 ? 'down' : state.gearPos <= 0 ? 'up' : `moving ${(state.gearPos * 100).toFixed(0)}%`}${model.compressibility.hasDiveFlaps ? ` · Dive flaps ${controls.diveFlaps ? 'OUT' : 'in'}` : ''} · Cooling ${controls.coolingFlaps ? 'open' : 'closed'}`,
       `Mass ${state.mass.toFixed(0)} kg`,
     ].filter((line) => line !== null);
     if (model.slats && state.slats > 0.5) lines.push('Slats out');

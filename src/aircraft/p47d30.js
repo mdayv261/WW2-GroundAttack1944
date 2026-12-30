@@ -27,6 +27,13 @@ export const p47d30 = {
     clMax: estimate(1.4, 'No sourced stall speed for the P-47; typical clean maximum lift of a 1940s fighter wing. Gives about 111 mph clean at 13,230 lb; accepted by the product owner (D30)'),
     cd0: calibrated(CAL.cd0, 'S23: 430 mph at 25,400 ft, military power, 13,230 lb'),
   },
+  tail: {
+    horizontalIncidence: calibrated(CAL.tailIncidence, 'Rigging (D46): the tailplane setting at which level flight at 350 km/h indicated, 3,000 m, needs no elevator trim'),
+  },
+  flaps: {
+    maxAngle: sourced(40 * UNIT.DEG, 'S17', 'Landing flaps about 40° fully down, read from Fig. 18 (approach condition); blow-up flaps that close as speed rises above about 145 mph'),
+    takeoffAngle: estimate(20 * UNIT.DEG, 'Take-off flap setting not found; half travel, the usual intermediate setting'),
+  },
   engine: {
     name: 'Pratt & Whitney R-2800-59',
     reduction: estimate(0.45, 'Propeller to crankshaft speed ratio; not found'),

@@ -4,7 +4,8 @@
 //   fsPower      Typhoon Sabre power at the F.S. full-throttle height, to a climb rate;
 //   speedLoss    Me 262 jet thrust loss with forward speed, to the sea-level top speed;
 //   dropTankDragArea  Mosquito drop tanks, to the speed difference with and without them;
-// plus the Bf 109 gondola drag area, so two underwing guns cost 7 mph at top speed (S10).
+// plus the Bf 109 gondola drag area, so two underwing guns cost 7 mph at top speed (S10), and
+//   tailIncidence  each tailplane's rigging, so level cruise needs no elevator trim (D46).
 // Values that affect each other are fitted in turn, three rounds. Run: npm run calibrate.
 
 import { writeFileSync } from 'node:fs';
@@ -13,7 +14,7 @@ import { AIRCRAFT } from '../src/aircraft/index.js';
 import { CALIBRATION } from '../src/aircraft/calibration.js';
 import { validationCases } from '../src/aircraft/validationCases.js';
 import { buildModel } from '../src/physics/aircraftModel.js';
-import { levelSpeed } from '../src/physics/performance.js';
+import { levelSpeed, cruiseTrim } from '../src/physics/performance.js';
 import { modelValue } from '../src/physics/validation.js';
 import { UNIT } from '../src/core/units.js';
 
@@ -37,6 +38,7 @@ const APPLY = {
   },
   speedLoss: { set: (m, x) => { m.engine.speedLoss = x; }, lo: 0, hi: 1.5, digits: 4 },
   dropTankDragArea: { set: (m, x) => { m.stores.dropTanks.dragArea = x; }, lo: 0, hi: 1, digits: 4 },
+  tailIncidence: { set: (m, x) => { m.surfaces.tail.incidence = x; }, digits: 5 },
 };
 
 const result = structuredClone(CALIBRATION);
@@ -62,6 +64,14 @@ for (let round = 0; round < 3; round += 1) {
         const target = how.shared ? result.shared : result[id];
         target[p.calibration] = Number(solve(f, p.value, how.lo, how.hi, rising).toFixed(how.digits));
       }
+    }
+    // Pitch rigging: the tail angle the elevator supplies at cruise moves into the tailplane setting, so
+    // the elevator (and trim) read zero there. The tail's angle of attack adds incidence and elevator.
+    for (let k = 0; k < 3; k += 1) {
+      const m = modelWith(id);
+      const t = cruiseTrim(m);
+      if (!t) throw new Error(`${id}: no level flight at the rigging condition`);
+      result[id].tailIncidence = Number((m.surfaces.tail.incidence - t.elevator * m.controls.elevator).toFixed(APPLY.tailIncidence.digits));
     }
   }
 }
