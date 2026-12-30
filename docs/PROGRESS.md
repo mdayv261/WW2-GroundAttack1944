@@ -2,7 +2,22 @@
 
 Read this at the start of every session.
 
-## Current status: Phase 4 passed its exit check (Mike, 30 Dec 2026: navigated by landmarks and the M map, returned and landed). Phase 5 (weapons, damage, ground targets) being planned.
+## Current status: Phase 5 part A (weapons) built, 30 Dec 2026: guns, rockets, bombs, gunsights, loadouts, weapon view. Waiting for Mike's check and go-ahead to push; then part B (ground targets).
+
+## Phase 5 part A: weapons (30 Dec 2026, D55)
+- Guns at their real rates, ammunition and positions; rounds with drag fitted to the German firing tables; tracers; harmonised wing guns.
+- Reflector gunsight in the cockpit view.
+- Rockets (RP-3, M8) in pairs or salvo; bombs (US, British, German) with fuze choice; stores' mass and drag; jettison.
+- Loadout and bomb fuze on the test panel; ammunition and stores on the status line.
+- Weapon view (V): follows a bomb or rocket down.
+- Tests: 28 new (data traceable, firing tables, rocket speed, bomb fall, rate of fire, triggers, harmonisation, stores, Typhoon rocket speed loss).
+
+### What Mike should test (part A)
+1. Choose the P-47, loadout "6 × M8 rockets + 2 × 500 lb", air start at 1,000 m. In the cockpit view the sight shows; fire the guns (trigger) at the ground in a shallow dive: tracers converge on the sight at about 300 m and dust kicks up where they strike.
+2. T fires a pair of rockets, Shift+T the rest; Q (or button 8) drops the bombs; V to the weapon view to follow them down and see them go off.
+3. Typhoon with 2 × 1,000 lb: note how the stores slow it and how it feels lighter after release; try the long-delay fuze from low level.
+4. Fw 190: trigger fires the MG 131s, thumb button the MG 151s; the status line counts the rounds.
+5. Frame rate while firing.
 
 ## Luftwaffe runways camouflaged; taxiways and aprons (30 Dec 2026, D54)
 - No runway markings (post-war practice); the white threshold bars are gone. Concrete runways toned down with patches and painted hedge lines (moderate).

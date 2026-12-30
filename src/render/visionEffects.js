@@ -1,6 +1,6 @@
 // Screen effects of the pilot's g (D15): greying narrows the view to a tunnel and darkens to a
 // blackout; negative g washes the view red. Driven by the pilot's vision state (physics/pilot.js).
-// In the cockpit view a simple gunsight and canopy frame are drawn over the scene.
+// In the cockpit view the canopy frame is drawn over the scene (the gunsight: render/gunsight.js).
 
 export function createVisionEffects(container) {
   const tunnel = document.createElement('div');
@@ -13,16 +13,11 @@ export function createVisionEffects(container) {
   red.style.background = 'rgb(150,0,0)';
   red.style.mixBlendMode = 'multiply';
 
-  function setSight(side) {
-    // Simplified reflector sights: German Revi (circle with a broken cross), Allied ring and bead.
-    const ring = side === 'German'
-      ? '<circle cx="50" cy="50" r="30" fill="none" stroke="#ffb347" stroke-width="1.2"/><path d="M50 14v28M50 58v28M14 50h28M58 50h28" stroke="#ffb347" stroke-width="1.2"/>'
-      : '<circle cx="50" cy="50" r="32" fill="none" stroke="#ffb347" stroke-width="1.2"/><circle cx="50" cy="50" r="1.8" fill="#ffb347"/><path d="M8 50h20M72 50h20" stroke="#ffb347" stroke-width="1.2"/>';
+  function setSight() {
     // Canopy frame: windscreen posts and the arch above.
     const frame = '<path d="M17 0L20 0L27 70L24 70Z M83 0L80 0L73 70L76 70Z" fill="#20241f" opacity="0.9"/>'
       + '<path d="M18 2Q50 9 82 2" stroke="#20241f" stroke-width="1.6" fill="none" opacity="0.9"/>';
-    sight.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%">${frame}</svg>`
-      + `<svg viewBox="0 0 100 100" style="position:absolute;left:50%;top:45%;width:min(26vw,26vh);height:min(26vw,26vh);transform:translate(-50%,-50%);opacity:0.85">${ring}</svg>`;
+    sight.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%">${frame}</svg>`;
   }
 
   let sightSide = null;

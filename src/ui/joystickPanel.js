@@ -10,9 +10,10 @@ import { DEFAULT_MAPPING, CALIBRATED_AXES, SENSITIVITIES, DEADZONES, FLIGHT_AXES
 
 const FUNCTIONS = [['roll', 'Roll'], ['pitch', 'Pitch (pull back = +)'], ['yaw', 'Rudder (twist)'], ['throttle', 'Throttle slider']];
 const BUTTONS = [
-  ['fireMg', 'Machine guns (hold; Phase 5)'], ['fireCannon', 'Cannon (hold; Phase 5)'],
+  ['fireMg', 'Machine guns (hold)'], ['fireCannon', 'Cannon (hold)'],
+  ['releaseBombs', 'Release bombs (Q)'], ['fireRockets', 'Rockets: a pair (T)'], ['fireSalvo', 'Rockets: all at once (Shift+T)'], ['jettison', 'Jettison bombs and launchers (Y)'],
   ['trimUp', 'Elevator trim nose up (hold)'], ['trimDown', 'Elevator trim nose down (hold)'], ['brake', 'Brakes (hold; rudder steers them)'], ['brakeLeft', 'Left wheel brake (hold)'], ['brakeRight', 'Right wheel brake (hold)'],
-  ['flapsUp', 'Flaps up one step (Shift+F)'], ['flapsDown', 'Flaps down one step (F)'], ['gear', 'Undercarriage'], ['view', 'Change view (Phase 2 part B)'],
+  ['flapsUp', 'Flaps up one step (Shift+F)'], ['flapsDown', 'Flaps down one step (F)'], ['gear', 'Undercarriage'], ['view', 'Change view (V)'],
   ['power', 'Power: emergency / MW 50 / water injection'], ['diveFlaps', 'Dive-recovery flaps (P-47)'], ['cooling', 'Radiator / cowl flaps'],
   ['rudderTrimLeft', 'Rudder trim left (hold)'], ['rudderTrimRight', 'Rudder trim right (hold)'], ['restart', 'Restart'],
   ['engineSelect', 'Twins: select engines (both / left / right)'], ['engineRun', 'Stop or start the selected engines'], ['feather', 'Twins: feather the selected propeller'], ['map', 'Map (M)'], ['autopilot', 'Autopilot on / off (H)'],

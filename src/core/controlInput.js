@@ -25,5 +25,7 @@ export function createControlInput() {
     brakeRight: 0, // right wheel brake on its own, 0 .. 1
     diveFlaps: false, // P-47D-30 dive-recovery flaps
     coolingFlaps: 0, // radiator / cowl flaps: 0 closed (fast flight) .. 1 open (climb, taxi)
+    fireMg: false, // machine-gun trigger, held (Phase 5)
+    fireCannon: false, // cannon button, held
   };
 }

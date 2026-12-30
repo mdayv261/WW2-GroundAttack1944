@@ -14,11 +14,14 @@ export const AXIS_KEYS = {
   brake: [[], ['Space']], // wheel brakes, held (Phase 2 part B)
   brakeLeft: [[], ['KeyU']], // left wheel brake alone, held (D41)
   brakeRight: [[], ['KeyI']], // right wheel brake alone, held
+  fireMg: [[], ['Enter']], // all guns, held (Phase 5)
+  fireCannon: [[], ['Enter']],
 };
 
 /** One-shot keys held with Shift, and their actions (D48). */
 export const SHIFT_KEY_ACTIONS = {
   KeyF: 'flapsUp',
+  KeyT: 'fireSalvo',
 };
 
 /** One-shot keys and the action each one triggers (see actions.js). */
@@ -37,6 +40,9 @@ export const KEY_ACTIONS = {
   KeyM: 'map',
   KeyH: 'autopilot',
   KeyJ: 'joystickPanel',
+  KeyQ: 'releaseBombs',
+  KeyT: 'fireRockets',
+  KeyY: 'jettison',
   F2: 'joystickPanel',
   F3: 'readout',
 };
@@ -62,6 +68,10 @@ export const KEY_HELP = [
   ['N', 'feather or unfeather the selected propeller (twins)'],
   ['M', 'map of the whole area (drag, wheel to zoom, C centres on you)'],
   ['H', 'autopilot on / off: holds the present heading and height (not historical; a firm stick movement takes over)'],
+  ['Enter', 'fire all guns (hold; joystick: trigger machine guns, thumb button cannon)'],
+  ['Q', 'release bombs'],
+  ['T / Shift+T', 'fire rockets: a pair / all at once'],
+  ['Y', 'jettison bombs and rocket launchers (bombs fall unarmed)'],
   ['R', 'restart'],
   ['P', 'pause'],
   ['J / F2', 'joystick screen'],
@@ -78,7 +88,7 @@ export function createKeyboard(target = window) {
   const pressed = [];
   target.addEventListener('keydown', (e) => {
     if (isTyping(e.target)) return;
-    if (e.code.startsWith('Arrow') || e.code === 'F2' || e.code === 'F3' || e.code === 'Space') e.preventDefault();
+    if (e.code.startsWith('Arrow') || e.code === 'F2' || e.code === 'F3' || e.code === 'Space' || e.code === 'Enter') e.preventDefault();
     if (e.repeat) return;
     down.add(e.code);
     const action = (e.shiftKey && SHIFT_KEY_ACTIONS[e.code]) || KEY_ACTIONS[e.code];

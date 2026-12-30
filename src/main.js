@@ -32,6 +32,11 @@ import { createDebugOverlay } from './ui/debugOverlay.js';
 import { createTestPanel } from './ui/testPanel.js';
 import { createInstruments } from './ui/instruments.js';
 import { JoystickPanel } from './ui/joystickPanel.js';
+import { createArmament, loadStores, fireGuns, releaseBombs, fireRockets, jettison, ammunition } from './weapons/armament.js';
+import { createProjectiles, spawn, stepProjectiles } from './weapons/projectiles.js';
+import { createWeaponMeshes, createStoreMeshes } from './render/weaponMeshes.js';
+import { createGunsight } from './render/gunsight.js';
+import * as THREE from 'three';
 
 const START_THROTTLE = 0.7;
 const NOTICE_SECONDS = 4;
@@ -44,6 +49,10 @@ const instruments = createInstruments(document.getElementById('instruments'));
 const keyboard = createKeyboard();
 const rig = createCameraRig(camera, renderer.domElement);
 const vision = createVisionEffects(document.body);
+const weaponMeshes = createWeaponMeshes(scene);
+const gunsight = createGunsight(document.body);
+const WEAPON_VIEW_LINGER = 4; // s the weapon view stays on the impact point (after any fuze delay)
+const eyeVec = new THREE.Vector3();
 
 // The France map (D43): terrain streamed in 10 km tiles around the aircraft, the 1944 airfields,
 // and the 2D map. Until it loads (or if the data is missing) the aircraft flies over the flat field.
@@ -79,9 +88,10 @@ const joystick = new Joystick();
 const joystickPanel = new JoystickPanel(joystick);
 let joystickSeen = false;
 
-const sim = { model: null, state: null, controls: createControlInput(), autopilot: createAutopilot(), levers: null, mesh: null, start: null, paused: false, messageIds: [], gearWarned: false, flapEvents: 0, flapWarned: false };
+const sim = { model: null, state: null, controls: createControlInput(), autopilot: createAutopilot(), levers: null, mesh: null, start: null, paused: false, messageIds: [], gearWarned: false, flapEvents: 0, flapWarned: false,
+  arm: null, stores: null, world: createProjectiles(), events: [], followed: null };
 const SIDE = ['Left engine', 'Right engine'];
-if (import.meta.env.DEV) window.__sim = sim; // development only: lets the browser checks place the aircraft
+if (import.meta.env.DEV) { window.__sim = sim; window.__scene = scene; } // development only: lets the browser checks place the aircraft
 
 async function airStart(start) {
   sim.start = start;
@@ -112,6 +122,11 @@ async function airStart(start) {
     // Start trimmed: elevator trim set to hold level flight hands-off (within its range).
     sim.controls.pitchTrim = trim ? Math.max(-1, Math.min(1, trim.elevator / sim.model.controls.trim)) : 0;
   }
+  // Weapons (Phase 5): the chosen loadout's stores add mass and drag until released.
+  sim.arm = createArmament(sim.model, start.id, start.loadout, start.fuze);
+  loadStores(sim.arm, sim.state, sim.model);
+  sim.world = createProjectiles();
+  sim.followed = null;
   sim.levers = createTwinLevers(sim.controls, sim.model.engines.length);
   sim.messageIds = sim.state.engines.map((e) => e.messageId ?? 0);
   sim.gearWarned = false;
@@ -119,6 +134,8 @@ async function airStart(start) {
   sim.flapWarned = false;
   if (sim.mesh) scene.remove(sim.mesh);
   sim.mesh = createAircraftPlaceholder(sim.model);
+  sim.stores = createStoreMeshes(sim.arm);
+  sim.mesh.add(sim.stores.group);
   scene.add(sim.mesh);
   rig.reset();
 }
@@ -135,7 +152,22 @@ function handle(action) {
   else if (action === 'engineRun') notice(toggleRunning(sim.levers, sim.controls, sim.state.engines.map((e) => (e.jet ? e.lit || e.starting : e.running !== false))));
   else if (action === 'feather') notice(toggleFeather(sim.levers, sim.controls, sim.model));
   else if (action === 'autopilot') toggleAutopilot();
-  // 'fire' arrives with the weapons (Phase 5).
+  else if (['releaseBombs', 'fireRockets', 'fireSalvo', 'jettison'].includes(action)) weaponAction(action);
+}
+
+/** Bombs, rockets and jettison (Q, T, Shift+T, Y or their buttons). */
+function weaponAction(action) {
+  if (sim.state.crashed) return;
+  const put = (p) => spawn(sim.world, p);
+  if (action === 'releaseBombs') {
+    const n = releaseBombs(sim.arm, sim.state, put);
+    notice(n ? `${n} bomb${n > 1 ? 's' : ''} away (fuze ${sim.arm.fuzeDelay} s)` : 'No bombs left');
+  } else if (action === 'jettison') {
+    const j = jettison(sim.arm, sim.state, put);
+    notice(j.bombs || j.launchers ? `Jettisoned: ${j.bombs} bombs (unarmed)${j.launchers ? `, ${j.launchers} rocket launchers` : ''}` : 'Nothing to jettison (RP-3s go only by firing)');
+  } else if (!fireRockets(sim.arm, sim.state, put, action === 'fireSalvo')) notice('No rockets left');
+  sim.stores.refresh();
+  if (sim.arm.released.length) sim.followed = { p: sim.arm.released[0], until: Infinity };
 }
 
 /** Autopilot (H, D45): on holds the present heading and height; refused on the ground. */
@@ -190,6 +222,9 @@ const loop = createFixedStepLoop({
   step: (dt) => {
     if (!sim.state || sim.paused) return;
     step(sim.model, sim.state, autopilotControls(sim.autopilot, sim.state, sim.controls, dt), dt);
+    if (!sim.state.crashed) fireGuns(sim.arm, sim.state, { mg: sim.controls.fireMg, cannon: sim.controls.fireCannon }, dt, (p) => spawn(sim.world, p));
+    stepProjectiles(sim.world, dt, worldReady ? terrain : null);
+    sim.events.push(...sim.world.events);
   },
 });
 
@@ -217,7 +252,11 @@ function frame(nowMs) {
     sim.mesh.quaternion.set(q.x, q.y, q.z, q.w);
     sim.mesh.visible = rig.view !== 'cockpit';
     if (sim.mesh.userData.gear) sim.mesh.userData.gear.visible = sim.state.gearPos > 0.5;
-    rig.update(sim.mesh, sim.model, joy?.hat ?? null, dt);
+    rig.update(sim.mesh, sim.model, joy?.hat ?? null, dt, followedWeapon(nowMs));
+    weaponMeshes.addEvents(sim.events);
+    sim.events.length = 0;
+    weaponMeshes.update(sim.world, dt);
+    gunsight.update(camera, rig.view === 'cockpit', eyeAt(), sim.mesh.quaternion, sim.arm.sight);
     vision.update(sim.state.pilot, rig.view, sim.model.side);
     followGround(pos.x, pos.z);
     if (worldReady) { streamer.update(pos.x, pos.z); worldView.update(pos.x, pos.z); }
@@ -235,7 +274,33 @@ function frame(nowMs) {
     secondStart = nowMs;
   }
   if (nowMs > noticeUntil) noticeEl.style.display = 'none';
-  status.textContent = `${fps} frames/s · ${joy ? 'joystick' : 'keyboard (press the trigger to use the joystick)'}${sim.paused ? ' · PAUSED (P)' : ''}${sim.autopilot.on ? ` · AUTOPILOT ${autopilotText()}` : ''}`;
+  status.textContent = `${fps} frames/s · ${joy ? 'joystick' : 'keyboard (press the trigger to use the joystick)'}${sim.paused ? ' · PAUSED (P)' : ''}${sim.autopilot.on ? ` · AUTOPILOT ${autopilotText()}` : ''}${sim.arm ? ` · ${weaponText()}` : ''}`;
   requestAnimationFrame(frame);
+
+/** Rounds and stores left, for the status line. */
+function weaponText() {
+  const a = ammunition(sim.arm);
+  const parts = [];
+  if (sim.arm.guns.some((g) => g.trigger === 'mg')) parts.push(`MG ${a.mg}`);
+  if (sim.arm.guns.some((g) => g.trigger === 'cannon')) parts.push(`cannon ${a.cannon}`);
+  if (sim.arm.stations.some((s) => s.store === 'bomb')) parts.push(`bombs ${a.bombs}`);
+  if (sim.arm.stations.some((s) => s.store === 'rocket')) parts.push(`rockets ${a.rockets}`);
+  return parts.join(' · ');
+}
+
+/** The pilot's eye in the world, where the gunsight line starts. */
+function eyeAt() {
+  return eyeVec.set(sim.arm.eye.x, sim.arm.eye.y, sim.arm.eye.z).applyQuaternion(sim.mesh.quaternion).add(sim.mesh.position);
+}
+
+/** The bomb or rocket the weapon view follows: in flight, then its impact point for a few seconds. */
+function followedWeapon(nowMs) {
+  const f = sim.followed;
+  if (!f) return null;
+  if (!f.p.done) return f.p;
+  if (f.until === Infinity) f.until = nowMs + ((f.p.armed ? f.p.fuzeDelay ?? 0 : 0) + WEAPON_VIEW_LINGER) * 1000;
+  if (nowMs > f.until) { sim.followed = null; return null; }
+  return { pos: f.p.pos, vel: f.p.vel, landed: true };
+}
 }
 requestAnimationFrame(frame);

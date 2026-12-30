@@ -1,15 +1,22 @@
-// Test panel: choose an aircraft, an air start or a runway start, and the airfield (the 1944
-// airfields, src/world/airfields1944.js): the aircraft's own side's fields are listed first. An air
-// start is over the airfield at the chosen height and speed. Phase 7 replaces it with the real menus.
+// Test panel: choose an aircraft, its loadout and bomb fuze, an air start or a runway start, and the
+// airfield (the 1944 airfields, src/world/airfields1944.js): the aircraft's own side's fields are
+// listed first. An air start is over the airfield at the chosen height and speed. Phase 7 replaces it
+// with the real menus.
 
 import { KEY_HELP } from '../input/keyboard.js';
 import { UNIT } from '../core/units.js';
 import { AIRFIELDS } from '../world/airfieldFlats.js';
+import { loadoutsFor } from '../weapons/armament.js';
+import { ARMAMENT } from '../aircraft/armament.js';
+import { FUZES } from '../weapons/weaponData.js';
+import { unwrap } from '../aircraft/common.js';
 
 export function createTestPanel(element, aircraft, onStart) {
   const options = Object.entries(aircraft).map(([id, a]) => `<option value="${id}">${a.name}</option>`).join('');
   element.innerHTML = `
     <div class="row"><label>Aircraft <select id="tp-aircraft">${options}</select></label></div>
+    <div class="row"><label>Loadout <select id="tp-loadout"></select></label></div>
+    <div class="row tp-fuze"><label>Bomb fuze <select id="tp-fuze"></select></label></div>
     <div class="row"><label>Start <select id="tp-start-type">
       <option value="air">Air start</option><option value="runway">Runway</option>
     </select></label></div>
@@ -28,13 +35,22 @@ export function createTestPanel(element, aircraft, onStart) {
       AIRFIELDS.filter((g) => g.side === s).map((g) => `<option value="${g.id}">${g.name}</option>`).join('')}</optgroup>`;
     get('#tp-airfield').innerHTML = side === 'German' ? group('German') + group('Allied') : group('Allied') + group('German');
   };
+  // Loadouts of the chosen aircraft, and the bomb fuze settings of its nation.
+  const fillLoadouts = () => {
+    const id = get('#tp-aircraft').value;
+    get('#tp-loadout').innerHTML = loadoutsFor(id).map((l) => `<option value="${l.id}">${l.label}</option>`).join('');
+    const nation = ARMAMENT[id]?.nation ?? 'US';
+    const f = unwrap(FUZES[nation]);
+    const names = { instant: 'instantaneous', short: 'short delay', long: 'long delay (low level)' };
+    get('#tp-fuze').innerHTML = Object.entries(f).map(([k, s]) => `<option value="${k}"${k === 'long' ? ' selected' : ''}>${names[k]}: ${s} s</option>`).join('');
+  };
   const showAir = () => {
     for (const row of element.querySelectorAll('.tp-air')) row.style.display = get('#tp-start-type').value === 'air' ? '' : 'none';
   };
-  get('#tp-aircraft').addEventListener('change', fillAirfields);
+  get('#tp-aircraft').addEventListener('change', () => { fillAirfields(); fillLoadouts(); });
   get('#tp-start-type').addEventListener('change', showAir);
   const start = () => {
-    const base = { id: get('#tp-aircraft').value, airfield: get('#tp-airfield').value };
+    const base = { id: get('#tp-aircraft').value, airfield: get('#tp-airfield').value, loadout: get('#tp-loadout').value, fuze: get('#tp-fuze').value };
     if (get('#tp-start-type').value === 'air') {
       onStart({ ...base, altitude: Number(get('#tp-height').value), speed: Number(get('#tp-speed').value) * UNIT.KMH });
     } else onStart({ ...base, onGround: true });
@@ -42,6 +58,7 @@ export function createTestPanel(element, aircraft, onStart) {
   };
   get('#tp-start').addEventListener('click', start);
   fillAirfields();
+  fillLoadouts();
   showAir();
   return { start };
 }

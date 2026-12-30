@@ -97,6 +97,17 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | S52 | AAF Materiel Command, Engineering Division (Brig. Gen. F. O. Carroll), "Performance Data on Fighter Aircraft", 26 Jul 1944, with Table I (P-38J, P-47, P-51B, P-80A) | https://www.wwiiaircraftperformance.org/mustang/Performance_Data_on_Fighter_Aircraft.pdf | Period official comparison (scan on archive site). Computed for comparison at 10,000 ft density height |
 | S53 | Rolls-Royce, "Merlin 24, 25, 26, 27, 224, 225 Engines: altitude performance at 3,000 r.p.m. with 400 m.p.h. ram" (Fig. 1, TNA AVIA 6/5817) | https://www.wwiiaircraftperformance.org/mosquito/merlin25-powercurve.jpg | Engine manufacturer's chart (scan on archive site) |
 | S57 | Air Ministry, A.P. 2019E-P.N., "Mosquito FB VI Pilot's Notes", January 1950 edition: para 18 (flaps), para 40 (take-off), para 52 (limitations) | https://airpages.ru/eng/uk/mos_02.shtml (and mos_03, mos_05) | Pilot's notes (transcription on archive site; OCR errors visible, figures checked for consistency) |
+| S66 | Wikipedia, "MG 151 cannon": MG 151/20 specifications and Development (cites Williams 2002); revision 1382786606 | https://en.wikipedia.org/w/index.php?oldid=1382786606 | Wikipedia (D12) |
+| S67 | Wikipedia, ".303 British": Mark VII; revision 1380323250 | https://en.wikipedia.org/w/index.php?oldid=1380323250 | Wikipedia (D12) |
+| S68 | Wikipedia, "M1919 Browning machine gun": "Browning .303 Mark II"; revision 1393908356 | https://en.wikipedia.org/w/index.php?oldid=1393908356 | Wikipedia (D12) |
+| S69 | War Department, TM 9-395, "4.5\" Aircraft Rocket Materiel", 12 Sep 1944: paras 3, 4, 13 | http://www.ibiblio.org/hyperwar/USA/ref/TM/pdfs/TM9-395.pdf | Government technical manual (scan on archive site, read from the page images) |
+| S70 | Bureau of Ordnance, OP 1280 (First Revision), "Aircraft Bombs", 30 Aug 1955: sections 4.4-4.8 (AN-M57A1, AN-M64A1, AN-M65A1) | https://archive.org/details/bombs-navord-op-1280-1955 | Government manual (scan on archive.org, read from its OCR text). Post-war, describing the wartime bombs |
+| S71 | Department of the Army, TM 9-1985-1, "British Explosive Ordnance", 17 Jul 1952: pp. 29-31 (500 lb and 1,000 lb M.C.) | https://archive.org/details/tm-9-1985-1-british-explosive-ordnance-1952 | Government technical manual (scan on archive.org, read from its OCR text) |
+| S72 | Wikipedia, "Gun harmonisation" (cites AAF Manual 200-1, 30 Jan 1945); revision 1300945667 | https://en.wikipedia.org/w/index.php?oldid=1300945667 | Wikipedia (D12) |
+| S73 | Wikipedia, "Gyro gunsight": British and German developments; revision 1369309796 | https://en.wikipedia.org/w/index.php?oldid=1369309796 | Wikipedia (D12) |
+| S74 | War Thunder wiki, "Mosquito FB Mk VI", game version 2.63.0.31, read 30 Dec 2026 | https://wiki.warthunder.com/unit/mosquito_fb_mk6 | Game website, last resort (D13): estimate |
+| S75 | Wikipedia, ".50 BMG": History (armour penetration); revision 1393199982 | https://en.wikipedia.org/w/index.php?oldid=1393199982 | Wikipedia (D12) |
+| S76 | Department of the Army, TM 9-1325-200, "Bombs and Bomb Components", April 1966: 4-2 (nose fuze delays) | https://archive.org/details/TM91325200BombsAndBombComponents | Government technical manual (scan on archive.org, OCR). Post-war; fuzes of the wartime AN series |
 | S48 | War Thunder wiki, "Me 262 A-1a", read 29 Dec 2026 (Realistic, fully upgraded) | https://wiki.warthunder.com/unit/me-262a-1a | Game website: last resort, always `estimate` (D13) |
 
 ## Focke-Wulf Fw 190 A-8
@@ -439,6 +450,27 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | 13 mm (MG 131) HE tracer, mass and muzzle velocity | 0.034 kg, 750 m/s | 34 g; 750 m/s | S21 | medium | Noisy OCR. AP tracer: 38.5 g, 710 m/s |
 | SC 250 bomb, total / filling | 249 kg / 130 kg | 548 lb / 287 lb | S22 | medium | |
 | SC 500 bomb, total / filling | 500 kg / 220 kg | 500 kg / 220 kg | S22 | medium | |
+| Browning .50 M2: muzzle velocity, bullet | 884 m/s; 45.8 g | AP M2 2,900 ft/s (78 ft from muzzle); M33 ball 706.7 grain | S20, S39 | medium | TM 9-225's ballistic table is poorly legible; M33 is the post-war ball, used as the nearest weight |
+| Browning .50 M2: AP penetration | 22.2 mm at 91 m; 19 mm at 500 m | 0.875 in hardened plate at 100 yd; 0.75 in at 547 yd | S39, S75 | medium | A requirement for the AP round. S75: 1 in of rolled armour at 220 yd |
+| Hispano 20 mm: projectile, HE filling | HE/HEI 130 g, AP-T 168 g; 6-11 g filling | 130 g; 168 g; 6 to 11 g | S34 | medium | HS.404 family, not Mk II specifically. Penetration not found |
+| Browning .303 Mk II: rate; Mk VII ball | 19.2 rounds/s; 11.28 g at 744 m/s | 1,150 rounds per minute; 174 gr, 2,440 ft/s | S68, S67 | medium | |
+| MG 151/20: rate; AP penetration | 10-12.5 rounds/s; 10-12 mm at 300 m, 60° | 600-750 rpm; "10-12 mm of armor at 300 m (at 60 degrees)" | S66 | medium | |
+| MG 151/20 M-Geschoss firing table (Rechlin) | v 574 / 415 / 309 / 234 m/s and t 0.300 / 0.712 / 1.276 / 2.834 s at 200 / 400 / 600 / 1,000 m; drop 28.44 m at 1,000 m | as printed | S21 | medium | 92 g, 775 m/s. Noisy OCR. Used to fit the drag (D55) |
+| MG 151/20 Sprenggranate L'spur firing table | 117 g at 720 m/s; t 2.215 s and drop 18.68 m at 1,000 m | as printed | S21 | medium | Noisy OCR |
+| MG 131 firing tables | HE-T 34 g at 750 m/s: t 2.56 s at 1,000 m; AP-T 38.5 g at 710 m/s: t 2.791 s, drop 27.74 m at 1,000 m | as printed | S21 | medium | Noisy OCR |
+| MG 131 AP penetration | 10 / 14 / 17 mm at 60° / 75° / 90° impact, 100 m | "10-14-17 mm of armour at 60-75-90-degree impact, 100 m" | S35 | medium | |
+| MK 108 M-Geschoss firing table | v 331 / 201 m/s and t 0.982 / 3.424 s at 400 / 1,000 m; drop 44 m at 1,000 m | as printed | S21 | medium | 330 g at 500 m/s |
+| RP-3: motor burn, filling, penetration, firing | 1.6 s burn (15 °C); 60 lb SAP head 6.35 kg TNT or Amatol; 88 mm at 640 m; singly, in pairs or a salvo | 1.6 s; 14.0 lb; 3.5 in at 700 yd | S37 | medium | Which head the 88 mm applies to is not stated. Firing below 600 yd advised against |
+| M8 rocket (TM 9-395) | 18.1 kg fuzed; 0.84 m long; 259 m/s maximum, reached 21 m from the launcher; 1.95 kg cast TNT; fuze M4 with 0.015 s delay | 40 lb; 33 in; 850 ft/s at 70 ft; 4.3 lb; SQ-0.015 sec. | S69 | high | "Large inherent dispersion" limits aimed fire to much shorter than the 4,600 yd maximum range. S38: about 1 in of armour |
+| M10 rocket launcher | 3 plastic tubes 3.05 m long; 36 kg; jettisonable | 10 ft; 80 lb | S69 | high | M14 steel version 190 lb |
+| US GP bombs (OP 1280) | AN-M57A1 119.5 kg, 57.6 kg TNT, 1.21 m × 0.274 m; AN-M64A1 247.5 kg, 119.7 kg TNT, 1.50 m × 0.360 m; AN-M65A1 482.6 kg, 251.7 kg TNT, 1.77 m × 0.478 m | 263.35 lb, 127 lb, 47.8 × 10.8 in; 545.7 lb, 264 lb, 59.16 × 14.18 in; 1,064 lb, 555 lb, 69.5 × 18.8 in | S70 | medium | Replaces the War Thunder masses (S41) in the game. Post-war manual of the wartime A1 bombs |
+| US bomb nose-fuze delays | instantaneous, 0.01, 0.025 or 0.1 s | "The AN-M103A1 ... have a 0.1-second delay" | S76 | medium | Longer tail-fuze delays (4-15 s) not found |
+| British M.C. bombs (TM 9-1985-1) | 500 lb: 226.3 kg, 95.3 kg Amatol, 1.47 m (short tail) × 0.328 m; 1,000 lb: 463.1 kg, 215.5 kg Amatol, 1.84 m × 0.451 m | 499 lb, 210 lb, 57.8 × 12.9 in; 1,021 lb, 475 lb, 72.6 × 17.75 in | S71 | medium | The short No. 28 tail "is used when the bombs are dropped from fighter-bomber aircraft". The 11 s tail delay for low-level attacks not found |
+| SC 250 / SC 500 sizes | SC 250 1.64 m × 0.368 m; SC 500 2.03 m × 0.457 m | 64.5 × 14.5 in; 80 × 18 in | S22 | medium | |
+| German bomb fuze delays | El.AZ 15: 0.05 s, 1 s or 8 s; (38): 0.05, 0.2 or 5 s | "3. 8-sec. delay"; "(a) 0.05-sec. delay (b) 0.2-sec. delay (c) 5.0-sec. delay" | S22 | medium | |
+| Gun harmonisation, US fighters | 150-300 m, longer later in the war; P-47 1945: a pattern 3 m wide at 370 m, or a point at 340 m | 500, 750, 900 and 1,000 ft; 1,200 ft; 1,100 ft | S72 | medium | P-38 nose guns needed no left-right harmonisation. RAF 1944 and Luftwaffe practice not found |
+| Gyro gunsights in mid-1944 | RAF Gyro Sight Mk II in production late 1943 (US K-14); EZ 42: first three delivered July 1944 | "production examples becoming available later in the same year" | S73 | medium | Fixed reflector sights used in the game (D55). Reticle sizes of the Revi 16B, GM.2 and N-3B not found |
+| Mosquito FB VI ammunition | 150 rounds per 20 mm gun; 750 per .303 | 600 rounds (cannon); 3,000 rounds (machine guns) | S74 | estimate | Game website (D13). Totals ÷ 4. The Pilot's Notes (S57) give no figures. S57 para 29: the 20 mm on the forefinger trigger, the .303s on the thumb |
 | 21 cm spin-stabilised HE rocket (Wgr. 42 Spr., the WGr 21 round), total / filling | 109.5 kg / 10.2 kg | 241.3 lb / 22.4 lb | S22 | medium | Burn time and velocity not in that entry |
 
 ## Flight-model values: fitted and estimated (Phase 1)
@@ -535,6 +567,18 @@ Indicated airspeed; between the two points the limit falls in proportion to the 
 Since D12 (Wikipedia allowed where other sources are lacking), every aircraft has the figures Phase 1 and Phase 3 need to start validation. The remaining gaps:
 
 **Flap angles (D46):** period figures still needed for the Typhoon, P-38J, Bf 109 G and Fw 190 A (fully down and take-off), and the P-47's take-off setting. Leads: the Bf 109 G-2/G-4/G-6 Bedienungsvorschrift (June 1943) and the US evaluation of the Fw 190 A-4 (PTR-1107), both on wwiiaircraftperformance.org; the Typhoon pilot's notes (A.P. 2804).
+
+**Weapons (Phase 5 part A, D55):**
+- gunsight reticle sizes (Revi 16B, GM.2, N-3B) and which sight each aircraft had in mid-1944;
+- RAF and Luftwaffe harmonisation ranges in 1944;
+- gun positions on each aircraft;
+- .50 M2 and Hispano Mk II firing tables (drag estimated from the German rounds);
+- Hispano and MG 151/20 explosive fillings; Hispano penetration;
+- RP-3 head diameter and launching-rail length; M8 burn time (derived from S69);
+- fuze delays: US tail-fuze delays of seconds, every British delay (the 11 s tail delay);
+- Mosquito FB VI rounds per gun from a period source (S74 is a game website);
+- the Fw 190 A-8's ETC 501 bomb load;
+- belt make-up (tracer share) and gun dispersion.
 
 **Me 262 stabiliser trim range:** S47 gives settings (0° to +3° for take-off) but not the full range.
 

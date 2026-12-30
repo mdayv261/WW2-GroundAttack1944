@@ -515,3 +515,18 @@ The P-38 manual's power-off indicated stall speeds (S15: 105 mph clean, 78 mph f
 - **Done:** the white threshold bars (added in D49 without a source) are removed. Concrete runways are toned down with patches of brown, green and yellow and dark hedge lines across them every 150-300 m: moderate camouflage (product owner), so a runway still reads as one on finals. No centreline, threshold marks or cones.
 - **Taxiways and aprons (product owner; S64):** at each Luftwaffe field a 14 m concrete taxiway runs beside the runway on the pens' side, joined to it near each end, with a track into each pen, a concrete pen floor, an apron near each end (about six aircraft) and an apron before the hangars. The wheels roll on them as on concrete. Layout illustrative (A12).
 
+## D55. Phase 5 part A: guns, rockets, bombs, gunsights (30 Dec 2026)
+- **Guns** fire at their sourced rate, with sourced ammunition, from estimated positions, one representative round per gun (the belts mixed several). Rounds follow gravity and drag: one drag curve for a pointed projectile, its form factor fitted to the Rechlin firing tables (S21) for the MG 131, MG 151/20 and MK 108 (time, speed and drop within 5-10% to 1,000 m), and estimated from those fits for the .303, .50 and Hispano (no tables found). Dispersion 2 mil and one tracer in four: estimates.
+- **Harmonisation:** wing guns aim at the sight line 300 m ahead (US within S72's range; RAF and Luftwaffe not found, the same taken); nose and fuselage guns parallel to the sight line (S72 for the P-38).
+- **Gunsights:** fixed reflector sights, a ring with a dot and cross bars on the sight line (Revi 16B on the German aircraft, sourced; GM.2 and N-3B estimated). Ring 100 mil, an estimate (no reticle size found). Gyro sights came later (S73). The Phase 2 placeholder sight is removed.
+- **Rockets:** RP-3 with the 60 lb head (S37: 1.6 s burn, 230 m/s gained) on the Typhoon and Mosquito; M8 (S69: 850 ft/s reached 70 ft from the 10 ft tube) on the P-47 and P-38 (D17). Fired in pairs, outboard first, or all at once. RP-3 rails stay on (S24) and RP-3s go only by firing (S57); the M10 launchers can be jettisoned with their rockets (S69).
+- **Bombs:** US AN-M57A1/M64A1/M65A1 (S70, replacing the War Thunder masses), British 500/1,000 lb M.C. (S71), SC 250/500 (S22); they fall with drag. Fuze chosen on the test panel: instantaneous, short or long delay. US short 0.1 s (S76) and German 0.05/1/8 s (S22) sourced; the US long delay and all British delays are estimates (the 11 s delay not found). Jettisoned bombs fall unarmed.
+- **Stores** add their mass and drag until released: bombs Cd 0.3 on the body section (estimate); the Typhoon's rails and rockets fitted to S24's 15 and 38 mph speed losses (checked in a test).
+- **Deviations to note:**
+  - P-47 M8 rockets: S38 dates them "from the second half of 1944", at the edge of the period.
+  - Fw 190 A-8 SC 250: the ETC 501's load was not found.
+  - Mosquito: S57 puts the cannon on the forefinger trigger and the .303s on the thumb; the game keeps one layout for all (trigger machine guns, thumb button cannon).
+  - Mosquito rounds per gun from War Thunder (S74; D13).
+- **Controls:** Enter fires all guns; Q releases the bombs (also joystick button 8); T fires a pair of rockets, Shift+T all; Y jettisons. Rockets and jettison can be put on spare buttons in the J screen.
+- **Weapon view (V):** follows the last bomb or rocket down and watches it go off. The target view comes with the targets (Part B).
+

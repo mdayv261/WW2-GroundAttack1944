@@ -77,9 +77,9 @@ export function createFlightState(model, options = {}) {
   };
 }
 
-/** Total store mass and drag area for the stores carried. */
+/** Drag area of the stores carried: the named stores, plus weapons loads (src/weapons/armament.js). */
 function storeLoad(model, state) {
-  let dragArea = 0;
+  let dragArea = state.storeDragArea ?? 0;
   for (const name of state.stores) dragArea += model.stores[name]?.dragArea ?? 0;
   return dragArea;
 }

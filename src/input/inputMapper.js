@@ -43,6 +43,8 @@ export function updateControls(controls, model, keys, joy, dt) {
   controls.brake = keys.axis('brake') > 0 || held.has('brake') ? 1 : 0;
   controls.brakeLeft = keys.axis('brakeLeft') > 0 || held.has('brakeLeft') ? 1 : 0;
   controls.brakeRight = keys.axis('brakeRight') > 0 || held.has('brakeRight') ? 1 : 0;
+  controls.fireMg = keys.axis('fireMg') > 0 || held.has('fireMg');
+  controls.fireCannon = keys.axis('fireCannon') > 0 || held.has('fireCannon');
 
   // Held buttons (trim, fire, brake) act while held, above; only one-shot buttons become actions.
   const actions = [...keys.takeActions(), ...(joy?.pressedNow ?? []).filter((a) => !HELD_BUTTONS.has(a))];

@@ -1,16 +1,19 @@
-// Views: cockpit (pilot's eye, looks around with the hat), chase (behind the aircraft) and free look
-// (orbits the aircraft: hat or mouse drag). The thumb button (2) or V changes view. Target and
-// weapon-release views arrive with the weapons (Phase 5).
+// Views: cockpit (pilot's eye, looks around with the hat), chase (behind the aircraft), free look
+// (orbits the aircraft: hat or mouse drag) and weapon (follows the last bomb or rocket released down
+// to the ground; Phase 5). Button 10 or V changes view. The target view comes with the targets.
 
 import * as THREE from 'three';
 import { createChaseCamera } from './chaseCamera.js';
+import { EYE } from '../weapons/armament.js';
 
-export const VIEWS = ['cockpit', 'chase', 'free'];
+export const VIEWS = ['cockpit', 'chase', 'free', 'weapon'];
 
 /** Display choices for the views (not physical data). */
 const LOOK = {
-  eyeAboveCg: 0.75, // m, pilot's eye above the centre of gravity
-  eyeBehindCg: 0.05, // fraction of fuselage length the eye sits behind the centre of gravity
+  eyeAboveCg: EYE.aboveCg, // m, pilot's eye above the centre of gravity (also the gunsight's eye)
+  eyeBehindCg: EYE.behindCgFraction, // fraction of fuselage length the eye sits behind the centre of gravity
+  weaponBack: 30, weaponUp: 8, // m behind and above a falling bomb or rocket
+  impactBack: 180, impactUp: 70, // m back from where it struck, to watch it go off
   hatYaw: Math.PI / 2, // hat left / right: look 90° to the side
   hatBack: (160 * Math.PI) / 180, // hat down: look back over the shoulder
   hatUp: (40 * Math.PI) / 180, // hat up: look up
@@ -58,9 +61,21 @@ export function createCameraRig(camera, domElement) {
     set(name) { if (VIEWS.includes(name)) view = name; },
     /** A new flight: the chase camera jumps straight to its place behind the aircraft. */
     reset() { chase.reset(); },
-    /** aircraft: the Object3D at the aircraft's position and orientation; model: for its length. */
-    update(aircraft, model, hat, dt) {
-      if (view === 'chase') return chase.update(aircraft, dt);
+    /**
+     * aircraft: the Object3D at the aircraft's position and orientation; model: for its length;
+     * weapon: { pos, vel } of the bomb or rocket to follow in the weapon view (else it acts as chase).
+     */
+    update(aircraft, model, hat, dt, weapon = null) {
+      if (view === 'weapon' && weapon) {
+        const v = tmpV.set(weapon.vel.x, 0, weapon.vel.z);
+        if (v.lengthSq() < 1) v.set(1, 0, 0);
+        v.normalize().multiplyScalar(-(weapon.landed ? LOOK.impactBack : LOOK.weaponBack));
+        camera.position.set(weapon.pos.x + v.x, weapon.pos.y + (weapon.landed ? LOOK.impactUp : LOOK.weaponUp), weapon.pos.z + v.z);
+        camera.up.set(0, 1, 0);
+        camera.lookAt(weapon.pos.x, weapon.pos.y, weapon.pos.z);
+        return undefined;
+      }
+      if (view === 'chase' || view === 'weapon') return chase.update(aircraft, dt);
       if (view === 'cockpit') {
         const want = hatLook(hat);
         const k = Math.min(1, LOOK.lookRate * dt);
