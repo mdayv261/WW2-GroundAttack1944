@@ -502,3 +502,11 @@ The P-38 manual's power-off indicated stall speeds (S15: 105 mph clean, 78 mph f
 - **Railways:** no tree (forest, bocage field-edge or roadside avenue) stands within 10 m of a railway's centre line, so no crown breaks the line: a cleared corridor about 20 m wide through woods (A17). Worked out once per tile when its near detail is built; no frame-rate cost.
 - **Hedgerows removed:** the bocage hedge boxes are no longer drawn. The small bocage fields stay shaded on the ground, and the trees that stood in the hedges stay as scattered field-edge trees (product owner: keep the scattered trees). The 3.5 m hedge height (S60) is no longer used and was taken out of `countryside1944.js`. A10 updated.
 
+## D53. Trees cleared around the airfields; runway surfaces, lengths and headings checked (30 Dec 2026, product owner)
+- **Trees:** none within 500 m of any point of a runway (product owner), forest, field-edge or roadside; forest ground there drawn as farmland (A18). Houses are not removed.
+- **Surfaces checked against the airfield articles (S55):**
+  - Luftwaffe: concrete confirmed at Juvincourt, Cormeilles, Laon-Athies, Laon-Couvron (Luftwaffe-built), Dreux and Évreux (1930s); a hard runway implied at Chartres, Villacoublay and Châteaudun (asphalt repairs, concrete at liberation). Concrete kept as an estimate at the six with no source. Melun's 1944 runway surface is not stated.
+  - Allied landing grounds were not plain grass but laid tracks. Now drawn by type: square mesh track (B-2, B-3, A-1, A-9; the other RAF fields as an estimate), prefabricated hessian surfacing (A-12) and pierced steel planking (A-13). The wheels still roll as on firm grass (unchanged).
+- **Lengths and headings from the articles** replace estimates: Juvincourt, Laon-Athies, Laon-Couvron, Chartres, Villacoublay, Dreux, B-2, A-1, A-9, A-12, A-13 (several were taken east-west, or from a modern runway that is not the wartime one). Runway numbers are converted with the 1944 magnetic declination, about 9° W (S63, an estimate). Where a field had several runways, the first listed is used.
+- **Changes from before:** Dreux heading 20° → 11° (the runway number is magnetic); Villacoublay length 1,600 → 1,212 m; A-9 5,000 → 4,000 ft; B-2 3,600 → 5,000 ft.
+

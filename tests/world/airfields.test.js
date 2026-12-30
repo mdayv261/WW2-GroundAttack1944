@@ -5,7 +5,10 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { AIRFIELDS_1944 } from '../../src/world/airfields1944.js';
-import { AIRFIELDS, airfieldFlat, runwayLocal, runwayStart } from '../../src/world/airfieldFlats.js';
+import { AIRFIELDS, airfieldFlat, runwayLocal, runwayStart, nearRunway, clearOfRunways, FLAT } from '../../src/world/airfieldFlats.js';
+import { drawnCover } from '../../src/render/terrainMesh.js';
+import { COVER, COVER_N, COVER_STEP } from '../../src/world/tileFormat.js';
+import { tileOf, tileBounds } from '../../src/world/geo.js';
 import { walk } from '../../src/aircraft/common.js';
 import { createTerrain } from '../../src/world/terrain.js';
 import { AIRCRAFT } from '../../src/aircraft/index.js';
@@ -45,7 +48,7 @@ describe('runways on the terrain', () => {
     const p = runwayLocal(g, s.x, s.z);
     expect(Math.abs(p.across)).toBeLessThan(1e-6);
     expect(p.along).toBeCloseTo(-(g.length / 2 - 60), 6);
-    expect(s.heading).toBeCloseTo((20 * Math.PI) / 180, 9);
+    expect(s.heading).toBeCloseTo((11 * Math.PI) / 180, 9); // 02/20: 20° magnetic, 9° W declination (S63)
   });
   it('the flat is level at the field height, paved on the runway and grass beside it', () => {
     const terrain = createTerrain();
@@ -103,3 +106,60 @@ describe('2D map', () => {
     expect(z).toBeCloseTo(7000, 9);
   });
 });
+
+describe('runway surfaces (D53)', () => {
+  it('Luftwaffe runways are concrete; every landing ground has a laid track', () => {
+    for (const g of AIRFIELDS) {
+      if (g.side === 'German') { expect(g.surface).toBe('paved'); expect(g.track).toBeUndefined(); }
+      else { expect(g.surface).toBe('grass'); expect(['smt', 'phs', 'psp']).toContain(g.track); }
+    }
+  });
+  it('tracks from the airfield articles: square mesh at B-2, B-3, A-1, A-9; hessian at A-12; steel planking at A-13', () => {
+    const data = Object.fromEntries(AIRFIELDS_1944.map((a) => [a.id, a]));
+    for (const id of ['B-2', 'B-3', 'A-1', 'A-9']) expect(data[id].track).toMatchObject({ value: 'smt', kind: 'sourced' });
+    expect(data['A-12'].track).toMatchObject({ value: 'phs', kind: 'sourced' });
+    expect(data['A-13'].track).toMatchObject({ value: 'psp', kind: 'sourced' });
+    expect(data['B-5'].track.kind).toBe('estimate');
+  });
+  it('runway numbers become true headings with the 1944 declination (about 9° W, S63)', () => {
+    const h = Object.fromEntries(AIRFIELDS.map((g) => [g.id, g.heading]));
+    expect(h.juvincourt).toBe(161); // 17/35
+    expect(h['A-13']).toBe(111); // 12/30
+    expect(h['B-2']).toBe(61); // 07/25
+  });
+});
+
+describe('no trees near the runways (D53)', () => {
+  const g = AIRFIELDS.find((a) => a.id === 'chartres');
+  const at = (along, across) => ({ x: g.x + g.dir.x * along - g.dir.z * across, z: g.z + g.dir.z * along + g.dir.x * across });
+  it('500 m beside the runway and beyond its ends', () => {
+    expect(FLAT.treeClearance).toBe(500);
+    const near = [at(0, 450), at(0, -450), at(g.length / 2 + 450, 0), at(-g.length / 2 - 300, 300)];
+    const far = [at(0, 560), at(g.length / 2 + 560, 0), at(-g.length / 2 - 400, 400)];
+    for (const p of near) expect(nearRunway(g, p.x, p.z, 500)).toBe(true);
+    for (const p of far) expect(nearRunway(g, p.x, p.z, 500)).toBe(false);
+    const clear = clearOfRunways({ minX: g.x - 5000, maxX: g.x + 5000, minZ: g.z - 5000, maxZ: g.z + 5000 });
+    expect(clear(at(0, 450).x, at(0, 450).z)).toBe(false);
+    expect(clear(at(0, 600).x, at(0, 600).z)).toBe(true);
+    expect(clearOfRunways({ minX: 1e7, maxX: 1e7 + 10, minZ: 0, maxZ: 10 })(1e7, 5)).toBe(true);
+  });
+  it('forest ground within 500 m of a runway is drawn as farmland, forest further out kept', () => {
+    for (const id of ['chartres', 'A-13', 'juvincourt']) {
+      const a = AIRFIELDS.find((x) => x.id === id);
+      const t = tileOf(a.x, a.z);
+      const box = tileBounds(t.i, t.j);
+      const tile = { ...t, cover: new Uint8Array(COVER_N * COVER_N).fill(COVER.FOREST), features: {} };
+      const cover = drawnCover({ cover: () => COVER.FOREST }, tile);
+      let forestKept = 0;
+      for (let r = 0; r < COVER_N; r += 1) for (let c = 0; c < COVER_N; c += 1) {
+        const x = box.minX + (c + 0.5) * COVER_STEP;
+        const z = box.minZ + (r + 0.5) * COVER_STEP;
+        const forest = cover[r * COVER_N + c] === COVER.FOREST;
+        if (nearRunway(a, x, z, 500)) expect(forest, `${id} cell ${c},${r}`).toBe(false);
+        else if (forest) forestKept += 1;
+      }
+      expect(forestKept).toBeGreaterThan(1000);
+    }
+  });
+});
+

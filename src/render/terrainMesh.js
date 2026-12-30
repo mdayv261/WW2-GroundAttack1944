@@ -2,7 +2,7 @@
 // cover with the 1944 field patchwork (groundMaterial.js), rivers, railways and roads as ribbons laid
 // on the ground, churches, and towns as simple blocks. Tiles next to the aircraft's own also get the
 // near detail: houses instead of blocks, trees on the 1944 forest and along bocage field edges, road
-// avenues and minor roads, with no tree on a railway (D52),
+// avenues and minor roads, with no tree on a railway (D52) or near a runway (D53),
 // built one tile per frame and shown by distance in 2.5 km sub-blocks. A coarse mesh of the whole
 // area (1 km) lies under the tiles out to the horizon.
 // Reads the terrain (src/world/terrain.js); never changes it.
@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { tileBounds, tileOf, toLatLon } from '../world/geo.js';
 import { COVER, COVER_N, COVER_STEP } from '../world/tileFormat.js';
 import { keepForest, inBocage } from '../world/countryside1944.js';
+import { clearOfRunways } from '../world/airfieldFlats.js';
 import { createGroundMaterial } from './groundMaterial.js';
 import { townCells, houseMeshes, blockMesh, churchMeshes, stationMeshes } from './townMeshes.js';
 import { treeMesh, fieldEdgeTreeMesh, roadTreeSpots, roadTreeMesh, railClear } from './countrysideMeshes.js';
@@ -34,9 +35,13 @@ const LOOK = {
   treeRange: 7000,
 };
 
-/** The 1944 land cover to draw: today's forest thinned (countryside1944.js); everything else as mapped. */
+/**
+ * The 1944 land cover to draw: today's forest thinned (countryside1944.js) and cleared around the
+ * airfields' runways (D53), drawn as farmland; everything else as mapped.
+ */
 export function drawnCover(terrain, tile) {
   const box = tileBounds(tile.i, tile.j);
+  const clear = clearOfRunways(box);
   const isForest = (c, r) => {
     if (c >= 0 && r >= 0 && c < COVER_N && r < COVER_N) return tile.cover[r * COVER_N + c] === COVER.FOREST;
     return terrain.cover(box.minX + (c + 0.5) * COVER_STEP, box.minZ + (r + 0.5) * COVER_STEP) === COVER.FOREST;
@@ -44,7 +49,9 @@ export function drawnCover(terrain, tile) {
   const out = Uint8Array.from(tile.cover);
   for (let r = 0; r < COVER_N; r += 1) for (let c = 0; c < COVER_N; c += 1) {
     const k = r * COVER_N + c;
-    if (out[k] === COVER.FOREST && !keepForest(isForest, c, r, tile.i * COVER_N + c, tile.j * COVER_N + r)) out[k] = COVER.FIELD;
+    if (out[k] !== COVER.FOREST) continue;
+    const kept = keepForest(isForest, c, r, tile.i * COVER_N + c, tile.j * COVER_N + r);
+    if (!kept || !clear(box.minX + (c + 0.5) * COVER_STEP, box.minZ + (r + 0.5) * COVER_STEP)) out[k] = COVER.FIELD;
   }
   return out;
 }
@@ -179,7 +186,10 @@ function buildDetail(terrain, rec) {
     return inBocage(ll.lat, ll.lon);
   };
   // Roadside avenues: placed for the whole tile, then shared out to the sub-blocks.
-  const clear = railClear(tile);
+  // No tree on a railway (D52) or within 500 m of a runway (D53).
+  const offRail = railClear(tile);
+  const offRunway = clearOfRunways(box);
+  const clear = (x, z) => offRail(x, z) && offRunway(x, z);
   const roadSpots = rec.subs.map(() => []);
   for (const p of roadTreeSpots(tile, drawCover, (kind) => LOOK.road[kind][0] / 2, clear)) {
     const c = Math.min(COVER_N - 1, Math.floor((p.x - box.minX) / COVER_STEP));

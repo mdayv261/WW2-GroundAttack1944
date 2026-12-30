@@ -4,6 +4,12 @@ Read this at the start of every session.
 
 ## Current status: Phase 4 part B built, 30 Dec 2026: churches, landmarks, towns with houses, 1944 forests and fields, the bocage, airfield buildings, haze. Waiting for Mike's go-ahead to push, then the Phase 4 exit check.
 
+## Airfields: trees cleared, runway surfaces checked (30 Dec 2026, D53)
+- No tree within 500 m of any runway; forest ground there now farmland.
+- Luftwaffe runways concrete (9 confirmed or implied, 7 estimated). Landing grounds drawn as square mesh (green grid), hessian (A-12, dark brown) or steel planking (A-13, grey).
+- Runway lengths and headings from the airfield articles at 11 fields.
+- To check: runway starts at Juvincourt, Chartres, A-12 Lignerolles and A-13 Tour-en-Bessin; trees cleared and the runway look.
+
 ## Trees off the railways, hedgerows removed (30 Dec 2026, D52)
 - No tree within 10 m of a railway, so lines through woods run in a clear strip.
 - Bocage hedgerows gone: shaded small fields with scattered trees along their edges.

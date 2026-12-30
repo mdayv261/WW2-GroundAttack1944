@@ -10,6 +10,7 @@ import { AIRFIELDS_1944 } from './airfields1944.js';
 export const FLAT = Object.freeze({
   endMargin: 250, // m of level grass beyond each runway end
   sideMargin: 150, // m of level grass either side of the runway (taxiways, dispersals)
+  treeClearance: 500, // m from any point of a runway's centre line kept clear of trees (product owner, D53)
 });
 const RAD = Math.PI / 180;
 
@@ -26,6 +27,26 @@ export function runwayLocal(g, x, z) {
   const dx = x - g.x;
   const dz = z - g.z;
   return { along: dx * g.dir.x + dz * g.dir.z, across: dx * -g.dir.z + dz * g.dir.x };
+}
+
+/** Whether game point (x, z) lies within `dist` m of any point of the runway's centre line. */
+export function nearRunway(g, x, z, dist) {
+  const p = runwayLocal(g, x, z);
+  const along = Math.max(0, Math.abs(p.along) - g.length / 2);
+  return Math.hypot(along, p.across) < dist;
+}
+
+/**
+ * A test for the area { minX, minZ, maxX, maxZ }: (x, z) => true where trees may stand, false within
+ * FLAT.treeClearance of a runway (D53). Only airfields that can reach the area are checked.
+ */
+export function clearOfRunways(box, dist = FLAT.treeClearance) {
+  const near = AIRFIELDS.filter((g) => {
+    const reach = g.length / 2 + dist;
+    return g.x + reach > box.minX && g.x - reach < box.maxX && g.z + reach > box.minZ && g.z - reach < box.maxZ;
+  });
+  if (!near.length) return () => true;
+  return (x, z) => !near.some((g) => nearRunway(g, x, z, dist));
 }
 
 /** A level area for one airfield at `height` (m), for terrain.addFlat. */

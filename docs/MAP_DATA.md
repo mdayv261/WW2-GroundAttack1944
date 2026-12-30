@@ -94,6 +94,7 @@ Source IDs continue the aircraft list in docs/AIRCRAFT_DATA.md.
 | S60 | English Wikipedia, "Bocage" (1944 bocage on the Cotentin and around Saint-Lô; hedge barriers up to 16 ft; "hundreds of irregular hedged enclosures" per square mile), revision 1373384846; and "Hedge" (Blumenson: banks 3-12 ft high topped by a hedge), revision 1385752473 | https://en.wikipedia.org/w/index.php?oldid=1373384846 | Wikipedia (D12) |
 | S61 | English Wikipedia, "Standard-gauge railway", lead: standard gauge 1,435 mm (4 ft 8½ in); revision 1389485563 | https://en.wikipedia.org/w/index.php?oldid=1389485563 | Wikipedia (D12), medium |
 | S62 | English Wikipedia, "Railroad tie", "Dimensions and spacing": UK sleepers 8 ft 6 in (2.59 m) long, 10 in (0.25 m) wide, mostly 2 ft 7 in (0.79 m) apart (historical); North American main-line wood ties 48-50 cm apart; revision 1392237358 | https://en.wikipedia.org/w/index.php?oldid=1392237358 | Wikipedia (D12), medium |
+| S63 | French Wikipedia, "Déclinaison magnétique terrestre", "Description": IGRF declination at 45° N 0° E, -8.15° on 1 January 1950, changing +0.12° a year; revision 241996077 | https://fr.wikipedia.org/w/index.php?oldid=241996077 | Wikipedia (D12), medium; used as an estimate for northern France in 1944 |
 | S56 | French Wikipedia commune population data ("Modèle:Données/<commune>/évolution population"), which cite the EHESS "Cassini" historical census database and INSEE; revisions listed in the census table | https://fr.wikipedia.org | Wikipedia (D12), citing the official census |
 
 ### S58: landmark articles
@@ -113,25 +114,32 @@ Source IDs continue the aircraft list in docs/AIRCRAFT_DATA.md.
 
 | Airfield | Article | Revision | What it gives |
 |---|---|---|---|
-| Châteaudun | Châteaudun Air Base | 1371413688 | Coordinates; seized June 1940 and used by the Luftwaffe |
-| Juvincourt | Juvincourt Airfield | 1373639895 | Coordinates; the largest German airfield in France, over 300 aircraft |
-| Chartres | Chartres – Champhol Aerodrome | 1391075936 | Coordinates; Luftwaffe airfield during the occupation |
+| Châteaudun | Châteaudun Air Base | 1371413688 | Coordinates; seized June 1940 and used by the Luftwaffe; "wartime patching with asphalt" on the old runway (a hard runway, D53) |
+| Juvincourt | Juvincourt Airfield | 1373639895 | Coordinates; the largest German airfield in France, over 300 aircraft; three Luftwaffe concrete runways: 17/35 5,300 ft (1,610 m), 09/27 5,280 ft, 05/23 6,500 ft (D53) |
+| Chartres | Chartres – Champhol Aerodrome | 1391075936 | Coordinates; Luftwaffe airfield during the occupation; at liberation a concrete runway 5,500 ft long aligned 08/26, repaired with pierced steel planking (D53) |
 | Dreux | Vernouillet Airport | 1363085409 | Coordinates; two concrete runways from the 1930s: 02/20 of 1,692 m and 12/30 of 1,354 m |
 | Évreux | Évreux-Fauville Air Base | 1364988903 | Coordinates; concrete runways built in the 1930s; Luftwaffe from 1940 |
 | Beauvais-Tillé | Beauvais–Tillé Airport | 1383930364 | Coordinates; Luftwaffe airfield |
-| Cormeilles-en-Vexin | Pontoise–Cormeilles Aerodrome | 1386463923 | Coordinates; Luftwaffe airfield |
-| Villacoublay | Vélizy-Villacoublay Air Base | 1377659487 | Coordinates; Luftwaffe airfield |
+| Cormeilles-en-Vexin | Pontoise–Cormeilles Aerodrome | 1386463923 | Coordinates; Luftwaffe airfield; the Luftwaffe built two concrete all-weather runways (D53) |
+| Villacoublay | Vélizy-Villacoublay Air Base | 1377659487 | Coordinates; Luftwaffe airfield; prewar/wartime runway 11/29, 1,212 m, since closed; August 1944 craters patched with asphalt (D53) |
 | Le Bourget | Paris–Le Bourget Airport | 1393570399 | Coordinates |
 | Orly | Paris Orly Airport | 1393570174 | Coordinates; Luftwaffe combat airfield, runways bombed by the RAF and USAAF |
-| Melun-Villaroche | Melun Villaroche Aerodrome | 1393067932 | Coordinates; Luftwaffe airfield |
+| Melun-Villaroche | Melun Villaroche Aerodrome | 1393067932 | Coordinates; Luftwaffe airfield; wartime concrete taxiways; a new 5,000 ft asphalt secondary runway laid after liberation (1944 runway surface not stated) |
 | Orléans-Bricy | Orléans – Bricy Air Base | 1363068827 | Coordinates; major Luftwaffe airfield |
-| Laon-Athies | Laon-Athies Air Base | 1365008689 | Coordinates; developed by the Luftwaffe into a major airfield |
-| Laon-Couvron | Quartier Mangin | 1365035083 | Coordinates; Luftwaffe bomber base |
+| Laon-Athies | Laon-Athies Air Base | 1365008689 | Coordinates; developed by the Luftwaffe into a major airfield; two 1,600 m concrete runways, 17/35 and 08/26 (D53) |
+| Laon-Couvron | Quartier Mangin | 1365035083 | Coordinates; Luftwaffe bomber base; two 1,600 m concrete runways, 02/20 and 10/28 (D53) |
 | B-3 Sainte-Croix-sur-Mer | Sainte-Croix-sur-Mer Airfield | 1365036636 | A 3,600 ft runway of square mesh track |
+| B-2 Bazenville | Bazenville Airfield | 1365022125 | A 5,000 ft square-mesh track runway aligned 07/25 (D53) |
+| A-1 Saint-Pierre-du-Mont | Saint-Pierre-du-Mont Airfield | 1365018723 | A single 5,000 ft square-mesh track runway, 10/28 (infobox: SMT/PSP) (D53) |
+| A-9 Le Molay | Le Molay Airfield | 1365018504 | A single square-mesh track runway, 4,000 ft (1,220 m), 04/22 (D53) |
+| A-12 Lignerolles | Lignerolles Airfield | 1365018523 | A single prefabricated hessian surfacing runway, 5,000 ft, 07/25 (body text; infobox runway row says SMT/PSP) (D53) |
+| A-13 Tour-en-Bessin | Tour-en-Bessin Airfield | 1365018727 | Main 5,000 ft pierced steel planking runway 12/30, a second 01/19 (body text; infobox mixed) (D53) |
 
 Problems found:
 - **A-52 Étampes:** S54's coordinates (48°02' N 3°25' E) put it near Sens, about 100 km from Étampes. They are not used; the modern Étampes-Mondésir aerodrome's position is used as an estimate.
 - **Creil:** the S55 search did not find an article; S54's A-81 coordinates are used.
+- **No surface found (D53):** Beauvais, Le Bourget, Orly, Orléans-Bricy, Creil and Étampes: concrete kept as an estimate. B-5, B-6, B-7, B-8, B-10 and B-11 have no article: square mesh track (the RAF standard) as an estimate.
+- **Runway numbers (D53):** taken as 1944 magnetic headings ÷ 10 and turned to true with the 1944 declination (S63, about 9° W). Where an article gives several runways, the first listed is used.
 
 ### S56: census figures (1936 and the latest census on the data page)
 
@@ -228,7 +236,7 @@ Positions and layouts come from historical sources in Phase 4. Possible sources:
 | A3 | Forests from OSM, thinned to 70% of today's area (S59: a steady regain of 60,000 km² from 1912 to 2012 puts 1944 at about 70% of the 2023 area; national figure). Cells deep inside large forests are always kept; edges and small woods are dropped first. Thinned cells are drawn as farmland; the 2D map still shows today's forests | `src/world/countryside1944.js` | Forest cover grew after 1944 |
 | A4 | Towns: 54 main towns keep the share of today's built-up area given by 1936 ÷ latest population (S56), nearest the centre; other towns keep 60%; villages keep 300 m around the centre; built-up land more than 4 km from any town or village is cleared (2,920 cells, 29 km²) | `scripts/map/towns.mjs` | Towns were denser in 1944, so the census share errs small |
 | A5 | Post-war reservoirs removed by name: Lac d'Orient, Lac du Der, Lac du Temple, Lac Amance | | Built 1966-1990 (dates to be sourced) |
-| A6 | Airfields: level areas 250 m beyond the runway ends and 150 m either side; the runway heading of 13 Luftwaffe fields taken from the modern runway on the site; 1,600 m concrete where not sourced; landing-ground headings east-west | `src/world/airfields1944.js` | 1944 layouts not found except Dreux and B-3 |
+| A6 | Airfields: level areas 250 m beyond the runway ends and 150 m either side; runway headings from the wartime runway numbers where an article gives them (7 Luftwaffe fields, 5 landing grounds; D53), otherwise from the modern runway on the site (9 Luftwaffe fields; Étampes, Creil, Beauvais, Le Bourget, Orly, Melun, Orléans, Châteaudun, Cormeilles) or east-west (7 RAF landing grounds); 1,600 m concrete where not sourced; landing grounds without an article: square mesh track | `src/world/airfields1944.js` | 1944 layouts not found for the rest |
 | A7 | No closed railways restored yet: none checked against a 1944 source | | Open gap |
 | A8 | Land below 0 m in the elevation is sea | | GLO-90 has no tiles over the sea, read as 0 m |
 | A9 | Churches: every Christian place of worship and church or cathedral building in OSM (13,210 after merging duplicates within 40 m), chapels left out, drawn as a parish church with tower and spire (larger where OSM marks a cathedral) | rule 9, `scripts/map/build.mjs` | Almost all parish churches in the area predate 1944; post-war churches are not removed |
@@ -239,6 +247,7 @@ Positions and layouts come from historical sources in Phase 4. Possible sources:
 | A15 | Avenues of trees: three rows (two on one side, one on the other) along main and secondary roads through open farmland, a tree every 18 m; not through towns, woods or water | `src/render/countrysideMeshes.js` | Product owner's request (D50); a display choice, not mapped trees |
 | A16 | Railway track drawn at twice real size (product owner, D51): standard gauge (S61) and 2.6 × 0.25 m timber sleepers (S62) doubled, sleepers every 1.3 m drawn (0.65 m real, an estimate between S62's 0.79 m and 0.48-0.50 m; French 1944 spacing not found); rails drawn 0.3 m wide (real heads about 7 cm, not sourced) so they show from the air; light-brown sleepers, black rails, grey ballast. Every line drawn as single track (the tiles do not record double track) | `src/render/railTexture.js` | Display choice for visibility |
 | A17 | No tree within 10 m of a railway's centre line (forest, field-edge and roadside trees): a cleared corridor about 20 m wide through woods | `src/render/countrysideMeshes.js` | Product owner's request (D52); railways through woods ran in cleared strips; width a display choice so no crown (13 m at most) reaches the track |
+| A18 | No tree within 500 m of any point of a runway's centre line (forest, field-edge and roadside trees); forest ground there drawn as farmland | `src/world/airfieldFlats.js` | Product owner's request (D53) |
 | A13 | Landmark models: cathedrals face due east; tower bodies half the spire top where not given; Reims nave 38 m, Amiens towers 62 m, Évreux and Orléans sizes estimated | `src/world/landmarks1944.js` | Shapes simplified; heights from S58 where given |
 
 ## Assumptions (Phase 0 first pass)

@@ -1,6 +1,7 @@
 // The 1944 airfields drawn on the terrain: each runway as a strip at the airfield's level height
-// (src/world/airfieldFlats.js), concrete grey or the darker green of a square-mesh track, with
-// threshold bars on the concrete runways; and the buildings and equipment of
+// (src/world/airfieldFlats.js), concrete grey with threshold bars, or the laid track of a landing
+// ground (D53): square mesh on grass (green with a faint grid), hessian (dark brown) or pierced steel
+// planking (grey, plank seams); and the buildings and equipment of
 // src/world/airfieldLayout.js (illustrative layouts): hangars, control building, dispersal pens,
 // tents and a windsock. Parts of the same colour are merged, so each airfield costs few draw calls.
 
@@ -15,8 +16,48 @@ const LOOK = {
   hangar: 0x6f6a5c, roof: 0x4f5048, control: 0xb8b0a0, earth: 0x6b5a3e, tent: 0x6b6b45, pole: 0xdddddd, sock: 0xe2701c,
 };
 
+/** Looks of the landing-ground tracks: base colour, line colour, line pattern, metres per image. */
+const TRACKS = {
+  smt: { base: 0x5d7a3e, line: 0x4a5f34, pattern: 'grid', size: 4 },
+  phs: { base: 0x4a3c2c, line: 0x3e3225, pattern: 'seams', size: 12 },
+  psp: { base: 0x8b8e8c, line: 0x5f6260, pattern: 'planks', size: 3 },
+};
+
+/** A small repeating image of a track surface, painted in code. */
+function trackTexture(kind) {
+  const t = TRACKS[kind];
+  const n = 32;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = n;
+  const ctx = canvas.getContext('2d');
+  const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
+  ctx.fillStyle = hex(t.base);
+  ctx.fillRect(0, 0, n, n);
+  ctx.fillStyle = hex(t.line);
+  if (t.pattern === 'grid') { ctx.fillRect(0, 0, n, 2); ctx.fillRect(0, 0, 2, n); }
+  if (t.pattern === 'seams') ctx.fillRect(0, 0, n, 1);
+  if (t.pattern === 'planks') {
+    ctx.fillRect(0, 0, n, 2); // seam between planks, across the runway
+    for (let k = 0; k < 4; k += 1) ctx.fillRect(4 + k * 8, 10, 3, 12); // the lightening holes
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 8;
+  return tex;
+}
+
 function strip(length, width, colour, y) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(width, 0.05, length), new THREE.MeshLambertMaterial({ color: colour }));
+  m.position.y = y;
+  return m;
+}
+
+/** A landing ground's runway, textured with its track. */
+function trackStrip(g, y) {
+  const tex = trackTexture(g.track);
+  tex.repeat.set(g.width / TRACKS[g.track].size, g.length / TRACKS[g.track].size);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(g.width, 0.05, g.length), new THREE.MeshLambertMaterial({ map: tex }));
   m.position.y = y;
   return m;
 }
@@ -65,7 +106,8 @@ export function createAirfieldMeshes(heightOf) {
     const field = new THREE.Group();
     const y = heightOf(g) + LOOK.lift;
     field.add(strip(g.length + 200, g.width + 120, LOOK.apron, y - 0.03));
-    field.add(strip(g.length, g.width, g.surface === 'paved' ? LOOK.paved : LOOK.grass, y));
+    if (g.track && TRACKS[g.track]) field.add(trackStrip(g, y));
+    else field.add(strip(g.length, g.width, g.surface === 'paved' ? LOOK.paved : LOOK.grass, y));
     if (g.surface === 'paved') {
       for (const end of [-1, 1]) {
         for (let k = -3; k <= 3; k += 1) {
