@@ -2,7 +2,7 @@
 
 Read this at the start of every session.
 
-## Current status: Phase 4 part B built, 30 Dec 2026: churches, landmarks, towns with houses, 1944 forests and fields, the bocage, airfield buildings, haze. Waiting for Mike's go-ahead to push, then the Phase 4 exit check.
+## Current status: Phase 4 passed its exit check (Mike, 30 Dec 2026: navigated by landmarks and the M map, returned and landed). Phase 5 (weapons, damage, ground targets) being planned.
 
 ## Luftwaffe runways camouflaged; taxiways and aprons (30 Dec 2026, D54)
 - No runway markings (post-war practice); the white threshold bars are gone. Concrete runways toned down with patches and painted hedge lines (moderate).
