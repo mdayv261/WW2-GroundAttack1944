@@ -133,7 +133,7 @@ AI pilot ────────────────────┘        
 ## D15. G limits: airframe structure and pilot (29 Dec 2026, Phase 0, product owner)
 - **Two separate limits:**
   - **Airframe:** each aircraft has an airframe structural g limit, where it is damaged or breaks. For the P-47D-30 this is the War Thunder figure of about -5 / +12 g (S41, estimate). For the other aircraft, their sourced airframe limits are used (for example the Fw 190 A-8 design load factor of 6.0 at 4,450 kg, S4). Phase 1 settles how a design (limit) load factor relates to the break-up point, and asks Mike if a choice is needed.
-  - **Pilot:** typical limits for a pilot without a g-suit, the same for every aircraft and both sides: **+6 g blackout** and **-2 g redout** (product owner's figures).
+  - **Pilot:** typical limits for a pilot without a g-suit, the same for every aircraft and both sides: **+6 g blackout** and **-2 g redout** (product owner's figures). **Amended by D44.**
 - **Why:** this keeps the aircraft's strength and the pilot's tolerance apart, so a strong airframe such as the P-47 can survive more than its pilot can sustain.
 - **Not yet decided (Phase 2):**
   - how fast the vision effects build up and recover (greying before full blackout, and time at g);
@@ -333,7 +333,7 @@ AI pilot ────────────────────┘        
   - The real cockpits and target and weapon-release views come later.
 - **Blackout and redout** (`src/physics/pilot.js`, shared by player and AI):
   - vision greys from 4.5 g and blacks out at +6 g;
-  - it reddens from −1 g and reds out at −2 g (D15);
+  - it reddens from −1 g and reds out at −2 g (D15; all these limits amended by D44);
   - the effect builds over 3 s and clears over 4 s. These are estimates, for Mike to adjust after flying.
 - **Temporary airfield:** a 1,600 × 50 m paved runway running north from the start point, a 1,200 × 80 m grass strip beside it, a windsock, hangars and trees, on the flat ground. The France map and the real 1944 airfields replace it in Phase 4.
 - **Bf 109 G-6 take-off power:** it gains its sourced Start- und Notleistung, 1,475 PS at 1.42 ata (S6, S7), as its emergency rating. It is used for take-off, and is what the engine falls back to when MW 50 runs out.
@@ -409,3 +409,16 @@ The P-38 manual's power-off indicated stall speeds (S15: 105 mph clean, 78 mph f
 - **Tools:** osmium 1.19.1 and GDAL 3.13.4 (Homebrew, D22).
   - **Side effect:** GDAL's install upgraded a shared library (simdjson) that Homebrew's Node needed, so Node would not start. Node was upgraded by Homebrew from 25.9.0 to 26.15.1, which fixed it. Mike's other projects run on the same Node.
 - **Coming in part B:** towns with houses and church spires, forests, minor roads, airfield buildings, haze.
+
+## D44. Pilot g limits amended: grey-out, blackout, G-LOC, redout and incapacitation (30 Dec 2026, product owner)
+- **Replaces the pilot figures in D15 and D37** (product owner's figures):
+  - **Positive g:** grey-out starts at +4.1 g and deepens to full blackout at +4.7 g; G-LOC (loss of consciousness) at +5.4 g.
+  - **Negative g:** red vision starts at −2 g and deepens to complete redout at −3 g; incapacitated beyond −3 g.
+  - **No control inputs** are accepted past +5.4 g or −3 g.
+- **Timing (product owner's choices):**
+  - G-LOC and incapacitation need the g held past the limit for the same 3 s build-up as the vision, so a brief spike only greys the view. Time spent back inside the limits lets this fade at the vision's recovery rate.
+  - Once out, the pilot stays out until **12 s after the g is relieved**. The 12 s is the average time unconscious in USAF centrifuge studies of G-LOC (Whinnery, about 500 episodes); quoted from memory, not checked against the paper, so `estimate`. The same time is used for negative-g incapacitation (assumption).
+  - Vision clears over 4 s afterwards (D37 estimate).
+- **Hands off:** while out, the pilot's stick, rudder and wheel brakes go to neutral, so the aircraft flies on its trim. Throttle, trim, flaps, gear and the other levers stay where they were.
+- **Same rule for AI pilots** (D3): `pilotControls` in `src/physics/pilot.js` filters every pilot's input inside the flight model.
+- **Code:** `src/physics/structure.js` (`PILOT_LIMITS`), `src/physics/pilot.js`, `src/physics/flightModel.js`; screen effects in `src/render/visionEffects.js`; F3 warnings in `src/ui/debugOverlay.js`.

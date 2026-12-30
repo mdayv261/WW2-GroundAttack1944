@@ -6,7 +6,7 @@ import { AIRCRAFT } from '../../src/aircraft/index.js';
 import { buildModel } from '../../src/physics/aircraftModel.js';
 import { createFlightState, step, computeForces } from '../../src/physics/flightModel.js';
 import { levelTrim } from '../../src/physics/performance.js';
-import { checkStructure } from '../../src/physics/structure.js';
+import { checkStructure, PILOT_LIMITS } from '../../src/physics/structure.js';
 import { createControlInput } from '../../src/core/controlInput.js';
 import { rotate, vec } from '../../src/core/math3.js';
 import { PHYSICS_STEP_S } from '../../src/core/constants.js';
@@ -138,13 +138,34 @@ describe('g limits (D15)', () => {
     checkStructure(model, s, 14);
     expect(s.structure.broken).toBe(true);
   });
-  it('reports the pilot blacking out above +6 g and redding out below -2 g', () => {
+  it('reports the pilot blacked out from +4.7 g, past G-LOC above +5.4 g, redded out at -3 g and incapacitated beyond', () => {
     const s = createFlightState(model);
-    checkStructure(model, s, 6.5);
+    checkStructure(model, s, 5);
     expect(s.structure.pilot).toBe('blackout');
-    checkStructure(model, s, -2.5);
+    checkStructure(model, s, 5.5);
+    expect(s.structure.pilot).toBe('gloc');
+    checkStructure(model, s, -3);
     expect(s.structure.pilot).toBe('redout');
+    checkStructure(model, s, -3.5);
+    expect(s.structure.pilot).toBe('incapacitated');
     checkStructure(model, s, 1);
     expect(s.structure.pilot).toBe('normal');
+  });
+  it('a sustained hard pull knocks the pilot out, and the aircraft then ignores the stick (D44)', () => {
+    const s = createFlightState(model, { altitude: 3000, speed: 180 });
+    const c = createControlInput();
+    c.throttle = 1;
+    c.pitch = 0.6; // a hard sustained pull: about +7 g at this speed (full back stick would stall)
+    let peak = 0;
+    fly(model, s, c, 5, (t, ctl, st) => { peak = Math.max(peak, st.out.nz ?? 0); });
+    expect(peak).toBeGreaterThan(5.4);
+    expect(s.pilot.out).toBe('gloc');
+    expect(s.out.nz).toBeLessThan(PILOT_LIMITS.gLoc); // hands off, the aircraft has eased the pull itself
+    // Out cold: back stick now does exactly what a released stick does.
+    const a = structuredClone(s);
+    const b = structuredClone(s);
+    step(model, a, c, PHYSICS_STEP_S);
+    step(model, b, { ...c, pitch: 0 }, PHYSICS_STEP_S);
+    expect(a.omega).toEqual(b.omega);
   });
 });

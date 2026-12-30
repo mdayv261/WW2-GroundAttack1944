@@ -16,7 +16,7 @@ import { createEngines, powerplantStep } from './powerplant.js';
 import { compressibility } from './compressibility.js';
 import { checkStructure } from './structure.js';
 import { groundForces, restingHeight } from './undercarriage.js';
-import { createPilot, updatePilot } from './pilot.js';
+import { createPilot, updatePilot, pilotControls } from './pilot.js';
 
 /** Below this height above the ground (m) the wheels and crash points are checked against it. */
 const GROUND_CHECK_HEIGHT = 20;
@@ -63,7 +63,7 @@ export function createFlightState(model, options = {}) {
     engine: engines[0], // the first (or only) engine, for single-engine displays
     wingCl: 0.3, // last wing lift coefficient, for downwash at the tail
     structure: { overstressCount: 0, overstressed: false, broken: false, maxG: 1, minG: 1 },
-    pilot: createPilot(), // vision: grey (blackout) and red (redout), 0..1
+    pilot: createPilot(), // vision grey and red 0..1, and consciousness (pilot.js)
     crashed: false,
     time: 0,
     out: {}, // readouts for the display and tests (see computeForces)
@@ -166,8 +166,9 @@ export function computeForces(model, state, controls, dt = 0) {
 }
 
 /** Advance one fixed step dt (s). Changes `state`. */
-export function step(model, state, controls, dt) {
+export function step(model, state, pilotInput, dt) {
   if (state.crashed) return state;
+  const controls = pilotControls(state.pilot, pilotInput); // hands off while the pilot is out (D44)
   // Flaps and undercarriage move at a finite rate. The gear will not retract with weight on the
   // wheels (the real aircraft had a safety switch or simply could not lift the weight).
   const flapTarget = clamp(controls.flaps, 0, 1);

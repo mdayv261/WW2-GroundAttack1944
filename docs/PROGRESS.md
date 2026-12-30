@@ -2,7 +2,15 @@
 
 Read this at the start of every session.
 
-## Current status: Phase 4 part A built, 29 Dec 2026: the France map, streamed terrain, the 1944 airfields, runway and air starts there, and the 2D map (M). Waiting for Mike's go-ahead to push (about 30 MB of map data). Mike's Phase 2 and 3 flight tests continue alongside.
+## Current status: Phase 4 part A pushed and live, 30 Dec 2026, waiting for Mike's navigation test. Pilot g limits amended (D44). Mike's Phase 2 and 3 flight tests continue alongside.
+
+## Pilot g limits amended (30 Dec 2026, D44)
+- **Positive g:** grey from +4.1 g, full blackout at +4.7 g, loss of consciousness (G-LOC) when held past +5.4 g.
+- **Negative g:** red from −2 g, full redout at −3 g, incapacitated when held beyond −3 g.
+- **Out of action:** the stick, rudder and brakes are released (the aircraft flies on its trim) until 12 s after the g eases; throttle and levers stay put. Same for AI pilots.
+- **Timing:** effects build over 3 s, so a brief jab past a limit only greys the view; vision clears over 4 s.
+- **Test:** at about 300 mph pull hard and hold: the view greys, goes black, then F3 shows "PILOT UNCONSCIOUS" and the stick stops answering; it comes back about 12 s after the aircraft eases the pull. Push hard over for a few seconds for the red equivalent.
+- **Tests:** 978 pass.
 
 ## Phase 4 part A: done
 - **The map:** the whole area, latitude 47.0-50.2 N, longitude 1.0 W-4.5 E, from OpenStreetMap and Copernicus elevation, corrected to 1944: no motorways, high-speed lines or post-war ring roads and reservoirs; towns shrunk to their 1936 size (D43, docs/MAP_DATA.md).
@@ -53,7 +61,7 @@ Read this at the start of every session.
 - **Ground handling:** wheels on springs, tyre grip, differential brakes (Space or button 12, steered with the rudder), steerable tailwheel, gear that takes time to move and stays down with weight on the wheels. Crashes: belly, wingtip, propeller, or too hard a landing (D36).
 - **Runway and grass-strip starts** in the panel, beside the air start.
 - **Views (V or thumb button):** cockpit with a simplified gunsight (the hat looks around), chase, and free look (mouse drag or hat) (D37).
-- **Blackout and redout:** grey from 4.5 g, black at +6 g; red at −2 g; builds over 3 s, clears over 4 s (D37).
+- **Blackout and redout:** grey from 4.5 g, black at +6 g; red at −2 g; builds over 3 s, clears over 4 s (D37; limits since amended by D44).
 - **Temporary airfield:** paved runway, grass strip, windsock, hangars, trees.
 - **Bf 109:** gains its 1.42 ata take-off power (S6, S7).
 - **Take-off checks:** reported in FLIGHT_VALIDATION.md, not counted (D36).
@@ -148,7 +156,7 @@ Tell me how each one handles on the ground and in the circuit.
 3. **Stall.** Throttle to 0, hold ↓ (stick back). The nose rises, the speed falls, STALL shows, and a wing drops.
 4. **Spin.** In the stall, hold ↓ and X (right rudder) for several seconds. To recover: rudder against the rotation, stick forward until the rotation stops, then centralise and ease out of the dive.
 5. **P-47 dive.** At 7000 m or more, dive steeply at full power. Above about Mach 0.72 the nose tucks down and the elevator goes heavy. Press B (dive flaps) and the tuck largely goes.
-6. **g.** Pull hard at speed: the g reading climbs. Above +6 g it warns that the pilot is blacking out. Past the airframe's limit it warns of overstress, then structural failure.
+6. **g.** Pull hard at speed: the g reading climbs. Above +4.1 g it warns that the pilot is greying out (limits amended by D44). Past the airframe's limit it warns of overstress, then structural failure.
 
 ## Phase 1: left
 - **Mike's browser check: deferred (29 Dec 2026).** Keyboard flying proved too hard for a fair test, so Mike's hands-on check of the four aircraft waits until the Logitech Extreme 3D Pro joystick works in the game, which is the first item of Phase 2. The Phase 1 exit check (validation table within 10%) is met.
@@ -212,7 +220,7 @@ Tell me how each one handles on the ground and in the circuit.
 - **P-38J-25 rockets** included (D17); **no WGr 21** (D18); **units by nation** (D19); **German ground control in German** (D20); **no escorts** (D21); **map download approved** (D22); **repository name** chosen (D23).
 - **P-47:** the D-30 with dive-recovery flaps (D14).
 - **Bf 109 G-6:** with MW 50 boost (D16).
-- **G limits:** each airframe has its own structural limit (P-47D-30: -5/+12 g); pilots have no g-suit, so +6 g blackout and -2 g redout (D15).
+- **G limits:** each airframe has its own structural limit (P-47D-30: -5/+12 g); pilots have no g-suit: blackout +4.7 g, G-LOC +5.4 g, redout -3 g (D15, amended by D44).
 
 ## Phase 1 decisions (29 Dec 2026)
 - **German landing speeds:** compared through a 1.15 touchdown margin (D29).

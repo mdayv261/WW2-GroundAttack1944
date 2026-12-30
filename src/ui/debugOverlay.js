@@ -62,8 +62,11 @@ export function createDebugOverlay(element) {
     ].filter((line) => line !== null);
     if (model.slats && state.slats > 0.5) lines.push('Slats out');
     if (o.stalled > 0.3) lines.push('<span class="warn">STALL</span>');
-    if (s.pilot === 'blackout') lines.push('<span class="warn">PILOT BLACKING OUT (over +6 g)</span>');
-    if (s.pilot === 'redout') lines.push('<span class="warn">PILOT REDDING OUT (below −2 g)</span>');
+    const p = state.pilot;
+    if (p?.out === 'gloc') lines.push('<span class="warn">PILOT UNCONSCIOUS (G-LOC): controls not answering</span>');
+    else if (p?.out === 'redout') lines.push('<span class="warn">PILOT INCAPACITATED (beyond −3 g): controls not answering</span>');
+    else if (p?.grey > 0.05) lines.push(`<span class="warn">PILOT GREYING OUT ${(p.grey * 100).toFixed(0)}%</span>`);
+    else if (p?.red > 0.05) lines.push(`<span class="warn">PILOT REDDING OUT ${(p.red * 100).toFixed(0)}%</span>`);
     if (s.overstressed) lines.push('<span class="warn">AIRFRAME OVERSTRESSED</span>');
     if (s.broken) lines.push('<span class="warn">STRUCTURAL FAILURE: wings have failed</span>');
     if (state.crashed) lines.push(`<span class="warn">CRASHED: ${state.crashReason ?? 'ground contact'}. Press R to restart</span>`);

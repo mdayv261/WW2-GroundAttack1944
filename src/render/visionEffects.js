@@ -35,7 +35,8 @@ export function createVisionEffects(container) {
       tunnel.style.background = g <= 0 ? 'none'
         : `radial-gradient(circle at 50% 50%, rgba(0,0,0,${0.6 * g}) ${clear}%, rgba(0,0,0,${Math.min(1, 0.4 + g)}) ${clear + 30}%)`;
       if (g >= 0.98) tunnel.style.background = 'black';
-      red.style.opacity = String(0.85 * r);
+      // While incapacitated the red wash is at full strength.
+      red.style.opacity = String(pilot?.out === 'redout' ? 1 : 0.85 * r);
       if (view === 'cockpit') {
         if (sightSide !== side) { setSight(side); sightSide = side; }
         sight.style.display = 'block';
