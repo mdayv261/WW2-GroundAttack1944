@@ -3,6 +3,7 @@
 //   - lines (roads, railways, rivers, coast) are simplified and cut into the 10 km tiles;
 //   - forests, water and built-up areas are painted into each tile's 100 m land-cover grid, and the
 //     towns are then shrunk to their 1936 size (src/world/towns1944.js);
+//   - churches become points (an area's centre), one per building (rule 9, Phase 4 part B);
 //   - elevation comes from GDAL (scripts/map/elevation.mjs);
 //   - writes public/map/tiles/*.bin (deflate) and public/map/overview.bin + overview.json for the 2D map.
 // Run: npm run map (download, extract, build). Takes a few minutes.
@@ -13,7 +14,7 @@ import { deflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { toGame, tileCount, tileBounds, TILE_SIZE } from '../../src/world/geo.js';
 import { classify } from '../../src/world/corrections1944.js';
-import { simplify, clipLine, fillPolygon, bounds } from '../../src/world/lineTools.js';
+import { simplify, clipLine, fillPolygon, bounds, mergeChurches } from '../../src/world/lineTools.js';
 import { encodeTile, ELEV_N, COVER_N, COVER_STEP, COVER, tileFile } from '../../src/world/tileFormat.js';
 import { shrinkTowns } from './towns.mjs';
 import { elevationGrid, tileElevation } from './elevation.mjs';
@@ -28,6 +29,7 @@ export const BUILD = Object.freeze({
   overviewTolerance: 150, // m, for the 2D map
   overviewWaterArea: 2e6, // m², smallest lake or river area drawn on the 2D map
   overviewForestArea: 1e7, // m², smallest forest drawn on the 2D map
+  churchMerge: 40, // m: a place-of-worship point and its church building closer than this are one church
 });
 const BIT = { forest: 1, town: 2, water: 4 };
 
@@ -36,6 +38,7 @@ const key = (i, j) => j * TC + i;
 const lines = new Map(); // tile key -> { road: [], rail: [], river: [], coast: [] }
 const flags = new Map(); // tile key -> Uint8Array cover bits
 const places = [];
+const churches = []; // { x, z, cathedral }
 const runways = [];
 const overview = { road: [], rail: [], river: [], coast: [], water: [], forest: [], places: [] };
 
@@ -89,6 +92,14 @@ function handle(feature) {
   const geom = g.type === 'Point' ? 'point' : g.type.includes('Polygon') && tags.natural !== 'coastline' ? 'area' : 'line';
   const c = classify(tags, geom);
   if (!c) return;
+  if (c.layer === 'church') {
+    const ring = g.type === 'Point' ? [g.coordinates] : g.type === 'Polygon' ? g.coordinates[0] : g.type === 'MultiPolygon' ? g.coordinates[0][0] : g.coordinates;
+    const pts = project(ring);
+    const x = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+    const z = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+    churches.push({ x, z, cathedral: c.kind === 'cathedral' });
+    return;
+  }
   if (c.layer === 'place') {
     const p = toGame(g.coordinates[1], g.coordinates[0]);
     places.push({ name: tags.name, kind: c.kind, x: p.x, z: p.z, population: Number(tags.population) || null });
@@ -130,6 +141,10 @@ async function main() {
   console.log('features');
   console.log(`  ${await readFeatures()} features read, ${places.length} places, ${runways.length} runways`);
 
+  console.log(`  ${churches.length} church records`);
+  const churchList = mergeChurches(churches, BUILD.churchMerge);
+  console.log(`  ${churchList.length} churches after merging`);
+
   console.log('towns');
   const townReport = shrinkTowns(flags, places, TC, TR, BIT.town);
 
@@ -149,6 +164,8 @@ async function main() {
       }
       const box = tileBounds(i, j);
       const features = lines.get(key(i, j)) ?? { road: [], rail: [], river: [], coast: [] };
+      features.churches = churchList.filter((p) => p.x >= box.minX && p.x < box.maxX && p.z >= box.minZ && p.z < box.maxZ)
+        .flatMap((p) => [Math.round(p.x - box.minX), Math.round(p.z - box.minZ), p.cathedral ? 1 : 0]);
       features.places = places.filter((p) => p.x >= box.minX && p.x < box.maxX && p.z >= box.minZ && p.z < box.maxZ)
         .map((p) => ({ n: p.name, k: p.kind, x: Math.round(p.x - box.minX), z: Math.round(p.z - box.minZ) }));
       const file = deflateSync(encodeTile(i, j, features, elevation, cover), { level: 9 });

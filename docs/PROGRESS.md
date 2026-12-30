@@ -2,7 +2,24 @@
 
 Read this at the start of every session.
 
-## Current status: Phase 4 part A pushed and live, 30 Dec 2026, waiting for Mike's navigation test. Pilot g limits amended (D44); autopilot added (D45); trim and flaps in degrees, trim buttons swapped, pitch rigging and stability (D46); flap speed limits and damage (D47); flaps in 10° steps (D48). Mike's Phase 2 and 3 flight tests continue alongside.
+## Current status: Phase 4 part B built, 30 Dec 2026: churches, landmarks, towns with houses, 1944 forests and fields, the bocage, airfield buildings, haze. Waiting for Mike's go-ahead to push, then the Phase 4 exit check.
+
+## Phase 4 part B: done (D49)
+- **Towns:** houses with pitched roofs near the aircraft; a church with a spire at each of 13,210 church sites.
+- **Landmarks:** Chartres, Rouen, Reims, Amiens, Beauvais, Évreux and Orléans cathedrals and the Eiffel Tower, at their real heights.
+- **Countryside:** 1944 forests (70% of today's), trees near the aircraft, small field strips in summer colours, the bocage with hedgerows west of Caen and in the Pays d'Auge, minor roads near the aircraft.
+- **Airfields:** hangars, control buildings, dispersal pens and windsocks (Luftwaffe); tents and windsocks (landing grounds).
+- **Sky:** hazy summer horizon.
+- **Frame rate:** 75 frames per second in Chrome over Paris, Chartres and the bocage.
+- **Known:** trees, hedges and buildings are not solid yet. The 2D map still shows today's forests.
+- **Tests:** 1,151 pass; validation unchanged.
+
+## What Mike should test (Phase 4 exit check)
+1. **Landmarks:** air start at Chartres, 600 m: the two unequal spires of the cathedral stand out over the town. Fly north-west to Rouen's 151 m spire, or east to Paris and the Eiffel Tower.
+2. **Bocage:** runway start at B-2 Bazenville or another Normandy landing ground; fly low south of Bayeux and see the hedged fields; the open Caen plain lies to the east.
+3. **Airfields:** runway start at Évreux or Châteaudun: hangars on one side, pens on the other, a windsock near the threshold.
+4. **Exit check:** from a runway start, fly to a named town about 50 km away using landmarks and the M map, then return and land.
+5. **Frame rate:** tell me if it drops below 60 anywhere (the status line shows it).
 
 ## Flaps in 10° steps (30 Dec 2026, D48)
 - **F or button 6:** flaps down 10°. **Shift+F or button 4:** up 10°. The Mosquito's last step reaches 45°.

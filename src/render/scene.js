@@ -1,4 +1,5 @@
-// Three.js scene: a blue sky, the sun, haze, and a flat ground with a field pattern that follows
+// Three.js scene: a sky that pales towards the horizon, the sun, summer haze that fades distant land
+// into the horizon colour (Phase 4 part B), and a flat ground with a field pattern that follows
 // the aircraft. The flat ground is the fallback when the France map data is missing; once the map
 // loads, main.js hides it and the streamed terrain takes over (src/render/terrainMesh.js).
 
@@ -7,6 +8,11 @@ import * as THREE from 'three';
 /** Display choices for the empty world (not physical data). */
 const LOOK = {
   skyColour: 0x7eb6e8,
+  zenithColour: 0x4f86c9,
+  horizonColour: 0xc4d4e0, // hazy summer horizon; distant land fades to it
+  hazeStartM: 4000,
+  hazeEndM: 38000,
+  skyRadiusM: 38000,
   groundColour: 0x6f8f4e,
   fieldColours: ['#6f8f4e', '#7d9a55', '#8a9e5a', '#667f45', '#93a463'],
   fieldSizeM: 400, // one field square
@@ -49,6 +55,21 @@ function fieldTexture() {
   return { tex, tile };
 }
 
+/** A sky sphere around the camera: deep blue overhead, pale at the horizon. */
+function skyDome() {
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { zenith: { value: new THREE.Color(LOOK.zenithColour) }, horizon: { value: new THREE.Color(LOOK.horizonColour) } },
+    vertexShader: 'varying vec3 vDir; void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform vec3 zenith; uniform vec3 horizon; varying vec3 vDir; void main() { float t = pow(clamp(vDir.y, 0.0, 1.0), 0.45); gl_FragColor = vec4(mix(horizon, zenith, t), 1.0); }',
+  });
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(LOOK.skyRadiusM, 32, 16), mat);
+  dome.renderOrder = -1;
+  dome.frustumCulled = false;
+  dome.onBeforeRender = (renderer, scene, camera) => dome.position.copy(camera.position);
+  return dome;
+}
+
 export function createScene(canvasParent) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(window.devicePixelRatio);
@@ -56,8 +77,9 @@ export function createScene(canvasParent) {
   canvasParent.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(LOOK.skyColour);
-  scene.fog = new THREE.Fog(LOOK.skyColour, LOOK.cameraFarM * 0.25, LOOK.cameraFarM * 0.9);
+  scene.background = new THREE.Color(LOOK.horizonColour);
+  scene.fog = new THREE.Fog(LOOK.horizonColour, LOOK.hazeStartM, LOOK.hazeEndM);
+  scene.add(skyDome());
   scene.add(new THREE.HemisphereLight(LOOK.skyColour, LOOK.groundColour, LOOK.skyLightIntensity));
   const sun = new THREE.DirectionalLight(LOOK.sunColour, LOOK.sunIntensity);
   sun.position.copy(LOOK.sunDirection).normalize();

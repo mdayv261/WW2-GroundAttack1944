@@ -24,6 +24,7 @@ import { createTileStreamer } from './world/tileStreamer.js';
 import { AIRFIELDS, addAirfieldFlats, runwayStart } from './world/airfieldFlats.js';
 import { createTerrainRenderer } from './render/terrainMesh.js';
 import { createAirfieldMeshes } from './render/airfieldMeshes.js';
+import { createLandmarkMeshes } from './render/landmarkMeshes.js';
 import { createMapView } from './ui/mapView.js';
 import { attitude } from './ui/instruments.js';
 import { createDebugOverlay } from './ui/debugOverlay.js';
@@ -48,8 +49,9 @@ const vision = createVisionEffects(document.body);
 const MAP_URL = `${import.meta.env.BASE_URL}map/`;
 const terrain = createTerrain();
 const worldView = createTerrainRenderer(scene, terrain);
+let landmarks = null; // the cathedrals and the Eiffel Tower (Phase 4 part B)
 const streamer = createTileStreamer(MAP_URL, terrain, {
-  onTile: (tile) => worldView.addTile(tile),
+  onTile: (tile) => { worldView.addTile(tile); landmarks?.setHeights(); },
   onDrop: (i, j) => worldView.dropTile(i, j),
 });
 const mapView = createMapView(document.body, MAP_URL);
@@ -58,6 +60,8 @@ const worldLoading = streamer.loadOverview().then((overview) => {
   addAirfieldFlats(terrain);
   worldView.addHorizon(overview);
   scene.add(createAirfieldMeshes((g) => terrain.height(g.x, g.z)));
+  landmarks = createLandmarkMeshes((x, z) => terrain.height(x, z));
+  scene.add(landmarks.group);
   groundPlane.visible = false;
   worldReady = true;
 }).catch((e) => {
@@ -76,6 +80,7 @@ let joystickSeen = false;
 
 const sim = { model: null, state: null, controls: createControlInput(), autopilot: createAutopilot(), levers: null, mesh: null, start: null, paused: false, messageIds: [], gearWarned: false, flapEvents: 0, flapWarned: false };
 const SIDE = ['Left engine', 'Right engine'];
+if (import.meta.env.DEV) window.__sim = sim; // development only: lets the browser checks place the aircraft
 
 async function airStart(start) {
   sim.start = start;
@@ -214,7 +219,7 @@ function frame(nowMs) {
     rig.update(sim.mesh, sim.model, joy?.hat ?? null, dt);
     vision.update(sim.state.pilot, rig.view, sim.model.side);
     followGround(pos.x, pos.z);
-    if (worldReady) streamer.update(pos.x, pos.z);
+    if (worldReady) { streamer.update(pos.x, pos.z); worldView.update(pos.x, pos.z); }
     mapView.update({ x: pos.x, z: pos.z, heading: (attitude(q).heading * Math.PI) / 180 });
     overlay.update(sim.model, sim.state, sim.controls, sim.levers);
     instruments.update(sim.model, sim.state, sim.controls);

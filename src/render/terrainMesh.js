@@ -1,12 +1,18 @@
-// Draws the streamed world (D43): for each 10 km tile, a ground mesh coloured by land cover that
-// follows the terrain (including the level airfields), rivers, railways and roads as ribbons laid on
-// the ground, and towns as simple blocks (detailed houses and spires come in Phase 4 part B). A coarse
-// mesh of the whole area (1 km) lies under the tiles out to the horizon.
+// Draws the streamed world (D43, Phase 4 part B): for each 10 km tile, a ground mesh coloured by land
+// cover with the 1944 field patchwork (groundMaterial.js), rivers, railways and roads as ribbons laid
+// on the ground, churches, and towns as simple blocks. Tiles next to the aircraft's own also get the
+// near detail: houses instead of blocks, trees on the 1944 forest, bocage hedgerows and minor roads,
+// built one tile per frame and shown by distance in 2.5 km sub-blocks. A coarse mesh of the whole
+// area (1 km) lies under the tiles out to the horizon.
 // Reads the terrain (src/world/terrain.js); never changes it.
 
 import * as THREE from 'three';
-import { tileBounds } from '../world/geo.js';
+import { tileBounds, tileOf, toLatLon } from '../world/geo.js';
 import { COVER, COVER_N, COVER_STEP } from '../world/tileFormat.js';
+import { keepForest, inBocage } from '../world/countryside1944.js';
+import { createGroundMaterial } from './groundMaterial.js';
+import { townCells, houseMeshes, blockMesh, churchMeshes } from './townMeshes.js';
+import { treeMesh, hedgeMesh } from './countrysideMeshes.js';
 
 /** Display choices (not geographical data). */
 const LOOK = {
@@ -19,14 +25,35 @@ const LOOK = {
   river: { river: [28, 0x4f7896], canal: [14, 0x4f7896] },
   rail: { main: [5, 0x4a4038], siding: [4, 0x5a5048] },
   road: { main: [9, 0xc8bfa8], secondary: [6, 0xbdb39a], minor: [4, 0xb0a890] },
-  townBlocks: 2, // blocks per built-up cell
-  townColours: [0x8c7f70, 0x9d8f7c, 0x7f7468],
+  sub: 25, // cells (100 m) along a sub-block's side: 2.5 km
+  nearRing: 1, // tiles around the aircraft's own that get the near detail
+  dropRing: 2, // near detail is dropped beyond this ring
+  houseRange: 5000, // m from the aircraft to a sub-block's centre: houses within, blocks beyond
+  treeRange: 7000,
+  hedgeRange: 4000,
 };
 
-function groundGeometry(terrain, box, step) {
+/** The 1944 land cover to draw: today's forest thinned (countryside1944.js); everything else as mapped. */
+export function drawnCover(terrain, tile) {
+  const box = tileBounds(tile.i, tile.j);
+  const isForest = (c, r) => {
+    if (c >= 0 && r >= 0 && c < COVER_N && r < COVER_N) return tile.cover[r * COVER_N + c] === COVER.FOREST;
+    return terrain.cover(box.minX + (c + 0.5) * COVER_STEP, box.minZ + (r + 0.5) * COVER_STEP) === COVER.FOREST;
+  };
+  const out = Uint8Array.from(tile.cover);
+  for (let r = 0; r < COVER_N; r += 1) for (let c = 0; c < COVER_N; c += 1) {
+    const k = r * COVER_N + c;
+    if (out[k] === COVER.FOREST && !keepForest(isForest, c, r, tile.i * COVER_N + c, tile.j * COVER_N + r)) out[k] = COVER.FIELD;
+  }
+  return out;
+}
+
+function groundGeometry(terrain, box, step, drawCover) {
   const n = Math.round((box.maxX - box.minX) / step) + 1;
   const pos = new Float32Array(n * n * 3);
   const col = new Float32Array(n * n * 3);
+  const field = new Float32Array(n * n);
+  const bocage = new Float32Array(n * n);
   const c = new THREE.Color();
   for (let r = 0; r < n; r += 1) {
     for (let k = 0; k < n; k += 1) {
@@ -34,9 +61,13 @@ function groundGeometry(terrain, box, step) {
       const z = box.minZ + r * step;
       const v = (r * n + k) * 3;
       pos[v] = x; pos[v + 1] = terrain.height(x, z); pos[v + 2] = z;
-      const cover = terrain.cover(Math.min(x, box.maxX - 1), Math.min(z, box.maxZ - 1));
-      c.setHex(LOOK.cover[cover ?? (pos[v + 1] <= 0 ? COVER.SEA : COVER.FIELD)]);
+      const cell = Math.min(COVER_N - 1, Math.floor((z - box.minZ) / COVER_STEP)) * COVER_N + Math.min(COVER_N - 1, Math.floor((x - box.minX) / COVER_STEP));
+      const cover = drawCover[cell];
+      c.setHex(LOOK.cover[cover]);
       col[v] = c.r; col[v + 1] = c.g; col[v + 2] = c.b;
+      field[r * n + k] = cover === COVER.FIELD ? 1 : 0;
+      const ll = toLatLon(x, z);
+      bocage[r * n + k] = inBocage(ll.lat, ll.lon) ? 1 : 0;
     }
   }
   const index = [];
@@ -49,6 +80,8 @@ function groundGeometry(terrain, box, step) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('field', new THREE.BufferAttribute(field, 1));
+  g.setAttribute('bocage', new THREE.BufferAttribute(bocage, 1));
   g.setIndex(index);
   g.computeVertexNormals();
   return g;
@@ -103,39 +136,61 @@ function linesMesh(terrain, tile, layer, styles) {
   return group;
 }
 
-function townBlocks(terrain, tile) {
+/** Sub-blocks of a tile (2.5 km squares) with their far town blocks. */
+function subBlocks(terrain, tile, drawCover, group) {
   const box = tileBounds(tile.i, tile.j);
-  const cells = [];
-  for (let k = 0; k < tile.cover.length; k += 1) if (tile.cover[k] === COVER.TOWN) cells.push(k);
-  if (!cells.length) return null;
-  const count = cells.length * LOOK.townBlocks;
-  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), count);
-  const m = new THREE.Matrix4();
-  const colour = new THREE.Color();
-  let seed = tile.i * 7919 + tile.j * 104729 + 1;
-  const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  let n = 0;
-  for (const k of cells) {
-    for (let b = 0; b < LOOK.townBlocks; b += 1) {
-      const x = box.minX + ((k % COVER_N) + 0.15 + 0.7 * rand()) * COVER_STEP;
-      const z = box.minZ + (Math.floor(k / COVER_N) + 0.15 + 0.7 * rand()) * COVER_STEP;
-      const w = 15 + 20 * rand();
-      const h = 6 + 8 * rand();
-      m.makeRotationY(rand() * Math.PI);
-      m.scale(new THREE.Vector3(w, h, 10 + 15 * rand()));
-      m.setPosition(x, terrain.height(x, z) + h / 2, z);
-      mesh.setMatrixAt(n, m);
-      mesh.setColorAt(n, colour.setHex(LOOK.townColours[n % LOOK.townColours.length]));
-      n += 1;
-    }
+  const subs = [];
+  for (let r0 = 0; r0 < COVER_N; r0 += LOOK.sub) for (let c0 = 0; c0 < COVER_N; c0 += LOOK.sub) {
+    const cells = townCells(drawCover, c0, r0, LOOK.sub);
+    const blocks = blockMesh(terrain, tile, cells);
+    if (blocks) group.add(blocks);
+    subs.push({
+      c0, r0, cells, blocks, houses: null, trees: null, hedges: null,
+      x: box.minX + (c0 + LOOK.sub / 2) * COVER_STEP, z: box.minZ + (r0 + LOOK.sub / 2) * COVER_STEP,
+    });
   }
-  return mesh;
+  return subs;
+}
+
+/** Build the near detail of a tile: houses, trees, hedgerows and minor roads. */
+function buildDetail(terrain, rec) {
+  const { tile, drawCover } = rec;
+  const box = tileBounds(tile.i, tile.j);
+  const detail = new THREE.Group();
+  const isBocageField = (x, z) => {
+    const c = Math.floor((x - box.minX) / COVER_STEP);
+    const r = Math.floor((z - box.minZ) / COVER_STEP);
+    const cover = c >= 0 && r >= 0 && c < COVER_N && r < COVER_N ? drawCover[r * COVER_N + c] : terrain.cover(x, z);
+    if (cover !== COVER.FIELD) return false;
+    const ll = toLatLon(x, z);
+    return inBocage(ll.lat, ll.lon);
+  };
+  for (const s of rec.subs) {
+    s.houses = houseMeshes(terrain, tile, s.cells);
+    s.trees = treeMesh(terrain, tile, drawCover, s.c0, s.r0, LOOK.sub);
+    s.hedges = hedgeMesh(terrain, tile, isBocageField, s.c0, s.r0, LOOK.sub);
+    for (const m of [s.houses, s.trees, s.hedges]) if (m) { m.visible = false; detail.add(m); }
+  }
+  detail.add(linesMesh(terrain, tile, 'road', { minor: LOOK.road.minor }));
+  rec.group.add(detail);
+  rec.detail = detail;
+}
+
+function dropDetail(rec) {
+  if (!rec.detail) return;
+  rec.group.remove(rec.detail);
+  rec.detail.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
+  rec.detail = null;
+  for (const s of rec.subs) {
+    s.houses = s.trees = s.hedges = null;
+    if (s.blocks) s.blocks.visible = true;
+  }
 }
 
 /** The renderer side of the streamed world: add and drop tiles' meshes. */
 export function createTerrainRenderer(scene, terrain) {
-  const meshes = new Map();
-  const groundMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const meshes = new Map(); // "i,j" -> { tile, drawCover, group, subs, detail }
+  const groundMat = createGroundMaterial();
   let far = null;
   return {
     /** The coarse whole-area mesh, from the overview grid. */
@@ -175,21 +230,45 @@ export function createTerrainRenderer(scene, terrain) {
     },
     addTile(tile) {
       const group = new THREE.Group();
-      group.add(new THREE.Mesh(groundGeometry(terrain, tileBounds(tile.i, tile.j), LOOK.meshStep), groundMat));
+      const drawCover = drawnCover(terrain, tile);
+      group.add(new THREE.Mesh(groundGeometry(terrain, tileBounds(tile.i, tile.j), LOOK.meshStep, drawCover), groundMat));
       group.add(linesMesh(terrain, tile, 'river', LOOK.river));
       group.add(linesMesh(terrain, tile, 'rail', LOOK.rail));
       group.add(linesMesh(terrain, tile, 'road', { main: LOOK.road.main, secondary: LOOK.road.secondary }));
-      const towns = townBlocks(terrain, tile);
-      if (towns) group.add(towns);
+      const churches = churchMeshes(terrain, tile);
+      if (churches) group.add(churches);
+      const subs = subBlocks(terrain, tile, drawCover, group);
       scene.add(group);
-      meshes.set(`${tile.i},${tile.j}`, group);
+      meshes.set(`${tile.i},${tile.j}`, { tile, drawCover, group, subs, detail: null });
     },
     dropTile(i, j) {
-      const group = meshes.get(`${i},${j}`);
-      if (!group) return;
-      scene.remove(group);
-      group.traverse((o) => { o.geometry?.dispose(); if (o.material && o.material !== groundMat) o.material.dispose(); });
+      const rec = meshes.get(`${i},${j}`);
+      if (!rec) return;
+      scene.remove(rec.group);
+      rec.group.traverse((o) => { o.geometry?.dispose(); if (o.material && o.material !== groundMat) o.material.dispose(); });
       meshes.delete(`${i},${j}`);
+    },
+    /**
+     * Call each frame with the aircraft's position: builds the near detail of at most one tile per
+     * call, drops it from tiles left behind, and shows houses, trees and hedges by distance.
+     */
+    update(x, z) {
+      const here = tileOf(x, z);
+      let built = false;
+      for (const rec of meshes.values()) {
+        const ring = Math.max(Math.abs(rec.tile.i - here.i), Math.abs(rec.tile.j - here.j));
+        if (ring <= LOOK.nearRing && !rec.detail && !built) { buildDetail(terrain, rec); built = true; }
+        else if (ring > LOOK.dropRing && rec.detail) dropDetail(rec);
+        if (!rec.detail) continue;
+        for (const s of rec.subs) {
+          const d = Math.hypot(s.x - x, s.z - z);
+          const houses = Boolean(s.houses) && d < LOOK.houseRange;
+          if (s.houses) s.houses.visible = houses;
+          if (s.blocks) s.blocks.visible = !houses;
+          if (s.trees) s.trees.visible = d < LOOK.treeRange;
+          if (s.hedges) s.hedges.visible = d < LOOK.hedgeRange;
+        }
+      }
     },
     get tileCount() { return meshes.size; },
   };

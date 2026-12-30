@@ -11,7 +11,10 @@
 //   5. post-war reservoirs are removed by name (POST_WAR_WATER);
 //   6. closed railways are restored only where a source shows them in 1944 (RESTORED_RAILWAYS);
 //   7. towns are drawn at their 1944 size (src/world/towns1944.js);
-//   8. forests come from OSM, thinned when trees are placed (assumption A3).
+//   8. forests come from OSM, thinned when trees are placed (assumption A3);
+//   9. churches: Christian places of worship and church or cathedral buildings, which give the
+//      villages their spires; chapels are left out (assumption A9: almost all parish churches in
+//      the area predate 1944).
 
 /** Ring roads and expressways built after 1944, matched against the road's name (lower case). */
 export const POST_WAR_ROADS = [
@@ -35,12 +38,23 @@ const named = (tags, list) => {
   return list.some((n) => text.includes(n));
 };
 
+/** 'cathedral', 'church', or null: Christian churches and cathedrals, not chapels (rule 9). */
+function churchKind(t) {
+  const name = lower(t.name);
+  if (t.building === 'chapel' || /^chapelle\b/.test(name)) return null;
+  const worship = t.amenity === 'place_of_worship' && (!t.religion || t.religion === 'christian');
+  if (!worship && !['church', 'cathedral'].includes(t.building)) return null;
+  return t.building === 'cathedral' || /^(basilique|cathédrale)\b/.test(name) ? 'cathedral' : 'church';
+}
+
 /**
  * Game layer for a feature, or null. geometry: 'line' | 'area' | 'point'.
- * Returns { layer, kind } where layer is road | rail | river | water | forest | town | place | coast.
+ * Returns { layer, kind } where layer is road | rail | river | water | forest | town | place | coast | church.
  */
 export function classify(tags, geometry) {
   const t = tags ?? {};
+  const church = churchKind(t); // rule 9
+  if (church) return { layer: 'church', kind: church };
   if (geometry === 'point') {
     if (['city', 'town', 'village'].includes(t.place) && t.name) return { layer: 'place', kind: t.place };
     return null;

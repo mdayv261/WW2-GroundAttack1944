@@ -5,6 +5,7 @@
 # Motorways, high-speed lines and post-war roads are kept here and removed by the 1944 rules in
 # src/world/corrections1944.js, so the rules stay visible and tested. Runways are kept only to read
 # the modern runway headings at the wartime airfields (docs/MAP_DATA.md); they are not drawn.
+# Churches (places of worship and church buildings) give the villages their spires (Phase 4 part B).
 set -eu
 cd "$(dirname "$0")/../.."
 RAW=data/raw
@@ -12,6 +13,8 @@ OUT=$RAW/work
 BBOX=-1.0,47.0,4.5,50.2
 mkdir -p "$OUT"
 
+# Clipping and merging take a while; set SKIP_CLIP=1 to reuse data/raw/work/area.osm.pbf.
+if [ -z "${SKIP_CLIP:-}" ] || [ ! -f "$OUT/area.osm.pbf" ]; then
 for f in "$RAW"/osm/*.osm.pbf; do
   name=$(basename "$f" .osm.pbf)
   echo "clip $name"
@@ -20,6 +23,7 @@ done
 
 echo "merge"
 osmium merge --overwrite -o "$OUT/area.osm.pbf" "$OUT"/*-area.osm.pbf
+fi
 
 echo "filter"
 osmium tags-filter --overwrite -o "$OUT/filtered.osm.pbf" "$OUT/area.osm.pbf" \
@@ -29,6 +33,8 @@ osmium tags-filter --overwrite -o "$OUT/filtered.osm.pbf" "$OUT/area.osm.pbf" \
   nwr/natural=water,coastline,wood \
   nwr/landuse=forest,residential,industrial,commercial,reservoir \
   n/place=city,town,village \
+  nwr/amenity=place_of_worship \
+  nwr/building=church,cathedral \
   w/aeroway=runway
 
 echo "export"

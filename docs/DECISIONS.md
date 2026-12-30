@@ -473,3 +473,15 @@ The P-38 manual's power-off indicated stall speeds (S15: 105 mph clean, 78 mph f
 - **Take-off setting** stays each aircraft's own (D46) for the scripted take-off; on the Mosquito its 15° (S57) lies between the 10° and 20° steps.
 - Speed limits, damage and the P-47's blow-up flaps (D47) are unchanged.
 
+## D49. Phase 4 part B: the 1944 countryside, towns, landmarks and airfields (30 Dec 2026, plan approved by the product owner)
+- **Churches from the map** (product owner's choice): 13,210 churches from OpenStreetMap places of worship and church buildings (rule 9, A9), from the map data already downloaded (no new download); the published tiles grew by 0.1 MB.
+- **Landmarks** (product owner): the cathedrals of Chartres, Rouen, Reims, Amiens, Beauvais, Évreux and Orléans and the Eiffel Tower as simple models at their Wikipedia heights (S58). Évreux is drawn without its spire, burnt in June 1940 and rebuilt in 1953.
+- **Forests thinned to 70%** of today's mapped area (S59; A3): deep forest kept, edges and small woods dropped first; trees drawn within 7 km.
+- **Bocage hedgerows** (product owner: yes, near the aircraft): staggered 110 m fields with 3.5 m hedges and hedgerow trees (S60), within 4 km, west of the Caen plain and in the Pays d'Auge (A10).
+- **Fields:** pre-consolidation strips about 60 × 250 m with summer crop colours, painted in the ground shader (A11), blending to an average colour beyond 2.5-7 km so they do not shimmer.
+- **Towns:** houses with pitched roofs (slate and tile) within 5 km, denser towards town centres; the part A blocks beyond.
+- **Airfields:** illustrative buildings (A12): hangars, control building, dispersal pens and windsock at Luftwaffe fields; tents and windsock at landing grounds.
+- **Haze:** a sky that pales to a hazy horizon; land fades into it from 4 km to 38 km.
+- **Frame rate:** near detail is built for the aircraft's tile and its eight neighbours, one tile per frame, and shown by distance in 2.5 km squares. Measured in Chrome: 75 frames per second (the display's rate) over Paris, Chartres and the bocage.
+- **Not yet solid:** trees, hedges and buildings are scenery only; the aircraft passes through them. Collisions with them come with the damage model (Phase 5) if wanted.
+

@@ -54,6 +54,15 @@ describe('1944 corrections (corrections1944.js)', () => {
     expect(classify({ natural: 'water', water: 'river' }, 'area')).toEqual({ layer: 'water', kind: 'river' });
     expect(classify({ railway: 'abandoned', name: 'Ligne de Gisors à Pacy' }, 'line')).toBeNull();
   });
+  it('keeps churches and cathedrals, not chapels or other religions (rule 9)', () => {
+    expect(classify({ amenity: 'place_of_worship', religion: 'christian', name: 'Église Saint-Martin' }, 'area')).toEqual({ layer: 'church', kind: 'church' });
+    expect(classify({ building: 'church' }, 'point')).toEqual({ layer: 'church', kind: 'church' });
+    expect(classify({ building: 'cathedral', name: 'Cathédrale Notre-Dame' }, 'area')).toEqual({ layer: 'church', kind: 'cathedral' });
+    expect(classify({ amenity: 'place_of_worship', name: 'Cathédrale Notre-Dame de Chartres' }, 'area').kind).toBe('cathedral');
+    expect(classify({ amenity: 'place_of_worship', name: 'Chapelle Saint-Roch' }, 'point')).toBeNull();
+    expect(classify({ building: 'chapel', amenity: 'place_of_worship' }, 'area')).toBeNull();
+    expect(classify({ amenity: 'place_of_worship', religion: 'muslim' }, 'area')).toBeNull();
+  });
   it('keeps named towns and villages, forests, rivers and the coast', () => {
     expect(classify({ place: 'town', name: 'Dreux' }, 'point')).toEqual({ layer: 'place', kind: 'town' });
     expect(classify({ place: 'hamlet', name: 'x' }, 'point')).toBeNull();
@@ -121,5 +130,16 @@ describe('tile format and terrain', () => {
     expect(terrain.height(0, 0)).toBe(120);
     expect(terrain.surface(0, 0)).toBe('paved');
     expect(terrain.surface(50, 0)).toBe('grass');
+  });
+});
+
+describe('churches (map pipeline)', () => {
+  it('merges a place-of-worship point with its church building; a cathedral wins', async () => {
+    const { mergeChurches } = await import('../../src/world/lineTools.js');
+    const out = mergeChurches([
+      { x: 0, z: 0, cathedral: false }, { x: 15, z: 10, cathedral: true }, { x: 500, z: 0, cathedral: false },
+    ], 40);
+    expect(out).toHaveLength(2);
+    expect(out[0].cathedral).toBe(true);
   });
 });

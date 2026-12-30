@@ -104,3 +104,25 @@ export function fillPolygon(rings, grid, cols, rows, x0, z0, cell, value, combin
     }
   }
 }
+
+/** One church per building: points closer than `dist` metres merge (a cathedral wins). */
+export function mergeChurches(list, dist) {
+  const cell = new Map();
+  const out = [];
+  const keyOf = (x, z) => `${Math.floor(x / dist)},${Math.floor(z / dist)}`;
+  for (const c of list) {
+    const cx = Math.floor(c.x / dist);
+    const cz = Math.floor(c.z / dist);
+    let near = null;
+    for (let dz = -1; dz <= 1 && !near; dz += 1) for (let dx = -1; dx <= 1 && !near; dx += 1) {
+      near = (cell.get(`${cx + dx},${cz + dz}`) ?? []).find((o) => Math.hypot(o.x - c.x, o.z - c.z) < dist) ?? null;
+    }
+    if (near) { near.cathedral ||= c.cathedral; continue; }
+    const k = keyOf(c.x, c.z);
+    if (!cell.has(k)) cell.set(k, []);
+    const copy = { ...c };
+    cell.get(k).push(copy);
+    out.push(copy);
+  }
+  return out;
+}

@@ -3,6 +3,15 @@
 Research record for the France 1944 map. Phase 0 first pass, 29 Dec 2026; Phase 4 part A built 29 Dec 2026
 (downloads approved, D22).
 
+## As built (Phase 4 part B)
+
+- **Churches:** 13,210 from OSM (rule 9, A9); published map 19.5 MB of tiles (was 19.4 MB).
+- **Landmarks:** seven cathedrals and the Eiffel Tower (S58, A13).
+- **Countryside:** forests thinned to 70% (S59, A3), trees near the aircraft, the bocage with hedgerows (S60, A10), field strips (A11), minor roads near the aircraft.
+- **Towns:** houses with pitched roofs within 5 km of the aircraft, blocks beyond.
+- **Airfields:** hangars, control buildings, pens, tents and windsocks (A12).
+- **Sky:** pale hazy horizon; land fades into it from 4 km to 38 km.
+
 ## As built (Phase 4 part A)
 - **Pipeline:** `npm run map` (downloads skipped once present):
   1. `scripts/map/download.mjs`: the nine extracts (1,813 MB) and 24 GLO-90 tiles (103 MB) into `data/raw/` (git-ignored).
@@ -80,7 +89,23 @@ Source IDs continue the aircraft list in docs/AIRCRAFT_DATA.md.
 |---|---|---|---|
 | S54 | Wikipedia, "Advanced landing ground": coordinates of the USAAF A- and RAF B-series airfields in France; US standard runway sizes; revision 1378388568 | https://en.wikipedia.org/w/index.php?oldid=1378388568 | Wikipedia (D12) |
 | S55 | Wikipedia airfield articles, one per airfield, for the German use of each field and its coordinates; revisions listed in the table below | see below | Wikipedia (D12) |
+| S58 | English Wikipedia articles of the landmark buildings (coordinates, heights, 1944 condition); revisions listed in the table below | see below | Wikipedia (D12) |
+| S59 | French Wikipedia, "Forêt en France": forest area 17.5 million ha (32%) in 2023 (IGN); "la surface forestière a regagné 60 000 km² de 1912 à 2012"; revision 242081587 | https://fr.wikipedia.org/w/index.php?oldid=242081587 | Wikipedia (D12), citing IGN |
+| S60 | English Wikipedia, "Bocage" (1944 bocage on the Cotentin and around Saint-Lô; hedge barriers up to 16 ft; "hundreds of irregular hedged enclosures" per square mile), revision 1373384846; and "Hedge" (Blumenson: banks 3-12 ft high topped by a hedge), revision 1385752473 | https://en.wikipedia.org/w/index.php?oldid=1373384846 | Wikipedia (D12) |
 | S56 | French Wikipedia commune population data ("Modèle:Données/<commune>/évolution population"), which cite the EHESS "Cassini" historical census database and INSEE; revisions listed in the census table | https://fr.wikipedia.org | Wikipedia (D12), citing the official census |
+
+### S58: landmark articles
+
+| Landmark | Revision | Figures used | 1944 condition |
+|---|---|---|---|
+| Chartres Cathedral | 1391897620 | 48.4478 N 1.4878 E; length 130 m; nave 37 m; north spire 113 m, south spire 105 m | Saved from destruction on 16 August 1944 |
+| Rouen Cathedral | 1383117653 | 49.4402 N 1.0950 E; exterior length 144 m; nave vault 28 m; Saint-Romain tower 82 m, Butter Tower 75 m; spire 151 m (completed 1882) | Bombed April and June 1944 (south aisle, Saint-Romain tower burnt); the spire stood |
+| Reims Cathedral | 1393404779 | 49.25389 N 4.03417 E; length 149.17 m; towers 81 m (spires never built) | Damage from 1914-1919; 1944 not mentioned |
+| Amiens Cathedral | 1391420420 | 49.89500 N 2.30222 E; length 145 m; height 42.30 m; flèche 112.70 m | Minor damage in the wars |
+| Beauvais Cathedral | 1392198140 | 49.4326 N 2.0814 E; length 72.5 m; choir 48.5 m under the vault; tower fell in 1573 | Spared serious damage though the town was almost destroyed |
+| Évreux Cathedral | 1393710338 | 49.02417 N 1.15083 E; no heights given | Spire burnt in the June 1940 bombing, rebuilt 1953: no spire in 1944 |
+| Orléans Cathedral | 1391425643 | 47.90111 N 1.91056 E; towers 88 m; bell tower (crossing spire) 114 m | Severe damage in the war (dates not given) |
+| Eiffel Tower | 1393792881 | 48.858222 N 2.294500 E; architectural height 300 m; aerial added 1957 | Standing (ordered destroyed in August 1944; not done) |
 
 ### S55: airfield articles
 
@@ -177,7 +202,8 @@ Not found under their plain names (handled by the general town rule): Falaise, V
 5. **Remove modern reservoirs:** for example Lac d'Orient, Lac du Der-Chantecoq, and Lac du Temple and Lac Amance in Champagne. Dates are to be sourced in Phase 4.
 6. **Restore closed railways:** OSM `railway=abandoned`, `disused` and `razed` ways are restored only where a period map shows the line in 1944.
 7. **Shrink towns** to their approximate 1944 size. The method is to be decided (see assumptions).
-8. **Forests:** modern forest cover is larger than in 1944. Proposal: use OSM forests, thinned. This is an assumption, A3.
+8. **Forests:** modern forest cover is larger than in 1944. OSM forests are thinned to about 70% (A3).
+9. **Churches:** Christian places of worship and church or cathedral buildings give each village its spire; chapels are left out (A9).
 
 ## Candidate 1944 airfields (not yet sourced)
 **Luftwaffe airfields (German start points and Allied targets):**
@@ -196,12 +222,17 @@ Positions and layouts come from historical sources in Phase 4. Possible sources:
 |---|---|---|---|
 | A1 | Rivers, coastline and relief unchanged since 1944, apart from listed reservoirs | as modern | Natural features changed little |
 | A2 | Main, secondary and minor roads follow 1944 routes, except post-war ring roads and expressways removed by name (`POST_WAR_ROADS`: Boulevard Périphérique, Francilienne, rocades, voies rapides) | | Most routes nationales and departmental roads predate 1944 |
-| A3 | Forests from OSM; thinning applied when trees are placed (part B) | not yet | Forest cover grew after 1944 |
+| A3 | Forests from OSM, thinned to 70% of today's area (S59: a steady regain of 60,000 km² from 1912 to 2012 puts 1944 at about 70% of the 2023 area; national figure). Cells deep inside large forests are always kept; edges and small woods are dropped first. Thinned cells are drawn as farmland; the 2D map still shows today's forests | `src/world/countryside1944.js` | Forest cover grew after 1944 |
 | A4 | Towns: 54 main towns keep the share of today's built-up area given by 1936 ÷ latest population (S56), nearest the centre; other towns keep 60%; villages keep 300 m around the centre; built-up land more than 4 km from any town or village is cleared (2,920 cells, 29 km²) | `scripts/map/towns.mjs` | Towns were denser in 1944, so the census share errs small |
 | A5 | Post-war reservoirs removed by name: Lac d'Orient, Lac du Der, Lac du Temple, Lac Amance | | Built 1966-1990 (dates to be sourced) |
 | A6 | Airfields: level areas 250 m beyond the runway ends and 150 m either side; the runway heading of 13 Luftwaffe fields taken from the modern runway on the site; 1,600 m concrete where not sourced; landing-ground headings east-west | `src/world/airfields1944.js` | 1944 layouts not found except Dreux and B-3 |
 | A7 | No closed railways restored yet: none checked against a 1944 source | | Open gap |
 | A8 | Land below 0 m in the elevation is sea | | GLO-90 has no tiles over the sea, read as 0 m |
+| A9 | Churches: every Christian place of worship and church or cathedral building in OSM (13,210 after merging duplicates within 40 m), chapels left out, drawn as a parish church with tower and spire (larger where OSM marks a cathedral) | rule 9, `scripts/map/build.mjs` | Almost all parish churches in the area predate 1944; post-war churches are not removed |
+| A10 | Bocage: hedged small fields (110 m, S60) with 3.5 m hedges (S60) in two boxes: west of the Caen plain (1.0° W-0.45° W, 48.6-49.35° N) and the Pays d'Auge (0.05° W-0.45° E, 48.85-49.3° N); rows staggered, a quarter of hedge lengths open | `src/world/countryside1944.js` | S60 places the 1944 bocage fighting on the Cotentin and around Saint-Lô, just west of the area; boundaries estimated |
+| A11 | Fields: strips about 60 × 250 m everywhere outside the bocage (before the post-war consolidation), turning direction from one square kilometre to the next; summer crop colours | `src/render/groundMaterial.js` | Display estimate; not sourced |
+| A12 | Airfield buildings: illustrative layouts (Luftwaffe: three hangars, a control building, eight dispersal pens; landing grounds: three rows of tents; a windsock at each), not the historical plans | `src/world/airfieldLayout.js` | 1944 layouts not found |
+| A13 | Landmark models: cathedrals face due east; tower bodies half the spire top where not given; Reims nave 38 m, Amiens towers 62 m, Évreux and Orléans sizes estimated | `src/world/landmarks1944.js` | Shapes simplified; heights from S58 where given |
 
 ## Assumptions (Phase 0 first pass)
 | ID | Assumption | Reason |
