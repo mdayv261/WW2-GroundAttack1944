@@ -19,6 +19,15 @@ function merge(base, over) {
   return out;
 }
 
+/** Flap lever positions as fractions of full travel (D48). */
+export function flapStops(f) {
+  if (f.fixedPositions) return [0, f.takeoffAngle / f.maxAngle, 1];
+  const stops = [];
+  for (let a = 0; a < f.maxAngle - 1e-6; a += f.leverStep) stops.push(a / f.maxAngle);
+  stops.push(1);
+  return stops;
+}
+
 export function buildModel(data) {
   const d = unwrap(merge(SHARED, data));
   const { span, length, wingArea } = d.dimensions;
@@ -161,11 +170,13 @@ export function buildModel(data) {
     surfaces,
     inertiaFor,
     cd0: d.wing.cd0,
-    // Flap lever stops as fractions of full travel: up, the aircraft's take-off setting, fully down (D46).
     flapDamage: d.flapDamage, // overspeed damage settings (D47)
     fuselagePitch: d.fuselagePitch, // nose-up pitching moment per radian of angle of attack (D46)
     pitchRigging: d.pitchRigging, // cruise condition for zero elevator trim (D46)
-    flaps: { ...d.flaps, stops: [0, d.flaps.takeoffAngle / d.flaps.maxAngle, 1] },
+    // Flaps (D46, D48): `takeoff` is the take-off setting and `stops` the lever positions, both as
+    // fractions of full travel: 10° steps up to the full angle, or up / take-off / landing on an
+    // aircraft with fixed positions (Fw 190).
+    flaps: { ...d.flaps, takeoff: d.flaps.takeoffAngle / d.flaps.maxAngle, stops: flapStops(d.flaps) },
     slats: d.slats ?? null, // automatic leading-edge slats: { clMaxAdd, openCl }
     gearSpeedLimit: d.gearSpeedLimit ?? null,
     gearDrag: d.gearDrag,

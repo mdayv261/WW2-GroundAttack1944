@@ -93,6 +93,8 @@ export const SHARED = {
     height: estimate(3000, 'Typical cruising height (m) for the rigging check'),
   },
   flaps: {
+    leverStep: estimate(10 * UNIT.DEG, 'Each press of the flap key or button moves the flaps this far (product owner\'s choice, D48); the last step reaches the full angle'),
+    fixedPositions: estimate(false, 'Flaps set in steps (leverStep); true for an aircraft whose flaps had only up, take-off and landing positions'),
     clMaxAdd: estimate(0.6, 'Extra maximum lift from split or plain landing flaps, fully down'),
     clAdd: estimate(0.4, 'Extra lift at a given angle from landing flaps, fully down'),
     cd: estimate(0.045, 'Drag coefficient of landing flaps fully down, on wing area'),

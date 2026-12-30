@@ -64,9 +64,9 @@ describe('input mapper', () => {
   });
   it('one-shot buttons and keys go through the same actions; held buttons do not', () => {
     const c = createControlInput();
-    const left = updateControls(c, p47, fakeKeys({}, ['gear', 'restart']), joyReading({ pressedNow: ['flaps', 'trimUp'] }), 0.01);
+    const left = updateControls(c, p47, fakeKeys({}, ['gear', 'restart']), joyReading({ pressedNow: ['flapsDown', 'trimUp'] }), 0.01);
     expect(c.gearDown).toBe(true);
-    expect(c.flaps).toBe(0.5);
+    expect(c.flaps).toBeCloseTo(0.25, 9); // 10° of the P-47's 40°
     expect(left).toEqual(['restart']);
   });
 });
@@ -80,12 +80,27 @@ describe('actions', () => {
     expect(nextPowerLevel(POWER.EMERGENCY, bf)).toBe(POWER.BOOST); // MW 50
     expect(nextPowerLevel(POWER.NORMAL, buildModel(AIRCRAFT.typhoon1b))).toBe(POWER.NORMAL);
   });
-  it('flaps step up → half → down → up', () => {
+  it('flaps move 10° a press, down to full and back up, stopping at each end (D48)', () => {
     const c = createControlInput();
-    for (const want of [0.5, 1, 0]) {
-      applyAction('flaps', c, p47);
-      expect(c.flaps).toBe(want);
-    }
+    const deg = () => Math.round(c.flaps * 40);
+    const seen = [];
+    for (let i = 0; i < 5; i += 1) { applyAction('flapsDown', c, p47); seen.push(deg()); }
+    expect(seen).toEqual([10, 20, 30, 40, 40]);
+    applyAction('flapsUp', c, p47);
+    expect(deg()).toBe(30);
+  });
+  it('Mosquito: the last step reaches its full 45°; the Fw 190 keeps up / take-off / landing (D48)', () => {
+    const mosquito = buildModel(AIRCRAFT.mosquitofb6);
+    const c = createControlInput();
+    for (let i = 0; i < 5; i += 1) applyAction('flapsDown', c, mosquito);
+    expect(c.flaps * 45).toBeCloseTo(45, 9);
+    applyAction('flapsUp', c, mosquito);
+    expect(c.flaps * 45).toBeCloseTo(40, 9);
+    const fw = buildModel(AIRCRAFT.fw190a8);
+    const f = createControlInput();
+    const angles = [];
+    for (let i = 0; i < 3; i += 1) { applyAction('flapsDown', f, fw); angles.push(Math.round(f.flaps * 60)); }
+    expect(angles).toEqual([10, 60, 60]);
   });
 });
 
@@ -94,7 +109,7 @@ describe('keyboard', () => {
     const handlers = {};
     return {
       addEventListener: (type, fn) => { handlers[type] = fn; },
-      send: (type, code, tagName = 'BODY') => handlers[type]({ code, repeat: false, target: { tagName }, preventDefault() {} }),
+      send: (type, code, tagName = 'BODY', shiftKey = false) => handlers[type]({ code, shiftKey, repeat: false, target: { tagName }, preventDefault() {} }),
     };
   }
   it('ignores keys typed into a text box or menu', () => {
@@ -108,5 +123,13 @@ describe('keyboard', () => {
     t.send('keydown', 'ArrowLeft');
     expect(k.takeActions()).toEqual(['gear']);
     expect(k.axis('roll')).toBe(-1);
+  });
+  it('F lowers the flaps a step and Shift+F raises them (D48)', () => {
+    const t = fakeTarget();
+    const k = createKeyboard(t);
+    t.send('keydown', 'KeyF');
+    t.send('keyup', 'KeyF');
+    t.send('keydown', 'KeyF', 'BODY', true);
+    expect(k.takeActions()).toEqual(['flapsDown', 'flapsUp']);
   });
 });

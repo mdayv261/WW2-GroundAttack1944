@@ -20,13 +20,10 @@ export function applyAction(action, controls, model) {
     case 'power':
       controls.powerLevel = nextPowerLevel(controls.powerLevel, model);
       return null;
-    case 'flaps': // up → take-off → down → up
-      controls.flaps = nextFlapStop(flapStops(model), controls.flaps, 1) ?? 0;
-      return null;
-    case 'flapsDown':
+    case 'flapsDown': // one step down (10°, or the next fixed position)
       controls.flaps = nextFlapStop(flapStops(model), controls.flaps, 1) ?? controls.flaps;
       return null;
-    case 'flapsUp':
+    case 'flapsUp': // one step up
       controls.flaps = nextFlapStop(flapStops(model), controls.flaps, -1) ?? controls.flaps;
       return null;
     case 'gear':

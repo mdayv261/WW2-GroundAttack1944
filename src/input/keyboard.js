@@ -16,10 +16,15 @@ export const AXIS_KEYS = {
   brakeRight: [[], ['KeyI']], // right wheel brake alone, held
 };
 
+/** One-shot keys held with Shift, and their actions (D48). */
+export const SHIFT_KEY_ACTIONS = {
+  KeyF: 'flapsUp',
+};
+
 /** One-shot keys and the action each one triggers (see actions.js). */
 export const KEY_ACTIONS = {
   KeyE: 'power',
-  KeyF: 'flaps',
+  KeyF: 'flapsDown',
   KeyG: 'gear',
   KeyB: 'diveFlaps',
   KeyC: 'cooling',
@@ -45,7 +50,7 @@ export const KEY_HELP = [
   ['E', 'power: normal → emergency → boost (MW 50 / water)'],
   ['[ / ]', 'elevator trim nose down / up'],
   [', / .', 'rudder trim left / right'],
-  ['F', 'flaps: up → half → down'],
+  ['F / Shift+F', 'flaps down / up one step (10°; Fw 190: up, take-off, landing)'],
   ['G', 'undercarriage'],
   ['B', 'dive-recovery flaps (P-47)'],
   ['C', 'radiator / cowl flaps'],
@@ -76,7 +81,8 @@ export function createKeyboard(target = window) {
     if (e.code.startsWith('Arrow') || e.code === 'F2' || e.code === 'F3' || e.code === 'Space') e.preventDefault();
     if (e.repeat) return;
     down.add(e.code);
-    if (KEY_ACTIONS[e.code]) pressed.push(KEY_ACTIONS[e.code]);
+    const action = (e.shiftKey && SHIFT_KEY_ACTIONS[e.code]) || KEY_ACTIONS[e.code];
+    if (action) pressed.push(action);
   });
   target.addEventListener('keyup', (e) => down.delete(e.code));
   target.addEventListener('blur', () => down.clear());

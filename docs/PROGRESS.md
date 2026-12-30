@@ -2,7 +2,13 @@
 
 Read this at the start of every session.
 
-## Current status: Phase 4 part A pushed and live, 30 Dec 2026, waiting for Mike's navigation test. Pilot g limits amended (D44); autopilot added (D45); trim and flaps in degrees, trim buttons swapped, pitch rigging and stability (D46); flap speed limits and damage (D47). Mike's Phase 2 and 3 flight tests continue alongside.
+## Current status: Phase 4 part A pushed and live, 30 Dec 2026, waiting for Mike's navigation test. Pilot g limits amended (D44); autopilot added (D45); trim and flaps in degrees, trim buttons swapped, pitch rigging and stability (D46); flap speed limits and damage (D47); flaps in 10° steps (D48). Mike's Phase 2 and 3 flight tests continue alongside.
+
+## Flaps in 10° steps (30 Dec 2026, D48)
+- **F or button 6:** flaps down 10°. **Shift+F or button 4:** up 10°. The Mosquito's last step reaches 45°.
+- **Fw 190:** keeps its three positions (up, 10° take-off, 60° landing).
+- **Test:** in each aircraft, press F repeatedly and watch the F3 flap reading step 10°, 20°, …; Shift+F steps back up. Fw 190: 10°, then 60°.
+- **Tests:** 1,105 pass; validation unchanged.
 
 ## Flap speed limits and damage (30 Dec 2026, D47)
 - **Limits:** each aircraft has a take-off and a fully-down flap limit speed (P-38 and Mosquito from their manuals; others estimates).

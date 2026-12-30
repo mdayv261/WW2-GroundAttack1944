@@ -56,13 +56,13 @@ describe.each(Object.keys(AIRCRAFT))('rigging: %s', (id) => {
     }
   });
 
-  it('has flap lever stops at up, its take-off angle and fully down', () => {
-    const [up, takeoff, down] = model.flaps.stops;
-    expect(up).toBe(0);
-    expect(down).toBe(1);
+  it('has a take-off flap setting, and lever stops from up to fully down (D48)', () => {
+    const { stops, takeoff } = model.flaps;
     expect(takeoff).toBeCloseTo(model.flaps.takeoffAngle / model.flaps.maxAngle, 9);
-    expect(takeoff).toBeGreaterThan(0);
-    expect(takeoff).toBeLessThan(1);
+    expect(stops[0]).toBe(0);
+    expect(stops[stops.length - 1]).toBe(1);
+    // Fixed positions include the take-off setting; 10° steps may fall either side of it (Mosquito 15°).
+    if (model.flaps.fixedPositions) expect(stops).toContain(takeoff);
   });
 });
 
@@ -76,11 +76,11 @@ describe('Me 262 cruise (S47)', () => {
 
 describe('flap lever and trim display', () => {
   const me262 = buildModel(AIRCRAFT.me262a1a);
-  it('the flap key steps up → 20° → 50° → up on the Me 262 (S47)', () => {
+  it('the flap key steps 10° at a time on the Me 262, matching its 10° flap marks (S47)', () => {
     const c = createControlInput();
     const seen = [];
-    for (let i = 0; i < 4; i += 1) { applyAction('flaps', c, me262); seen.push(Math.round(c.flaps * me262.flaps.maxAngle / UNIT.DEG)); }
-    expect(seen).toEqual([20, 50, 0, 20]);
+    for (let i = 0; i < 6; i += 1) { applyAction('flapsDown', c, me262); seen.push(Math.round(c.flaps * me262.flaps.maxAngle / UNIT.DEG)); }
+    expect(seen).toEqual([10, 20, 30, 40, 50, 50]);
   });
   it('flaps down and up buttons stop at each end', () => {
     expect(nextFlapStop([0, 0.4, 1], 1, 1)).toBeNull();

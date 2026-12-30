@@ -62,9 +62,9 @@ export function scriptedTakeoff(model, options = {}) {
   const c = createControlInput();
   c.gearDown = true;
   c.throttle = 1;
-  c.flaps = model.flaps.stops[1];
+  c.flaps = model.flaps.takeoff;
   c.powerLevel = { emergency: POWER.EMERGENCY, boost: POWER.BOOST }[options.setting] ?? POWER.NORMAL;
-  const vStall = stallSpeed(model, mass, model.flaps.stops[1]);
+  const vStall = stallSpeed(model, mass, model.flaps.takeoff);
   const nose = model.undercarriage.layout === 'nosewheel';
   const castor = model.undercarriage.tailwheel === 'castor';
   const rotatePitch = nose ? T.rotatePitchNose : T.rotatePitch;

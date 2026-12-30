@@ -466,3 +466,10 @@ The P-38 manual's power-off indicated stall speeds (S15: 105 mph clean, 78 mph f
 - **Warnings:** a notice when the limit is passed and at each damage stage; the F3 panel shows how far over.
 - **Same rules for the AI pilots** (D3): the damage is in the flight model.
 
+## D48. Flaps in 10° steps (30 Dec 2026, product owner)
+- **Request:** each press of F or joystick button 6 lowers the flaps 10°; each press of Shift+F or button 4 raises them 10°.
+- **Steps:** 10° up to the full angle; where the full angle is not a multiple of 10 (Mosquito 45°) the last step reaches it. The Me 262's flaps really are marked every 10° (S47).
+- **Fw 190 A-8 keeps three fixed positions** (product owner's choice): up, take-off (10°) and landing (60°), as its electric flaps had (estimate; no allowed source found).
+- **Take-off setting** stays each aircraft's own (D46) for the scripted take-off; on the Mosquito its 15° (S57) lies between the 10° and 20° steps.
+- Speed limits, damage and the P-47's blow-up flaps (D47) are unchanged.
+
