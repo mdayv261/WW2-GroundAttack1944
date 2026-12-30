@@ -7,7 +7,7 @@ Research record for the France 1944 map. Phase 0 first pass, 29 Dec 2026; Phase 
 
 - **Churches:** 13,210 from OSM (rule 9, A9); **stations:** 866 (rule 10, A14); published map 19.5 MB of tiles (was 19.4 MB).
 - **Landmarks:** seven cathedrals and the Eiffel Tower (S58, A13).
-- **Countryside:** forests thinned to 70% (S59, A3), trees near the aircraft, the bocage with hedgerows (S60, A10), field strips (A11), minor roads near the aircraft.
+- **Countryside:** forests thinned to 70% (S59, A3), trees near the aircraft, the bocage as small shaded fields with field-edge trees (S60, A10; hedges removed in D52), field strips (A11), minor roads near the aircraft.
 - **Towns:** houses with pitched roofs within 5 km of the aircraft, blocks beyond.
 - **Airfields:** hangars, control buildings, pens, tents and windsocks (A12).
 - **Sky:** pale hazy horizon; land fades into it from 4 km to 38 km.
@@ -232,12 +232,13 @@ Positions and layouts come from historical sources in Phase 4. Possible sources:
 | A7 | No closed railways restored yet: none checked against a 1944 source | | Open gap |
 | A8 | Land below 0 m in the elevation is sea | | GLO-90 has no tiles over the sea, read as 0 m |
 | A9 | Churches: every Christian place of worship and church or cathedral building in OSM (13,210 after merging duplicates within 40 m), chapels left out, drawn as a parish church with tower and spire (larger where OSM marks a cathedral) | rule 9, `scripts/map/build.mjs` | Almost all parish churches in the area predate 1944; post-war churches are not removed |
-| A10 | Bocage: hedged small fields (110 m, S60) with 3.5 m hedges (S60) in two boxes: west of the Caen plain (1.0° W-0.45° W, 48.6-49.35° N) and the Pays d'Auge (0.05° W-0.45° E, 48.85-49.3° N); rows staggered, a quarter of hedge lengths open | `src/world/countryside1944.js` | S60 places the 1944 bocage fighting on the Cotentin and around Saint-Lô, just west of the area; boundaries estimated |
+| A10 | Bocage: small fields (110 m, S60) shaded on the ground, with trees scattered along three quarters of the field edges (the hedges themselves no longer drawn, product owner, D52), in two boxes: west of the Caen plain (1.0° W-0.45° W, 48.6-49.35° N) and the Pays d'Auge (0.05° W-0.45° E, 48.85-49.3° N); rows staggered | `src/world/countryside1944.js` | S60 places the 1944 bocage fighting on the Cotentin and around Saint-Lô, just west of the area; boundaries estimated |
 | A11 | Fields: strips about 60 × 250 m everywhere outside the bocage (before the post-war consolidation), turning direction from one square kilometre to the next; summer crop colours | `src/render/groundMaterial.js` | Display estimate; not sourced |
 | A12 | Airfield buildings: illustrative layouts (Luftwaffe: three hangars, a control building, eight dispersal pens; landing grounds: three rows of tents; a windsock at each), not the historical plans | `src/world/airfieldLayout.js` | 1944 layouts not found |
 | A14 | Railway stations: 866 OSM stations and halts kept after removing metro, tram, RER-only and TGV/airport/new-town stations by tag and name (`POST_WAR_STATIONS`); drawn only where a railway is drawn within 150 m (lines closed since have no station) | rule 10 | Most stations on the lines in the area predate 1944; other post-war halts are not removed |
 | A15 | Avenues of trees: three rows (two on one side, one on the other) along main and secondary roads through open farmland, a tree every 18 m; not through towns, woods or water | `src/render/countrysideMeshes.js` | Product owner's request (D50); a display choice, not mapped trees |
 | A16 | Railway track drawn at twice real size (product owner, D51): standard gauge (S61) and 2.6 × 0.25 m timber sleepers (S62) doubled, sleepers every 1.3 m drawn (0.65 m real, an estimate between S62's 0.79 m and 0.48-0.50 m; French 1944 spacing not found); rails drawn 0.3 m wide (real heads about 7 cm, not sourced) so they show from the air; light-brown sleepers, black rails, grey ballast. Every line drawn as single track (the tiles do not record double track) | `src/render/railTexture.js` | Display choice for visibility |
+| A17 | No tree within 10 m of a railway's centre line (forest, field-edge and roadside trees): a cleared corridor about 20 m wide through woods | `src/render/countrysideMeshes.js` | Product owner's request (D52); railways through woods ran in cleared strips; width a display choice so no crown (13 m at most) reaches the track |
 | A13 | Landmark models: cathedrals face due east; tower bodies half the spire top where not given; Reims nave 38 m, Amiens towers 62 m, Évreux and Orléans sizes estimated | `src/world/landmarks1944.js` | Shapes simplified; heights from S58 where given |
 
 ## Assumptions (Phase 0 first pass)

@@ -1,7 +1,8 @@
 // Draws the streamed world (D43, Phase 4 part B): for each 10 km tile, a ground mesh coloured by land
 // cover with the 1944 field patchwork (groundMaterial.js), rivers, railways and roads as ribbons laid
 // on the ground, churches, and towns as simple blocks. Tiles next to the aircraft's own also get the
-// near detail: houses instead of blocks, trees on the 1944 forest, bocage hedgerows and minor roads,
+// near detail: houses instead of blocks, trees on the 1944 forest and along bocage field edges, road
+// avenues and minor roads, with no tree on a railway (D52),
 // built one tile per frame and shown by distance in 2.5 km sub-blocks. A coarse mesh of the whole
 // area (1 km) lies under the tiles out to the horizon.
 // Reads the terrain (src/world/terrain.js); never changes it.
@@ -12,7 +13,7 @@ import { COVER, COVER_N, COVER_STEP } from '../world/tileFormat.js';
 import { keepForest, inBocage } from '../world/countryside1944.js';
 import { createGroundMaterial } from './groundMaterial.js';
 import { townCells, houseMeshes, blockMesh, churchMeshes, stationMeshes } from './townMeshes.js';
-import { treeMesh, hedgeMesh, roadTreeSpots, roadTreeMesh } from './countrysideMeshes.js';
+import { treeMesh, fieldEdgeTreeMesh, roadTreeSpots, roadTreeMesh, railClear } from './countrysideMeshes.js';
 import { TRACK, createRailTexture } from './railTexture.js';
 
 /** Display choices (not geographical data). */
@@ -31,7 +32,6 @@ const LOOK = {
   dropRing: 2, // near detail is dropped beyond this ring
   houseRange: 5000, // m from the aircraft to a sub-block's centre: houses within, blocks beyond
   treeRange: 7000,
-  hedgeRange: 4000,
 };
 
 /** The 1944 land cover to draw: today's forest thinned (countryside1944.js); everything else as mapped. */
@@ -158,14 +158,14 @@ function subBlocks(terrain, tile, drawCover, group) {
     const blocks = blockMesh(terrain, tile, cells);
     if (blocks) group.add(blocks);
     subs.push({
-      c0, r0, cells, blocks, houses: null, trees: null, hedges: null,
+      c0, r0, cells, blocks, houses: null, trees: null, edgeTrees: null,
       x: box.minX + (c0 + LOOK.sub / 2) * COVER_STEP, z: box.minZ + (r0 + LOOK.sub / 2) * COVER_STEP,
     });
   }
   return subs;
 }
 
-/** Build the near detail of a tile: houses, trees, hedgerows and minor roads. */
+/** Build the near detail of a tile: houses, trees and minor roads. */
 function buildDetail(terrain, rec) {
   const { tile, drawCover } = rec;
   const box = tileBounds(tile.i, tile.j);
@@ -179,8 +179,9 @@ function buildDetail(terrain, rec) {
     return inBocage(ll.lat, ll.lon);
   };
   // Roadside avenues: placed for the whole tile, then shared out to the sub-blocks.
+  const clear = railClear(tile);
   const roadSpots = rec.subs.map(() => []);
-  for (const p of roadTreeSpots(tile, drawCover, (kind) => LOOK.road[kind][0] / 2)) {
+  for (const p of roadTreeSpots(tile, drawCover, (kind) => LOOK.road[kind][0] / 2, clear)) {
     const c = Math.min(COVER_N - 1, Math.floor((p.x - box.minX) / COVER_STEP));
     const r = Math.min(COVER_N - 1, Math.floor((p.z - box.minZ) / COVER_STEP));
     roadSpots[Math.floor(r / LOOK.sub) * (COVER_N / LOOK.sub) + Math.floor(c / LOOK.sub)].push(p);
@@ -191,9 +192,9 @@ function buildDetail(terrain, rec) {
   });
   for (const s of rec.subs) {
     s.houses = houseMeshes(terrain, tile, s.cells);
-    s.trees = treeMesh(terrain, tile, drawCover, s.c0, s.r0, LOOK.sub);
-    s.hedges = hedgeMesh(terrain, tile, isBocageField, s.c0, s.r0, LOOK.sub);
-    for (const m of [s.houses, s.trees, s.hedges]) if (m) { m.visible = false; detail.add(m); }
+    s.trees = treeMesh(terrain, tile, drawCover, s.c0, s.r0, LOOK.sub, clear);
+    s.edgeTrees = fieldEdgeTreeMesh(terrain, tile, isBocageField, s.c0, s.r0, LOOK.sub, clear);
+    for (const m of [s.houses, s.trees, s.edgeTrees]) if (m) { m.visible = false; detail.add(m); }
   }
   detail.add(linesMesh(terrain, tile, 'road', { minor: LOOK.road.minor }));
   rec.group.add(detail);
@@ -206,7 +207,7 @@ function dropDetail(rec) {
   rec.detail.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
   rec.detail = null;
   for (const s of rec.subs) {
-    s.houses = s.trees = s.hedges = s.roadTrees = null;
+    s.houses = s.trees = s.edgeTrees = s.roadTrees = null;
     if (s.blocks) s.blocks.visible = true;
   }
 }
@@ -278,7 +279,7 @@ export function createTerrainRenderer(scene, terrain) {
     },
     /**
      * Call each frame with the aircraft's position: builds the near detail of at most one tile per
-     * call, drops it from tiles left behind, and shows houses, trees and hedges by distance.
+     * call, drops it from tiles left behind, and shows houses and trees by distance.
      */
     update(x, z) {
       const here = tileOf(x, z);
@@ -295,7 +296,7 @@ export function createTerrainRenderer(scene, terrain) {
           if (s.blocks) s.blocks.visible = !houses;
           if (s.trees) s.trees.visible = d < LOOK.treeRange;
           if (s.roadTrees) s.roadTrees.visible = d < LOOK.treeRange;
-          if (s.hedges) s.hedges.visible = d < LOOK.hedgeRange;
+          if (s.edgeTrees) s.edgeTrees.visible = d < LOOK.treeRange;
         }
       }
     },

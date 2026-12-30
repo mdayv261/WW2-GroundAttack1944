@@ -498,3 +498,7 @@ The P-38 manual's power-off indicated stall speeds (S15: 105 mph clean, 78 mph f
 - **Deviation, approved by the product owner: twice real size.** At real size the rails (about 7 cm) would vanish from any height and the 2.6 m track would be a thin line. Drawn: gauge 2.87 m (2 × 1,435 mm, S61), sleepers 5.2 × 0.5 m (2 × S62) every 1.3 m (2 × an estimated 0.65 m), rails 0.3 m wide (wider again, so they show from about 300 m), with 0.6 m of grey ballast beyond the sleeper ends: a 6.4 m strip (was a plain dark 5 m strip). Recorded as A16.
 - **Limitation:** every line is drawn as single track; the map tiles do not record how many tracks a line had. Adding it needs a map rebuild.
 
+## D52. Trees cleared from the railways; bocage hedges removed (30 Dec 2026, product owner)
+- **Railways:** no tree (forest, bocage field-edge or roadside avenue) stands within 10 m of a railway's centre line, so no crown breaks the line: a cleared corridor about 20 m wide through woods (A17). Worked out once per tile when its near detail is built; no frame-rate cost.
+- **Hedgerows removed:** the bocage hedge boxes are no longer drawn. The small bocage fields stay shaded on the ground, and the trees that stood in the hedges stay as scattered field-edge trees (product owner: keep the scattered trees). The 3.5 m hedge height (S60) is no longer used and was taken out of `countryside1944.js`. A10 updated.
+

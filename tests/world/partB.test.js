@@ -62,7 +62,7 @@ describe('bocage (A10)', () => {
     expect(inBocage(49.18, -0.37)).toBe(false); // Caen
     expect(inBocage(48.45, 1.49)).toBe(false); // Chartres, the Beauce
   });
-  it('field rows are staggered by whole metres, the same in the shader and the hedge builder', () => {
+  it('field rows are staggered by whole metres, the same in the shader and the field-edge trees', () => {
     expect(bocageRowOffset(0)).toBe(0);
     expect(bocageRowOffset(1)).toBe(37);
     expect(bocageRowOffset(3)).toBe(1);

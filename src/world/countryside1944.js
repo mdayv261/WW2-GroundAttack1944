@@ -17,7 +17,6 @@ export const COUNTRYSIDE_1944 = {
   // Villers-Bocage country, towards Saint-Lô and the Cotentin just outside the area) and the Pays
   // d'Auge east of Caen. Boxes in degrees: [west, south, east, north].
   bocage: estimate([[-1.0, 48.6, -0.45, 49.35], [-0.05, 48.85, 0.45, 49.3]], 'S60 places the 1944 bocage fighting on the Cotentin and around Saint-Lô, just west of the area; the Bessin west of Caen and the Pays d\'Auge are taken as hedged country too. Boundaries estimated'),
-  hedgeHeight: sourced(3.5, 'S60', 'Earth bank 3-12 ft topped by a hedge, barriers up to 16 ft: about 3.5 m taken'),
   bocageField: sourced(110, 'S60', '"Hundreds of irregular hedged enclosures" in a square mile: about 1.2 ha, some 110 m across'),
   fieldWidth: estimate(60, 'Typical width (m) of a field strip before the post-war consolidation (remembrement); not sourced'),
   fieldLength: estimate(250, 'Typical length (m) of a field strip before consolidation; not sourced'),
@@ -60,7 +59,7 @@ const FOREST_SALT = 17;
 /**
  * The bocage field grid: rows of square fields `bocageField` m across, each row shifted along by
  * BOCAGE_ROW_SHIFT m (wrapped) so the hedges do not line up. Whole numbers, so the ground shader and
- * the hedgerow builder compute exactly the same grid.
+ * the field-edge trees (countrysideMeshes.js) use exactly the same grid.
  */
 export const BOCAGE_ROW_SHIFT = 37;
 export function bocageRowOffset(row) {

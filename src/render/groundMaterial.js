@@ -59,7 +59,7 @@ export function createGroundMaterial() {
           vec2 block = floor(vGround / ${LOOK.blockSize.toFixed(1)});
           float small = step(0.5, vBocage);
           // Open-field strips turn from block to block; the bocage grid stays square to the map, so
-          // the hedgerows (countrysideMeshes.js) line up with it.
+          // the field-edge trees (countrysideMeshes.js) line up with it.
           float turn = fieldHash(block) * 3.14159 * (1.0 - small);
           vec2 q = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * vGround;
           // Bocage rows are staggered (BOCAGE_ROW_SHIFT m per row, wrapped), like countrysideMeshes.js.

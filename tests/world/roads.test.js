@@ -2,7 +2,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { ribbon } from '../../src/render/terrainMesh.js';
-import { roadTreeSpots, ROAD_TREES } from '../../src/render/countrysideMeshes.js';
+import { roadTreeSpots, ROAD_TREES, railClear, RAIL_CLEARANCE, fieldEdgeTreeSpots } from '../../src/render/countrysideMeshes.js';
 import { nearestTrack } from '../../src/render/townMeshes.js';
 import { TRACK, trackPartAt } from '../../src/render/railTexture.js';
 import { tileBounds } from '../../src/world/geo.js';
@@ -105,3 +105,41 @@ describe('railway stations', () => {
     expect(nearestTrack(tile, box.minX + 4000, box.minZ + 5400, 150)).toBeNull();
   });
 });
+
+describe('no trees on the railway (D52)', () => {
+  // A main line east-west across the tile at 5 km, and a main road crossing it north-south.
+  const tile = { i: 20, j: 18, features: { rail: [{ k: 'main', p: [0, 5000, 10000, 5000] }], road: [{ k: 'main', p: [5000, 0, 5000, 10000] }] } };
+  const box = tileBounds(tile.i, tile.j);
+  const clear = railClear(tile);
+  const railZ = box.minZ + 5000;
+
+  it('keeps a corridor clear either side of the track, and nothing else', () => {
+    expect(RAIL_CLEARANCE).toBeGreaterThanOrEqual(10);
+    expect(clear(box.minX + 3000, railZ)).toBe(false);
+    expect(clear(box.minX + 3000, railZ + RAIL_CLEARANCE - 0.5)).toBe(false);
+    expect(clear(box.minX + 3000, railZ - RAIL_CLEARANCE + 0.5)).toBe(false);
+    expect(clear(box.minX + 3000, railZ + RAIL_CLEARANCE + 0.5)).toBe(true);
+    expect(clear(box.minX + 3000, railZ + 400)).toBe(true);
+    // Across a cell boundary (cells are 100 m): the line at z = 5000 lies on one.
+    expect(clear(box.minX + 3050, railZ - 1)).toBe(false);
+    expect(railClear({ i: 1, j: 1, features: {} })(0, 0)).toBe(true);
+  });
+  it('no roadside avenue tree stands on the line where the road crosses it', () => {
+    const open = new Uint8Array(COVER_N * COVER_N).fill(COVER.FIELD);
+    const all = roadTreeSpots(tile, open, () => 4.5);
+    const kept = roadTreeSpots(tile, open, () => 4.5, clear);
+    expect(all.some((s) => Math.abs(s.z - railZ) < RAIL_CLEARANCE)).toBe(true);
+    expect(kept.some((s) => Math.abs(s.z - railZ) < RAIL_CLEARANCE)).toBe(false);
+    expect(all.length - kept.length).toBeLessThan(12); // only those by the crossing
+  });
+  it('no field-edge tree on the line; the rest kept', () => {
+    const bocage = () => true;
+    const all = fieldEdgeTreeSpots(tile, bocage, 0, 40, 25);
+    const kept = fieldEdgeTreeSpots(tile, bocage, 0, 40, 25, clear);
+    expect(all.some((s) => Math.abs(s.z - railZ) < RAIL_CLEARANCE)).toBe(true);
+    expect(kept.every((s) => Math.abs(s.z - railZ) >= RAIL_CLEARANCE)).toBe(true);
+    expect(kept.length).toBe(all.filter((s) => Math.abs(s.z - railZ) >= RAIL_CLEARANCE).length);
+    expect(kept.length).toBeGreaterThan(100);
+  });
+});
+
