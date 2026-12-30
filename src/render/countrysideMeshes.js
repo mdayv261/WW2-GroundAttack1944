@@ -20,6 +20,10 @@ const LOOK = {
   hedgeTrees: 3, // most trees standing in one hedge length
   hedgeTreeHeight: [10, 18],
   hedgeTreeCrown: [6, 10],
+  // Avenues of plane trees along the main and secondary roads (product owner, D50): three rows in
+  // all, two on one side of the road and one on the other.
+  roadTree: { spacing: 18, gap: 5, rowGap: 7, jitter: 2, height: [16, 24], crown: [8, 12] },
+  roadTreeKinds: ['main', 'secondary'],
 };
 
 const range = ([a, b], t) => a + (b - a) * t;
@@ -115,3 +119,67 @@ export function hedgeMesh(terrain, tile, isBocageField, c0, r0, size) {
   }
   return group;
 }
+
+/**
+ * Roadside tree positions for a whole tile: three rows along every main and secondary road (two on
+ * one side, chosen per road, one on the other), every `spacing` m, left out where the ground is not
+ * open farmland (towns, villages, woods, water). `halfWidth(kind)` gives the road's half width.
+ * Returns [{ x, z, t }] in game metres.
+ */
+export function roadTreeSpots(tile, drawCover, halfWidth) {
+  const box = tileBounds(tile.i, tile.j);
+  const R = LOOK.roadTree;
+  const spots = [];
+  (tile.features.road ?? []).forEach((f, n) => {
+    if (!LOOK.roadTreeKinds.includes(f.k)) return;
+    const hw = halfWidth(f.k);
+    const two = hash2(tile.i * 1000 + n, tile.j, 43) < 0.5 ? 1 : -1; // the side with two rows
+    const offsets = [two * (hw + R.gap), two * (hw + R.gap + R.rowGap), -two * (hw + R.gap)];
+    let carry = 0; // distance along the road since the last tree
+    for (let k = 0; k + 3 < f.p.length; k += 2) {
+      const ax = box.minX + f.p[k];
+      const az = box.minZ + f.p[k + 1];
+      const dx = box.minX + f.p[k + 2] - ax;
+      const dz = box.minZ + f.p[k + 3] - az;
+      const len = Math.hypot(dx, dz);
+      if (len < 1e-6) continue;
+      const nx = -dz / len;
+      const nz = dx / len;
+      for (let d = R.spacing - carry; d < len; d += R.spacing) {
+        const px = ax + (dx * d) / len;
+        const pz = az + (dz * d) / len;
+        offsets.forEach((o, row) => {
+          const j = (hash2(Math.round(px), Math.round(pz), 47 + row) - 0.5) * 2 * R.jitter;
+          const x = px + nx * o + (dx / len) * j;
+          const z = pz + nz * o + (dz / len) * j;
+          const c = Math.floor((x - box.minX) / COVER_STEP);
+          const r = Math.floor((z - box.minZ) / COVER_STEP);
+          if (c < 0 || r < 0 || c >= COVER_N || r >= COVER_N || drawCover[r * COVER_N + c] !== COVER.FIELD) return;
+          spots.push({ x, z, t: hash2(Math.round(x), Math.round(z), 53) });
+        });
+      }
+      carry = (carry + len) % R.spacing;
+    }
+  });
+  return spots;
+}
+
+/** Roadside trees (spots from roadTreeSpots) as one instanced mesh. */
+export function roadTreeMesh(terrain, spots) {
+  if (!spots.length) return null;
+  const R = LOOK.roadTree;
+  const mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.5, 0).translate(0, 0.5, 0), new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true }), spots.length);
+  const m = new THREE.Matrix4();
+  const colour = new THREE.Color();
+  spots.forEach((s, n) => {
+    const w = range(R.crown, s.t);
+    m.makeScale(w, range(R.height, 1 - s.t), w);
+    m.setPosition(s.x, terrain.height(s.x, s.z) - 0.5, s.z);
+    mesh.setMatrixAt(n, m);
+    mesh.setColorAt(n, colour.setHex(LOOK.treeColours[(n * 3) % LOOK.treeColours.length]));
+  });
+  return mesh;
+}
+
+export const ROAD_TREES = LOOK.roadTree;
+

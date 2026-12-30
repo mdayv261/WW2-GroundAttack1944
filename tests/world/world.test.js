@@ -63,6 +63,15 @@ describe('1944 corrections (corrections1944.js)', () => {
     expect(classify({ building: 'chapel', amenity: 'place_of_worship' }, 'area')).toBeNull();
     expect(classify({ amenity: 'place_of_worship', religion: 'muslim' }, 'area')).toBeNull();
   });
+  it('keeps railway stations and halts; drops metro, tram, RER-only and TGV stations (rule 10)', () => {
+    expect(classify({ railway: 'station', name: 'Chartres' }, 'point')).toEqual({ layer: 'station', kind: 'station' });
+    expect(classify({ railway: 'halt', name: 'Saint-Piat' }, 'point')).toEqual({ layer: 'station', kind: 'halt' });
+    expect(classify({ railway: 'station', station: 'subway', name: 'Opéra' }, 'point')).toBeNull();
+    expect(classify({ railway: 'station', name: 'TGV Haute-Picardie' }, 'point')).toBeNull();
+    expect(classify({ railway: 'station', name: 'Aéroport Charles-de-Gaulle 2 TGV' }, 'point')).toBeNull();
+    expect(classify({ railway: 'station', network: 'RER', name: 'Noisy-Champs' }, 'point')).toBeNull();
+    expect(classify({ railway: 'station', network: 'RER;Transilien', name: 'Versailles-Chantiers' }, 'point').kind).toBe('station');
+  });
   it('keeps named towns and villages, forests, rivers and the coast', () => {
     expect(classify({ place: 'town', name: 'Dreux' }, 'point')).toEqual({ layer: 'place', kind: 'town' });
     expect(classify({ place: 'hamlet', name: 'x' }, 'point')).toBeNull();

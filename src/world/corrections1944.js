@@ -14,7 +14,9 @@
 //   8. forests come from OSM, thinned when trees are placed (assumption A3);
 //   9. churches: Christian places of worship and church or cathedral buildings, which give the
 //      villages their spires; chapels are left out (assumption A9: almost all parish churches in
-//      the area predate 1944).
+//      the area predate 1944);
+//  10. railway stations and halts, except metro, tram, RER-only and high-speed (TGV) stations, all
+//      built after the war (assumption A14).
 
 /** Ring roads and expressways built after 1944, matched against the road's name (lower case). */
 export const POST_WAR_ROADS = [
@@ -38,6 +40,17 @@ const named = (tags, list) => {
   return list.some((n) => text.includes(n));
 };
 
+/** Station names that mark post-war high-speed, airport or new-town stations (lower case). */
+export const POST_WAR_STATIONS = ['tgv', 'aéroport', 'marne-la-vallée', 'chessy'];
+
+/** 'station', 'halt', or null for stations built after 1944 (rule 10). */
+function stationKind(t) {
+  if (['subway', 'light_rail', 'monorail', 'funicular', 'tram'].includes(t.station)) return null;
+  if (t.highspeed === 'yes' || named(t, POST_WAR_STATIONS)) return null;
+  if (/\brer\b/.test(lower(t.network)) && !/sncf|ter|transilien/.test(lower(t.network))) return null;
+  return t.railway === 'halt' ? 'halt' : 'station';
+}
+
 /** 'cathedral', 'church', or null: Christian churches and cathedrals, not chapels (rule 9). */
 function churchKind(t) {
   const name = lower(t.name);
@@ -49,13 +62,17 @@ function churchKind(t) {
 
 /**
  * Game layer for a feature, or null. geometry: 'line' | 'area' | 'point'.
- * Returns { layer, kind } where layer is road | rail | river | water | forest | town | place | coast | church.
+ * Returns { layer, kind } where layer is road | rail | river | water | forest | town | place | coast | church | station.
  */
 export function classify(tags, geometry) {
   const t = tags ?? {};
   const church = churchKind(t); // rule 9
   if (church) return { layer: 'church', kind: church };
   if (geometry === 'point') {
+    if (t.railway === 'station' || t.railway === 'halt') { // rule 10
+      const kind = stationKind(t);
+      return kind ? { layer: 'station', kind } : null;
+    }
     if (['city', 'town', 'village'].includes(t.place) && t.name) return { layer: 'place', kind: t.place };
     return null;
   }

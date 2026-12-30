@@ -1,4 +1,5 @@
-// Towns and villages (Phase 4 part B): low-poly houses with pitched roofs on the built-up cells,
+// Towns and villages (Phase 4 part B): railway stations (brown buildings with a platform beside the
+// track, D50), low-poly houses with pitched roofs on the built-up cells,
 // packed tighter towards the centre of a town, and a church with a tower and spire at every church
 // position from the map (rule 9; a larger church where OpenStreetMap marks a cathedral). Far from the
 // aircraft the houses give way to the simple blocks of part A. All drawn as instanced meshes.
@@ -23,6 +24,7 @@ const LOOK = {
   church: { stone: 0xcfc6b2, roof: 0x55565a, length: 26, width: 10, wall: 10, tower: 5.5, towerHeight: 18, spire: 14, scale: [0.8, 1.25] },
   cathedralScale: 2.4,
   landmarkClear: 400, // m: no generic church this close to a landmark model
+  station: { colour: 0x7a5236, roof: 0x4a3426, platform: 0x8e8a80, building: [26, 10, 8], halt: [8, 5, 4], platformLength: [140, 60], trackGap: 4, reach: 150 },
 };
 
 const range = ([a, b], t) => a + (b - a) * t;
@@ -161,3 +163,60 @@ export function churchMeshes(terrain, tile) {
   group.add(stone, slate);
   return group;
 }
+
+/** The nearest railway segment to (x, z) within `reach` m: { dist, ux, uz } (unit direction), or null. */
+export function nearestTrack(tile, x, z, reach) {
+  const box = tileBounds(tile.i, tile.j);
+  let best = null;
+  for (const f of tile.features.rail ?? []) {
+    for (let k = 0; k + 3 < f.p.length; k += 2) {
+      const ax = box.minX + f.p[k];
+      const az = box.minZ + f.p[k + 1];
+      const dx = box.minX + f.p[k + 2] - ax;
+      const dz = box.minZ + f.p[k + 3] - az;
+      const len2 = dx * dx + dz * dz;
+      if (len2 < 1e-6) continue;
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / len2));
+      const dist = Math.hypot(ax + dx * t - x, az + dz * t - z);
+      if (dist <= reach && (!best || dist < best.dist)) {
+        const len = Math.sqrt(len2);
+        best = { dist, ux: dx / len, uz: dz / len, px: ax + dx * t, pz: az + dz * t };
+      }
+    }
+  }
+  return best;
+}
+
+/** Railway stations and halts of a tile (features.stations: x, z, station flag): brown building and platform beside the track. */
+export function stationMeshes(terrain, tile) {
+  const list = tile.features.stations ?? [];
+  const S = LOOK.station;
+  const box = tileBounds(tile.i, tile.j);
+  const parts = { building: [], roof: [], platform: [] };
+  for (let k = 0; k + 2 < list.length; k += 3) {
+    const big = list[k + 2] === 1;
+    const track = nearestTrack(tile, box.minX + list[k], box.minZ + list[k + 1], S.reach);
+    if (!track) continue; // no railway drawn here (e.g. a line closed since)
+    const [w, d, h] = big ? S.building : S.halt;
+    const platform = big ? S.platformLength[0] : S.platformLength[1];
+    // The station's side of the track, and the frame along it.
+    const side = (box.minX + list[k] - track.px) * -track.uz + (box.minZ + list[k + 1] - track.pz) * track.ux >= 0 ? 1 : -1;
+    const nx = -track.uz * side;
+    const nz = track.ux * side;
+    const turn = Math.atan2(-track.uz, track.ux);
+    const y = terrain.height(track.px, track.pz);
+    const at = (off, size, height, lift) => new THREE.BoxGeometry(size[0], height, size[1]).rotateY(turn)
+      .translate(track.px + nx * off, y + lift + height / 2, track.pz + nz * off);
+    parts.platform.push(at(S.trackGap + 2, [platform, 4], 1, 0));
+    parts.building.push(at(S.trackGap + 4 + d / 2, [w, d], h, 0));
+    parts.roof.push(at(S.trackGap + 4 + d / 2, [w + 1, d + 1], 1.2, h));
+  }
+  if (!parts.building.length) return null;
+  const group = new THREE.Group();
+  const mat = { building: S.colour, roof: S.roof, platform: S.platform };
+  for (const [name, list2] of Object.entries(parts)) {
+    group.add(new THREE.Mesh(mergeGeometries(list2.map((g) => g.toNonIndexed())), new THREE.MeshLambertMaterial({ color: mat[name] })));
+  }
+  return group;
+}
+

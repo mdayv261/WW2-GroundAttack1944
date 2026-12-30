@@ -5,7 +5,7 @@ Research record for the France 1944 map. Phase 0 first pass, 29 Dec 2026; Phase 
 
 ## As built (Phase 4 part B)
 
-- **Churches:** 13,210 from OSM (rule 9, A9); published map 19.5 MB of tiles (was 19.4 MB).
+- **Churches:** 13,210 from OSM (rule 9, A9); **stations:** 866 (rule 10, A14); published map 19.5 MB of tiles (was 19.4 MB).
 - **Landmarks:** seven cathedrals and the Eiffel Tower (S58, A13).
 - **Countryside:** forests thinned to 70% (S59, A3), trees near the aircraft, the bocage with hedgerows (S60, A10), field strips (A11), minor roads near the aircraft.
 - **Towns:** houses with pitched roofs within 5 km of the aircraft, blocks beyond.
@@ -204,6 +204,7 @@ Not found under their plain names (handled by the general town rule): Falaise, V
 7. **Shrink towns** to their approximate 1944 size. The method is to be decided (see assumptions).
 8. **Forests:** modern forest cover is larger than in 1944. OSM forests are thinned to about 70% (A3).
 9. **Churches:** Christian places of worship and church or cathedral buildings give each village its spire; chapels are left out (A9).
+10. **Railway stations:** OSM stations and halts, except metro, tram, RER-only and high-speed (TGV), airport and new-town stations (A14).
 
 ## Candidate 1944 airfields (not yet sourced)
 **Luftwaffe airfields (German start points and Allied targets):**
@@ -232,6 +233,8 @@ Positions and layouts come from historical sources in Phase 4. Possible sources:
 | A10 | Bocage: hedged small fields (110 m, S60) with 3.5 m hedges (S60) in two boxes: west of the Caen plain (1.0° W-0.45° W, 48.6-49.35° N) and the Pays d'Auge (0.05° W-0.45° E, 48.85-49.3° N); rows staggered, a quarter of hedge lengths open | `src/world/countryside1944.js` | S60 places the 1944 bocage fighting on the Cotentin and around Saint-Lô, just west of the area; boundaries estimated |
 | A11 | Fields: strips about 60 × 250 m everywhere outside the bocage (before the post-war consolidation), turning direction from one square kilometre to the next; summer crop colours | `src/render/groundMaterial.js` | Display estimate; not sourced |
 | A12 | Airfield buildings: illustrative layouts (Luftwaffe: three hangars, a control building, eight dispersal pens; landing grounds: three rows of tents; a windsock at each), not the historical plans | `src/world/airfieldLayout.js` | 1944 layouts not found |
+| A14 | Railway stations: 866 OSM stations and halts kept after removing metro, tram, RER-only and TGV/airport/new-town stations by tag and name (`POST_WAR_STATIONS`); drawn only where a railway is drawn within 150 m (lines closed since have no station) | rule 10 | Most stations on the lines in the area predate 1944; other post-war halts are not removed |
+| A15 | Avenues of trees: three rows (two on one side, one on the other) along main and secondary roads through open farmland, a tree every 18 m; not through towns, woods or water | `src/render/countrysideMeshes.js` | Product owner's request (D50); a display choice, not mapped trees |
 | A13 | Landmark models: cathedrals face due east; tower bodies half the spire top where not given; Reims nave 38 m, Amiens towers 62 m, Évreux and Orléans sizes estimated | `src/world/landmarks1944.js` | Shapes simplified; heights from S58 where given |
 
 ## Assumptions (Phase 0 first pass)

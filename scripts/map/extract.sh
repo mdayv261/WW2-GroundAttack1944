@@ -5,7 +5,8 @@
 # Motorways, high-speed lines and post-war roads are kept here and removed by the 1944 rules in
 # src/world/corrections1944.js, so the rules stay visible and tested. Runways are kept only to read
 # the modern runway headings at the wartime airfields (docs/MAP_DATA.md); they are not drawn.
-# Churches (places of worship and church buildings) give the villages their spires (Phase 4 part B).
+# Churches (places of worship and church buildings) give the villages their spires, and railway
+# stations and halts their station buildings (Phase 4 part B).
 set -eu
 cd "$(dirname "$0")/../.."
 RAW=data/raw
@@ -35,6 +36,7 @@ osmium tags-filter --overwrite -o "$OUT/filtered.osm.pbf" "$OUT/area.osm.pbf" \
   n/place=city,town,village \
   nwr/amenity=place_of_worship \
   nwr/building=church,cathedral \
+  n/railway=station,halt \
   w/aeroway=runway
 
 echo "export"

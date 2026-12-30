@@ -485,3 +485,10 @@ The P-38 manual's power-off indicated stall speeds (S15: 105 mph clean, 78 mph f
 - **Frame rate:** near detail is built for the aircraft's tile and its eight neighbours, one tile per frame, and shown by distance in 2.5 km squares. Measured in Chrome: 75 frames per second (the display's rate) over Paris, Chartres and the bocage.
 - **Not yet solid:** trees, hedges and buildings are scenery only; the aircraft passes through them. Collisions with them come with the damage model (Phase 5) if wanted.
 
+## D50. Roads, railways and rivers fixed; grey roads, avenues of trees, railway stations (30 Dec 2026, product owner)
+- **Bug found from the product owner's report:** the road, railway and river strips laid on the ground since part A were wound facing downwards, so the renderer culled them and none was ever drawn. Now wound facing up, with a test.
+- **Roads mid grey** (product owner): main, secondary and minor.
+- **Avenues of trees** (product owner: three rows in total, on main and secondary roads): two rows on one side (chosen per road) and one on the other, a tree every 18 m, through open farmland only (A15); drawn within 7 km of the aircraft.
+- **Railway stations, brown** (product owner): 866 OSM stations and halts after removing post-war metro, tram, RER-only and high-speed stations (rule 10, A14), from the map data already downloaded. Each is a brown building with a platform beside the nearest drawn track (a halt smaller); none where no railway is drawn. Map tiles still 19.5 MB.
+- Frame rate in Chrome unchanged: 75 frames per second.
+

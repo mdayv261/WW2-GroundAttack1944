@@ -4,6 +4,12 @@ Read this at the start of every session.
 
 ## Current status: Phase 4 part B built, 30 Dec 2026: churches, landmarks, towns with houses, 1944 forests and fields, the bocage, airfield buildings, haze. Waiting for Mike's go-ahead to push, then the Phase 4 exit check.
 
+## Roads, railways, stations (30 Dec 2026, D50)
+- **Fixed:** roads, railways and rivers were never drawn (the strips faced downwards); now visible.
+- **Roads** mid grey; **avenues** of three rows of trees along main and secondary roads near the aircraft; **railway stations** as brown buildings with platforms (866).
+- **Test:** fly low near Chartres: grey roads with tree-lined avenues, the railway and the brown station by the cathedral.
+- **Tests:** 1,156 pass.
+
 ## Phase 4 part B: done (D49)
 - **Towns:** houses with pitched roofs near the aircraft; a church with a spire at each of 13,210 church sites.
 - **Landmarks:** Chartres, Rouen, Reims, Amiens, Beauvais, Évreux and Orléans cathedrals and the Eiffel Tower, at their real heights.

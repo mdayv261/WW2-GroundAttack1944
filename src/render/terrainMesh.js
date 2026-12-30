@@ -11,8 +11,8 @@ import { tileBounds, tileOf, toLatLon } from '../world/geo.js';
 import { COVER, COVER_N, COVER_STEP } from '../world/tileFormat.js';
 import { keepForest, inBocage } from '../world/countryside1944.js';
 import { createGroundMaterial } from './groundMaterial.js';
-import { townCells, houseMeshes, blockMesh, churchMeshes } from './townMeshes.js';
-import { treeMesh, hedgeMesh } from './countrysideMeshes.js';
+import { townCells, houseMeshes, blockMesh, churchMeshes, stationMeshes } from './townMeshes.js';
+import { treeMesh, hedgeMesh, roadTreeSpots, roadTreeMesh } from './countrysideMeshes.js';
 
 /** Display choices (not geographical data). */
 const LOOK = {
@@ -24,7 +24,7 @@ const LOOK = {
   ribbonStep: 100, // m: long segments are split so ribbons follow the ground
   river: { river: [28, 0x4f7896], canal: [14, 0x4f7896] },
   rail: { main: [5, 0x4a4038], siding: [4, 0x5a5048] },
-  road: { main: [9, 0xc8bfa8], secondary: [6, 0xbdb39a], minor: [4, 0xb0a890] },
+  road: { main: [9, 0x7d7d7d], secondary: [6, 0x858585], minor: [4, 0x8e8e8e] }, // mid grey (product owner, D50)
   sub: 25, // cells (100 m) along a sub-block's side: 2.5 km
   nearRing: 1, // tiles around the aircraft's own that get the near detail
   dropRing: 2, // near detail is dropped beyond this ring
@@ -87,8 +87,11 @@ function groundGeometry(terrain, box, step, drawCover) {
   return g;
 }
 
-/** A flat ribbon along a polyline (game metres), laid on the ground. */
-function ribbon(terrain, pts, width, out) {
+/**
+ * A flat ribbon along a polyline (game metres), laid on the ground. Its triangles face upwards (wound
+ * anticlockwise seen from above); facing down, they were culled and never drawn (fixed in D50).
+ */
+export function ribbon(terrain, pts, width, out) {
   const dense = [];
   for (let i = 0; i + 1 < pts.length; i += 1) {
     const [x0, z0] = pts[i];
@@ -109,7 +112,7 @@ function ribbon(terrain, pts, width, out) {
     out.pos.push(x + nx, y, z + nz, x - nx, y, z - nz);
     if (i > 0) {
       const v = base + 2 * i;
-      out.index.push(v - 2, v - 1, v, v, v - 1, v + 1);
+      out.index.push(v - 2, v, v - 1, v, v + 1, v - 1);
     }
   }
 }
@@ -165,6 +168,17 @@ function buildDetail(terrain, rec) {
     const ll = toLatLon(x, z);
     return inBocage(ll.lat, ll.lon);
   };
+  // Roadside avenues: placed for the whole tile, then shared out to the sub-blocks.
+  const roadSpots = rec.subs.map(() => []);
+  for (const p of roadTreeSpots(tile, drawCover, (kind) => LOOK.road[kind][0] / 2)) {
+    const c = Math.min(COVER_N - 1, Math.floor((p.x - box.minX) / COVER_STEP));
+    const r = Math.min(COVER_N - 1, Math.floor((p.z - box.minZ) / COVER_STEP));
+    roadSpots[Math.floor(r / LOOK.sub) * (COVER_N / LOOK.sub) + Math.floor(c / LOOK.sub)].push(p);
+  }
+  rec.subs.forEach((s, k) => {
+    s.roadTrees = roadTreeMesh(terrain, roadSpots[k]);
+    if (s.roadTrees) { s.roadTrees.visible = false; detail.add(s.roadTrees); }
+  });
   for (const s of rec.subs) {
     s.houses = houseMeshes(terrain, tile, s.cells);
     s.trees = treeMesh(terrain, tile, drawCover, s.c0, s.r0, LOOK.sub);
@@ -182,7 +196,7 @@ function dropDetail(rec) {
   rec.detail.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
   rec.detail = null;
   for (const s of rec.subs) {
-    s.houses = s.trees = s.hedges = null;
+    s.houses = s.trees = s.hedges = s.roadTrees = null;
     if (s.blocks) s.blocks.visible = true;
   }
 }
@@ -237,6 +251,8 @@ export function createTerrainRenderer(scene, terrain) {
       group.add(linesMesh(terrain, tile, 'road', { main: LOOK.road.main, secondary: LOOK.road.secondary }));
       const churches = churchMeshes(terrain, tile);
       if (churches) group.add(churches);
+      const stations = stationMeshes(terrain, tile);
+      if (stations) group.add(stations);
       const subs = subBlocks(terrain, tile, drawCover, group);
       scene.add(group);
       meshes.set(`${tile.i},${tile.j}`, { tile, drawCover, group, subs, detail: null });
@@ -266,6 +282,7 @@ export function createTerrainRenderer(scene, terrain) {
           if (s.houses) s.houses.visible = houses;
           if (s.blocks) s.blocks.visible = !houses;
           if (s.trees) s.trees.visible = d < LOOK.treeRange;
+          if (s.roadTrees) s.roadTrees.visible = d < LOOK.treeRange;
           if (s.hedges) s.hedges.visible = d < LOOK.hedgeRange;
         }
       }

@@ -3,7 +3,8 @@
 //   - lines (roads, railways, rivers, coast) are simplified and cut into the 10 km tiles;
 //   - forests, water and built-up areas are painted into each tile's 100 m land-cover grid, and the
 //     towns are then shrunk to their 1936 size (src/world/towns1944.js);
-//   - churches become points (an area's centre), one per building (rule 9, Phase 4 part B);
+//   - churches become points (an area's centre), one per building (rule 9, Phase 4 part B), and
+//     railway stations and halts points too (rule 10);
 //   - elevation comes from GDAL (scripts/map/elevation.mjs);
 //   - writes public/map/tiles/*.bin (deflate) and public/map/overview.bin + overview.json for the 2D map.
 // Run: npm run map (download, extract, build). Takes a few minutes.
@@ -39,6 +40,7 @@ const lines = new Map(); // tile key -> { road: [], rail: [], river: [], coast: 
 const flags = new Map(); // tile key -> Uint8Array cover bits
 const places = [];
 const churches = []; // { x, z, cathedral }
+const stations = []; // { x, z, halt }
 const runways = [];
 const overview = { road: [], rail: [], river: [], coast: [], water: [], forest: [], places: [] };
 
@@ -92,6 +94,11 @@ function handle(feature) {
   const geom = g.type === 'Point' ? 'point' : g.type.includes('Polygon') && tags.natural !== 'coastline' ? 'area' : 'line';
   const c = classify(tags, geom);
   if (!c) return;
+  if (c.layer === 'station') {
+    const p = toGame(g.coordinates[1], g.coordinates[0]);
+    stations.push({ x: p.x, z: p.z, halt: c.kind === 'halt' });
+    return;
+  }
   if (c.layer === 'church') {
     const ring = g.type === 'Point' ? [g.coordinates] : g.type === 'Polygon' ? g.coordinates[0] : g.type === 'MultiPolygon' ? g.coordinates[0][0] : g.coordinates;
     const pts = project(ring);
@@ -143,7 +150,7 @@ async function main() {
 
   console.log(`  ${churches.length} church records`);
   const churchList = mergeChurches(churches, BUILD.churchMerge);
-  console.log(`  ${churchList.length} churches after merging`);
+  console.log(`  ${churchList.length} churches after merging, ${stations.length} stations`);
 
   console.log('towns');
   const townReport = shrinkTowns(flags, places, TC, TR, BIT.town);
@@ -166,6 +173,8 @@ async function main() {
       const features = lines.get(key(i, j)) ?? { road: [], rail: [], river: [], coast: [] };
       features.churches = churchList.filter((p) => p.x >= box.minX && p.x < box.maxX && p.z >= box.minZ && p.z < box.maxZ)
         .flatMap((p) => [Math.round(p.x - box.minX), Math.round(p.z - box.minZ), p.cathedral ? 1 : 0]);
+      features.stations = stations.filter((p) => p.x >= box.minX && p.x < box.maxX && p.z >= box.minZ && p.z < box.maxZ)
+        .flatMap((p) => [Math.round(p.x - box.minX), Math.round(p.z - box.minZ), p.halt ? 0 : 1]);
       features.places = places.filter((p) => p.x >= box.minX && p.x < box.maxX && p.z >= box.minZ && p.z < box.maxZ)
         .map((p) => ({ n: p.name, k: p.kind, x: Math.round(p.x - box.minX), z: Math.round(p.z - box.minZ) }));
       const file = deflateSync(encodeTile(i, j, features, elevation, cover), { level: 9 });
