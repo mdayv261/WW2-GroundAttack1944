@@ -140,11 +140,11 @@ describe('g limits (D15)', () => {
     checkStructure(model, s, 14);
     expect(s.structure.broken).toBe(true);
   });
-  it('reports the pilot blacked out from +4.7 g, past G-LOC above +5.4 g, redded out at -3 g and incapacitated beyond', () => {
+  it('reports the pilot blacked out from +6 g, past G-LOC above +6.7 g, redded out at -3 g and incapacitated beyond', () => {
     const s = createFlightState(model);
-    checkStructure(model, s, 5);
+    checkStructure(model, s, 6.3);
     expect(s.structure.pilot).toBe('blackout');
-    checkStructure(model, s, 5.5);
+    checkStructure(model, s, 7);
     expect(s.structure.pilot).toBe('gloc');
     checkStructure(model, s, -3);
     expect(s.structure.pilot).toBe('redout');
@@ -157,14 +157,14 @@ describe('g limits (D15)', () => {
     const s = createFlightState(model, { altitude: 2000, speed: 230 });
     const c = createControlInput();
     c.throttle = 1;
-    // A hard sustained pull: the stick eased back to 12% of its travel, about +6 to +8 g at this speed.
+    // A hard sustained pull: the stick eased back to 20% of its travel, about +8 to +10 g at this speed.
     let peak = 0;
     fly(model, s, c, 5, (t, ctl, st) => {
       peak = Math.max(peak, st.out.nz ?? 0);
-      ctl.pitch = Math.min(0.12, 0.2 * t);
+      ctl.pitch = Math.min(0.2, 0.2 * t);
     });
     expect(s.structure.broken).toBe(false);
-    expect(peak).toBeGreaterThan(5.4);
+    expect(peak).toBeGreaterThan(PILOT_LIMITS.gLoc);
     expect(s.pilot.out).toBe('gloc');
     expect(s.out.nz).toBeLessThan(PILOT_LIMITS.gLoc); // hands off, the aircraft has eased the pull itself
     // Out cold: back stick now does exactly what a released stick does.

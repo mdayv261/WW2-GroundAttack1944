@@ -1,5 +1,5 @@
-// The pilot's tolerance of g, without a g-suit (product owner's figures, D15 as amended by D44):
-//   - positive g greys the vision from +4.1 g to full blackout at +4.7 g; held past +5.4 g the pilot
+// The pilot's tolerance of g, without a g-suit (product owner's figures, D15 as amended by D44, D64):
+//   - positive g greys the vision from +5 g to full blackout at +6 g; held past +6.7 g the pilot
 //     loses consciousness (G-LOC);
 //   - negative g reddens it from -2 g to full redout at -3 g; held beyond -3 g the pilot is
 //     incapacitated.

@@ -578,3 +578,8 @@ The P-38 manual's power-off indicated stall speeds (S15: 105 mph clean, 78 mph f
 - **Results (`npm run duel`, 10 runs, 300 s):** Aces win nearly every decided fight (about 49 of 55); many Bf 109 and Typhoon fights are undecided after 5 minutes; the Me 262 turns with a P-38 instead of slashing (part B).
 - **In the game:** test panel opponents (none, 1, 2, 4; type; skill), starting 4 km ahead heading in; Tab marks enemy aircraft too; target view follows them. Low down a cruising Typhoon is about as fast as an Fw 190 on boost (historically right), so the Fw 190s close slowly unless you turn to fight.
 
+## D64. Pilot g limits raised; g meter readable through blackout (31 Dec 2026, product owner; amends D44)
+- Grey-out now starts at +5 g (was 4.1), full blackout at +6 g (was 4.7), G-LOC at +6.7 g (was 5.4; the product owner chose the same 0.7 g margin above blackout). Build-up (3 s) and recovery (12 s) and the negative-g limits are unchanged. Applies to player and AI alike.
+- The g meter is drawn on its own layer above the blackout and redout, so it stays readable; the blackout and redout now also cover the place names, markers and gunsight.
+- AI pulls scaled with the limits: Novice 6.3 g (past blackout), Regular 5.8 g (edge of blackout), Ace 5.0 g (below grey-out). Duel runs after the change (8 each): Aces win nearly every fight, with almost none undecided (the Me 262 against the P-38 still waits for part B's tactics).
+

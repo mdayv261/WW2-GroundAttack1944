@@ -1,12 +1,12 @@
 // Airframe and pilot g limits (DECISIONS D15).
 //   - Airframe: past the design (limit) load the aircraft is overstressed; past the break-up
 //     load the wings fail.
-//   - Pilot (no g-suit; product owner's figures, D44 amending D15): grey from +4.1 g, blackout at
-//     +4.7 g, loss of consciousness (G-LOC) at +5.4 g; red from -2 g, redout at -3 g and
+//   - Pilot (no g-suit; product owner's figures, D64 amending D44 and D15): grey from +5 g, blackout
+//     at +6 g, loss of consciousness (G-LOC) at +6.7 g; red from -2 g, redout at -3 g and
 //     incapacitation beyond it. How fast these build and clear is in pilot.js.
 
 export const PILOT_LIMITS = Object.freeze({
-  greyStart: 4.1, blackout: 4.7, gLoc: 5.4, // positive g
+  greyStart: 5, blackout: 6, gLoc: 6.7, // positive g (D64)
   redStart: -2, redout: -3, incapacitated: -3, // negative g
 });
 

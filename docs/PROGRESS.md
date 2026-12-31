@@ -4,6 +4,9 @@ Read this at the start of every session.
 
 ## Current status: Phase 6 part A (AI pilots that fly and fight) built, 31 Dec 2026. Waiting for Mike's check and go-ahead to push; then part B (roles and tactics).
 
+## Pilot g limits raised; g meter through blackout (31 Dec 2026, D64)
+- Grey-out from +5 g, blackout at +6 g, G-LOC at +6.7 g; the g meter stays visible in blackout and redout.
+
 ## Phase 6 part A: AI pilots that fly and fight (31 Dec 2026, D63)
 - Several aircraft at once; AI through the same controls and physics; rounds hit any aircraft but their shooter.
 - Steering, ground avoidance, gunnery, dogfight (attack, break, energy), emergency power; Novice, Regular, Ace.

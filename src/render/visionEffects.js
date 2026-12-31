@@ -10,6 +10,9 @@ export function createVisionEffects(container) {
     el.style.cssText = 'position:fixed;inset:0;pointer-events:none;';
     container.appendChild(el);
   }
+  // Blackout and redout cover the place names, markers and gunsight too; only the g meter (D64) shows through.
+  tunnel.style.zIndex = '15';
+  red.style.zIndex = '15';
   red.style.background = 'rgb(150,0,0)';
   red.style.mixBlendMode = 'multiply';
 

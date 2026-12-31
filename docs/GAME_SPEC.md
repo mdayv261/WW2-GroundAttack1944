@@ -111,7 +111,7 @@ Here it is an interceptor (docs/DECISIONS.md D9).
 - **Ground handling:** taxi, take-off and landing.
 - **G limits (D15):**
   - each airframe has its own structural g limit, where it is damaged or breaks;
-  - every pilot, player or AI, without a g-suit (D44): grey-out from +4.1 g, **blackout at +4.7 g**, **G-LOC at +5.4 g**; red vision from -2 g, **redout at -3 g**, incapacitated beyond -3 g. No control inputs are accepted past +5.4 g or -3 g.
+  - every pilot, player or AI, without a g-suit (D44, amended by D64): grey-out from +5 g, **blackout at +6 g**, **G-LOC at +6.7 g**; red vision from -2 g, **redout at -3 g**, incapacitated beyond -3 g. No control inputs are accepted past +6.7 g or -3 g. The g meter stays readable through blackout and redout.
 - **Validation:** top speed, climb, stall and ceiling within 10% of sourced figures; a table per aircraft.
 - **Debug overlay (F3):**
   - airspeed (indicated and true), altitude, angle of attack, sideslip, g;

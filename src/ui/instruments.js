@@ -51,6 +51,12 @@ const labels = (min, max, step, scale = 1, digits = 0) => {
 export function createInstruments(canvas) {
   const ctx = canvas.getContext('2d');
   let visible = true;
+  // The g meter has its own small canvas on top of the blackout and redout (D64), so the pilot can
+  // always read his g; it sits exactly over the ninth gauge's place.
+  const gCanvas = document.createElement('canvas');
+  Object.assign(gCanvas.style, { position: 'fixed', pointerEvents: 'none', zIndex: 20 });
+  document.body.appendChild(gCanvas);
+  const gctx = gCanvas.getContext('2d');
 
   function layout() {
     const dpr = window.devicePixelRatio || 1;
@@ -136,10 +142,24 @@ export function createInstruments(canvas) {
       });
     }
 
-    // 9 g meter.
-    drawFace(ctx, xs[8], cy, r, 'G', '');
-    drawScale(ctx, xs[8], cy, r, { min: -4, max: 12, start: START, sweep: SWEEP, labels: labels(-4, 12, 4), minor: 1 });
-    drawNeedle(ctx, xs[8], cy, r, needleAngle(o.nz ?? 1, -4, 12, START, SWEEP));
+    // 9 g meter, on its own canvas above the blackout and redout (D64).
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const side = Math.ceil(2 * r + 6);
+    if (gCanvas.width !== Math.round(side * dpr)) {
+      gCanvas.width = Math.round(side * dpr);
+      gCanvas.height = Math.round(side * dpr);
+      gCanvas.style.width = `${side}px`;
+      gCanvas.style.height = `${side}px`;
+    }
+    gCanvas.style.left = `${rect.left + xs[8] - side / 2}px`;
+    gCanvas.style.top = `${rect.top + cy - side / 2}px`;
+    gCanvas.style.display = '';
+    gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    gctx.clearRect(0, 0, side, side);
+    drawFace(gctx, side / 2, side / 2, r, 'G', '');
+    drawScale(gctx, side / 2, side / 2, r, { min: -4, max: 12, start: START, sweep: SWEEP, labels: labels(-4, 12, 4), minor: 1 });
+    drawNeedle(gctx, side / 2, side / 2, r, needleAngle(o.nz ?? 1, -4, 12, START, SWEEP));
   }
 
   return {
@@ -147,6 +167,7 @@ export function createInstruments(canvas) {
     toggle() {
       visible = !visible;
       canvas.style.display = visible ? 'block' : 'none';
+      gCanvas.style.display = visible ? '' : 'none';
     },
   };
 }
