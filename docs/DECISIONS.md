@@ -530,3 +530,8 @@ The P-38 manual's power-off indicated stall speeds (S15: 105 mph clean, 78 mph f
 - **Controls:** Enter fires all guns; Q releases the bombs (also joystick button 8); T fires a pair of rockets, Shift+T all; Y jettisons. Rockets and jettison can be put on spare buttons in the J screen.
 - **Weapon view (V):** follows the last bomb or rocket down and watches it go off. The target view comes with the targets (Part B).
 
+## D56. Place names within 10 miles (31 Dec 2026, product owner; a navigation aid, not historical)
+- The names of the cities and towns of the map data (417, the same as the 2D map; villages left out) and of all 28 airfields float above them in the 3D view when within 10 miles (16.1 km) of the aircraft, fading out over the last 15% of the range; nearest 60 at most.
+- Towns white (cities larger), Luftwaffe airfields pale yellow and Allied landing grounds light blue, each with a small aircraft mark. Fixed size on screen; every view.
+- O (or an assignable joystick button) turns them on and off; on by default.
+

@@ -36,6 +36,8 @@ import { createArmament, loadStores, fireGuns, releaseBombs, fireRockets, jettis
 import { createProjectiles, spawn, stepProjectiles } from './weapons/projectiles.js';
 import { createWeaponMeshes, createStoreMeshes } from './render/weaponMeshes.js';
 import { createGunsight } from './render/gunsight.js';
+import { createPlaceLabels } from './render/placeLabels.js';
+import { namesInRange } from './world/placeNames.js';
 import * as THREE from 'three';
 
 const START_THROTTLE = 0.7;
@@ -51,6 +53,7 @@ const rig = createCameraRig(camera, renderer.domElement);
 const vision = createVisionEffects(document.body);
 const weaponMeshes = createWeaponMeshes(scene);
 const gunsight = createGunsight(document.body);
+const placeLabels = createPlaceLabels(document.body); // town and airfield names within 10 miles (O, D56)
 const WEAPON_VIEW_LINGER = 4; // s the weapon view stays on the impact point (after any fuze delay)
 const eyeVec = new THREE.Vector3();
 
@@ -147,6 +150,7 @@ function handle(action) {
   else if (action === 'joystickPanel') joystickPanel.toggle();
   else if (action === 'view') notice(`View: ${rig.next()}`);
   else if (action === 'map') mapView.toggle(sim.state ? { x: sim.state.pos.x, z: sim.state.pos.z } : null);
+  else if (action === 'labels') notice(placeLabels.toggle() ? 'Place names on (within 10 miles)' : 'Place names off');
   else if (!sim.state) return;
   else if (action === 'engineSelect') notice(selectNextEngine(sim.levers, sim.controls));
   else if (action === 'engineRun') notice(toggleRunning(sim.levers, sim.controls, sim.state.engines.map((e) => (e.jet ? e.lit || e.starting : e.running !== false))));
@@ -257,6 +261,7 @@ function frame(nowMs) {
     sim.events.length = 0;
     weaponMeshes.update(sim.world, dt);
     gunsight.update(camera, rig.view === 'cockpit', eyeAt(), sim.mesh.quaternion, sim.arm.sight);
+    if (worldReady) placeLabels.update(camera, namesInRange(mapView.places, AIRFIELDS, pos.x, pos.z), (x, z) => terrain.height(x, z));
     vision.update(sim.state.pilot, rig.view, sim.model.side);
     followGround(pos.x, pos.z);
     if (worldReady) { streamer.update(pos.x, pos.z); worldView.update(pos.x, pos.z); }

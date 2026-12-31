@@ -43,6 +43,7 @@ export const KEY_ACTIONS = {
   KeyQ: 'releaseBombs',
   KeyT: 'fireRockets',
   KeyY: 'jettison',
+  KeyO: 'labels',
   F2: 'joystickPanel',
   F3: 'readout',
 };
@@ -67,6 +68,7 @@ export const KEY_HELP = [
   ['L', 'stop or start the selected engines (jet: relight below 4 km, about 300 km/h)'],
   ['N', 'feather or unfeather the selected propeller (twins)'],
   ['M', 'map of the whole area (drag, wheel to zoom, C centres on you)'],
+  ['O', 'place names on / off: towns and airfields within 10 miles (not historical)'],
   ['H', 'autopilot on / off: holds the present heading and height (not historical; a firm stick movement takes over)'],
   ['Enter', 'fire all guns (hold; joystick: trigger machine guns, thumb button cannon)'],
   ['Q', 'release bombs'],

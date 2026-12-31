@@ -46,6 +46,7 @@ export const DEFAULT_MAPPING = {
     view: 9, gear: 10, brake: 11, cooling: -1, rudderTrimLeft: -1, rudderTrimRight: -1, restart: -1,
     engineSelect: -1, engineRun: -1, feather: -1, brakeLeft: -1, brakeRight: -1, map: -1, autopilot: -1,
     releaseBombs: 7, fireRockets: -1, fireSalvo: -1, jettison: -1, // Phase 5: bombs on the free button 8
+    labels: -1, // place names on / off (D56)
   },
   centres: {}, // the reading of each calibrated axis at its neutral, by axis number
 };

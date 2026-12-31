@@ -16,7 +16,7 @@ const BUTTONS = [
   ['flapsUp', 'Flaps up one step (Shift+F)'], ['flapsDown', 'Flaps down one step (F)'], ['gear', 'Undercarriage'], ['view', 'Change view (V)'],
   ['power', 'Power: emergency / MW 50 / water injection'], ['diveFlaps', 'Dive-recovery flaps (P-47)'], ['cooling', 'Radiator / cowl flaps'],
   ['rudderTrimLeft', 'Rudder trim left (hold)'], ['rudderTrimRight', 'Rudder trim right (hold)'], ['restart', 'Restart'],
-  ['engineSelect', 'Twins: select engines (both / left / right)'], ['engineRun', 'Stop or start the selected engines'], ['feather', 'Twins: feather the selected propeller'], ['map', 'Map (M)'], ['autopilot', 'Autopilot on / off (H)'],
+  ['engineSelect', 'Twins: select engines (both / left / right)'], ['engineRun', 'Stop or start the selected engines'], ['feather', 'Twins: feather the selected propeller'], ['map', 'Map (M)'], ['labels', 'Place names on / off (O)'], ['autopilot', 'Autopilot on / off (H)'],
 ];
 // Sensitivity choices, each with what half stick gives.
 const sensitivityOptions = SENSITIVITIES.map(([name, k]) => `<option value="${k}">${name} (half stick ${Math.round(100 * 0.5 ** k)}%)</option>`).join('');

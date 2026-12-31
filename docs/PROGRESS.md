@@ -4,6 +4,10 @@ Read this at the start of every session.
 
 ## Current status: Phase 5 part A (weapons) built, 30 Dec 2026: guns, rockets, bombs, gunsights, loadouts, weapon view. Waiting for Mike's check and go-ahead to push; then part B (ground targets).
 
+## Place names within 10 miles (31 Dec 2026, D56)
+- Town and airfield names float above them within 10 miles; O turns them on and off.
+- To check: fly over Normandy or near Paris; are the names readable and not too cluttered?
+
 ## Phase 5 part A: weapons (30 Dec 2026, D55)
 - Guns at their real rates, ammunition and positions; rounds with drag fitted to the German firing tables; tracers; harmonised wing guns.
 - Reflector gunsight in the cockpit view.

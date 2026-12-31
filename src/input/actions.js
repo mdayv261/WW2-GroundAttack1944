@@ -36,7 +36,7 @@ export function applyAction(action, controls, model) {
       controls.coolingFlaps = controls.coolingFlaps > 0 ? 0 : 1;
       return null;
     default:
-      return action; // restart, pause, view, readout, joystickPanel, map, engineSelect, engineRun, feather, releaseBombs, fireRockets, fireSalvo, jettison
+      return action; // restart, pause, view, readout, joystickPanel, map, engineSelect, engineRun, feather, releaseBombs, fireRockets, fireSalvo, jettison, labels
   }
 }
 

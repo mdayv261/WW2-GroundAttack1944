@@ -157,6 +157,8 @@ export function createMapView(container, baseUrl) {
 
   return {
     get visible() { return visible; },
+    /** The towns of overview.json once loaded (for the place names in the 3D view, D56). */
+    get places() { return data?.places ?? null; },
     toggle(centreOn) {
       visible = !visible;
       canvas.style.display = visible ? 'block' : 'none';
