@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { walk } from '../../src/aircraft/common.js';
-import { ENGINE_SOUND, GUN_SOUND, firingFrequency, atDistance, shotsToPlay, SOUND_SPEED, MAX_SHOTS_PER_SECOND } from '../../src/audio/soundData.js';
+import { ENGINE_SOUND, GUN_SOUND, firingFrequency, atDistance, shotsToPlay, SOUND_SPEED, MAX_SHOTS_PER_SECOND, MAX_DELAY } from '../../src/audio/soundData.js';
 import { AIRCRAFT } from '../../src/aircraft/index.js';
 import { GUNS } from '../../src/weapons/weaponData.js';
 
@@ -35,11 +35,13 @@ describe('sound rules', () => {
     expect(firingFrequency(2700, 18)).toBe(405);
     expect(firingFrequency(3000, 12)).toBe(300);
   });
-  it('a burst 1 km away is heard about 3 s later and much fainter', () => {
+  it('a nearby burst is heard almost at once; a distant one at most 1 s later (product owner), and much fainter', () => {
     const near = atDistance(10, 120);
     const far = atDistance(1000, 120);
     expect(near).toEqual({ delay: 10 / SOUND_SPEED, gain: 1 });
-    expect(far.delay).toBeCloseTo(2.94, 2);
+    expect(MAX_DELAY).toBe(1);
+    expect(far.delay).toBe(1);
+    expect(atDistance(200, 120).delay).toBeCloseTo(200 / SOUND_SPEED, 9);
     expect(far.gain).toBeCloseTo(0.12, 2);
   });
   it('a P-47\'s eight .50s (about 107 shots a second) are sounded at no more than the limit', () => {
