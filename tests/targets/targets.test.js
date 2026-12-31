@@ -38,7 +38,7 @@ describe('target data', () => {
 /** A round of `gun` hitting target t square on a face after `range` m. */
 const gunHit = (t, gun, normal, range = 300) => {
   const w = GUN[gun];
-  return roundHit(t, { normal, cosIncidence: 1 }, { mass: w.mass, filling: w.filling, penetration: w.penetration, speed: w.velocity * 0.8, range });
+  return roundHit(t, { normal, cosIncidence: 1 }, { mass: w.mass, filling: w.filling, penetration: w.penetration, speed: w.velocity * 0.8, range, calibre: w.calibre });
 };
 const TOP = { along: 0, up: 1, across: 0 };
 const SIDE = { along: 0, up: 0, across: 1 };
@@ -48,11 +48,18 @@ describe('rounds against armour', () => {
     expect(penetrationAt([[91, 22.2], [500, 19]], 50)).toBe(22.2);
     expect(penetrationAt([[91, 22.2], [500, 19]], 300)).toBeCloseTo(20.56, 1);
   });
-  it('.50 and 20 mm do nothing to a Tiger or a Panther\'s front, from any side', () => {
-    for (const type of ['tiger']) for (const n of [TOP, SIDE, { along: 1, up: 0, across: 0 }]) {
-      for (const gun of ['browning50', 'hispano20', 'mg151', 'mk108']) expect(gunHit(createTarget(type, 0, 0, 0, 0), gun, n, 100).penetrated).toBe(false);
+  it('machine guns do nothing to a Tiger from any side, or to a Panther\'s front', () => {
+    for (const n of [TOP, SIDE, { along: 1, up: 0, across: 0 }]) {
+      for (const gun of ['browning303', 'browning50', 'mg131']) expect(gunHit(createTarget('tiger', 0, 0, 0, 0), gun, n, 100).penetrated).toBe(false);
     }
     expect(gunHit(createTarget('panther', 0, 0, 0, 0), 'browning50', { along: 1, up: 0, across: 0 }, 100).penetrated).toBe(false);
+  });
+  it('cannon shells count against a tank on any face (D59): 9 hits of 20 mm, 3 of 30 mm', () => {
+    for (const n of [TOP, SIDE, { along: 1, up: 0, across: 0 }]) {
+      expect(gunHit(createTarget('tiger', 0, 0, 0, 0), 'hispano20', n).damage).toBeCloseTo(1 / 9, 9);
+      expect(gunHit(createTarget('panther', 0, 0, 0, 0), 'mg151', n).damage).toBeCloseTo(1 / 9, 9);
+      expect(gunHit(createTarget('tiger', 0, 0, 0, 0), 'mk108', n).damage).toBeCloseTo(1 / 3, 9);
+    }
   });
   it('.50 holes a locomotive boiler, a half-track side and anything unarmoured; .303 ball does not hole the boiler', () => {
     expect(gunHit(createTarget('locomotive', 0, 0, 0, 0), 'browning50', SIDE).penetrated).toBe(true);
@@ -211,6 +218,9 @@ describe('each target destroyed with a suitable weapon (exit check in miniature)
     '%s: %s fire destroys it', (type, gun) => {
       expect(shoot(createTarget(type, 0, 0, 0, 0), gun, SIDE)).toBeLessThan(80);
     });
+  it.each([['tiger', 'hispano20', 9], ['panther', 'mg151', 9], ['tiger', 'mk108', 3]])('%s: a burst of %s cannon fire destroys it in %i hits (D59)', (type, gun, n) => {
+    expect(shoot(createTarget(type, 0, 0, 0, 0), gun, SIDE)).toBe(n);
+  });
   it.each(['tiger', 'panther', 'pz4'])('%s: a rocket strike destroys it; four hundred .50 rounds do not', (type) => {
     const t = createTarget(type, 0, 0, 0, 0);
     expect(shoot(t, 'browning50', SIDE, 400)).toBe(Infinity);

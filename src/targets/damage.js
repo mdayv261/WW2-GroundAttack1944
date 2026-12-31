@@ -14,6 +14,9 @@ const FILL_J = unwrap(FILLING_ENERGY);
 const OWN = unwrap(OWN_BLAST);
 /** Most health a charge below a target's minimum filling can take off it (estimate). */
 const SMALL_CHARGE_CAP = 0.15;
+/** Rounds of this calibre (m) and above are cannon shells; 25 mm and above count as 30 mm (D59). */
+const CANNON_CALIBRE = 0.019;
+const HEAVY_CANNON_CALIBRE = 0.025;
 /** Steepest obliquity counted (rad): beyond it a round glances off. */
 const MAX_OBLIQUITY = 1.3;
 
@@ -48,10 +51,15 @@ export function faceOf(n) {
 /**
  * A round strikes a target. hit: { normal (target-local outward unit normal), cosIncidence (cos of
  * the angle between the round's path and the normal) }; round: { mass, filling, penetration
- * table, speed (m/s at impact), range (m flown) }. Returns { penetrated, face, damage (health lost) }.
+ * table, speed (m/s at impact), range (m flown), calibre (m) }. Returns { penetrated, face, damage (health lost) }.
+ * A tank that counts cannon hits (D59) loses a share of its health to every cannon shell, whatever its armour.
  */
 export function roundHit(target, hit, round) {
   const face = faceOf(hit.normal);
+  const hits = target.def.cannonHits;
+  if (hits && (round.calibre ?? 0) >= CANNON_CALIBRE) {
+    return { penetrated: true, face, damage: 1 / (round.calibre >= HEAVY_CANNON_CALIBRE ? hits.cannon30 : hits.cannon20) };
+  }
   const armour = target.def.armour[face] ?? 0;
   const obliquity = Math.acos(Math.min(1, Math.abs(hit.cosIncidence)));
   let penetrated = armour <= 0;
@@ -79,6 +87,7 @@ export function applyLoss(target, loss) {
   if (target.state === 'destroyed' || loss <= 0) return null;
   const before = target.state;
   target.health = Math.max(0, target.health - loss);
+  if (target.health < 1e-9) target.health = 0; // three thirds make a whole
   target.state = target.health <= 0 ? 'destroyed' : target.health < 0.5 ? 'damaged' : 'intact';
   return target.state !== before ? target.state : null;
 }

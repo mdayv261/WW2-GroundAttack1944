@@ -547,3 +547,7 @@ The P-38 manual's power-off indicated stall speeds (S15: 105 mph clean, 78 mph f
 - **Own bomb blast** (part B's simple form, product owner): within the kill distance the aircraft is destroyed; within the damage distance the airframe is weakened (structural g limits reduced by up to half). Part C replaces this with damage to its parts.
 - **Target view** on V; Tab picks the next target, by distance.
 
+## D59. Cannon fire can knock out Tigers and Panthers (31 Dec 2026, product owner; deviation)
+- A burst of cannon hits knocks out a tank (Tiger, Panther, Panzer IV) on any face: 9 hits from a 20 mm Hispano or MG 151/20, 3 from a 30 mm MK 108; fewer hits leave it damaged and smoking.
+- **Deviation:** by the sources the 20 mm could not pierce even a Tiger's 25 mm top (MG 151/20 AP 10-12 mm at 300 m, S66; S77). Kept at the product owner's request. Machine guns (.303, .50, MG 131) still cannot hurt a tank, as the spec requires.
+

@@ -13,23 +13,29 @@ import { sourced, estimate } from '../aircraft/common.js';
 const SOFT_BLAST = { kill: estimate(4, 'Unarmoured vehicle or aircraft: wrecked by a 500 lb bomb within about 20 m; not found'), damage: estimate(8, 'Fragments damage it out to about twice the kill distance; not found') };
 const tankBlast = (kill, what) => ({ kill: estimate(kill, `${what}: a near miss must be close (a 500 lb bomb within about ${Math.round(kill * 4.9)} m); not found`), damage: estimate(kill * 2.2, 'Damaged (tracks, running gear, crew) out to about twice the kill distance; not found') });
 const TANK_TOUGH = estimate(3e6, 'Penetrating hits that knock out a tank: a rocket head or a few heavy shells inside; not found');
+// Cannon against tanks (product owner, D59; a deviation: 20 mm could not pierce a Tiger's 25 mm top,
+// S66, S77): a burst of hits knocks a tank out, whatever face it strikes. Machine guns still cannot.
+const CANNON_HITS = {
+  cannon20: estimate(9, 'Product owner (D59): a burst of about 8-10 hits from a 20 mm cannon knocks out a tank'),
+  cannon30: estimate(3, 'Product owner (D59): about 3 hits from a 30 mm MK 108'),
+};
 const ARMOURED = (why) => estimate(0, why);
 
 export const TARGET_TYPES = {
   tiger: {
     name: 'Tiger', size: [sourced(6.316, 'S77'), sourced(3.56, 'S77'), sourced(3.0, 'S77')],
     armour: { front: sourced(100, 'S77', 'Hull and turret front 100 mm'), side: sourced(80, 'S77', 'Superstructure and turret side 80 mm (lower hull 60 mm)'), rear: estimate(80, 'Hull rear not stated in S77; the turret rear 80 mm taken'), top: sourced(25, 'S77', 'Top and bottom armour 25 mm') },
-    toughness: TANK_TOUGH, blast: tankBlast(1.0, 'Heavy tank'),
+    toughness: TANK_TOUGH, cannonHits: CANNON_HITS, blast: tankBlast(1.0, 'Heavy tank'),
   },
   panther: {
     name: 'Panther', size: [sourced(6.87, 'S78'), sourced(3.27, 'S78'), sourced(2.99, 'S78')],
     armour: { front: sourced(80 / Math.cos(55 * Math.PI / 180), 'S78', '80 mm at 55° from the vertical, as met level: 139 mm'), side: sourced(40, 'S78', 'Hull side 40-50 mm'), rear: estimate(40, 'Hull rear 40 mm from a chart, read only in summary (S78)'), top: sourced(16, 'S78', 'Rear hull top only 16 mm') },
-    toughness: TANK_TOUGH, blast: tankBlast(1.1, 'Medium-heavy tank'),
+    toughness: TANK_TOUGH, cannonHits: CANNON_HITS, blast: tankBlast(1.1, 'Medium-heavy tank'),
   },
   pz4: {
     name: 'Panzer IV', size: [sourced(5.92, 'S79'), sourced(2.88, 'S79'), sourced(2.68, 'S79')],
     armour: { front: sourced(80, 'S79', 'Single 80 mm glacis plate'), side: sourced(30, 'S79', 'Hull side 30 mm'), rear: sourced(20, 'S79', 'Hull rear 20 mm'), top: sourced(10, 'S79', 'Hull roof 10 mm') },
-    toughness: TANK_TOUGH, blast: tankBlast(1.3, 'Medium tank'),
+    toughness: TANK_TOUGH, cannonHits: CANNON_HITS, blast: tankBlast(1.3, 'Medium tank'),
   },
   halftrack: {
     name: 'half-track', size: [sourced(5.80, 'S80'), sourced(2.10, 'S80'), sourced(1.75, 'S80')],

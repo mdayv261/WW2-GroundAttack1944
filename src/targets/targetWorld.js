@@ -51,7 +51,7 @@ export function applyEvents(tw, events, ownPos = null) {
       const speed = Math.hypot(e.vel.x, e.vel.y, e.vel.z) || 1;
       const n = worldNormal(e.target, e.normal);
       const cosIncidence = -(e.vel.x * n.x + e.vel.y * n.y + e.vel.z * n.z) / speed;
-      const r = roundHit(e.target, { normal: e.normal, cosIncidence }, { mass: w.mass, filling: w.filling, penetration: w.penetration, speed, range: e.range });
+      const r = roundHit(e.target, { normal: e.normal, cosIncidence }, { mass: w.mass, filling: w.filling, penetration: w.penetration, speed, range: e.range, calibre: e.kind === 'bullet' ? w.calibre : 0 });
       note(e.target, applyLoss(e.target, r.damage));
     } else if (e.type === 'explosion') {
       for (const t of tw.targets) {
