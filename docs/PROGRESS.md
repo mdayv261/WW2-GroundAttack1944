@@ -2,7 +2,7 @@
 
 Read this at the start of every session.
 
-## Current status: Phase 5 part C (flak and aircraft damage) built, 31 Dec 2026. Part B accepted by Mike. Waiting for Mike's check and go-ahead to push; then the Phase 5 exit check.
+## Current status: Phase 5 passed its exit check (Mike, 31 Dec 2026: each target type destroyed with a suitable weapon; flak and damage tried). Phase 6 (AI pilots) being planned.
 
 ## Phase 5 part C: flak and aircraft damage (31 Dec 2026, D62)
 - Flak at the bridge, yard, airfield and with the column (German), and at the landing grounds (Allied, against the German player); on/off and accuracy on the panel.
