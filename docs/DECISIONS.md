@@ -535,3 +535,8 @@ The P-38 manual's power-off indicated stall speeds (S15: 105 mph clean, 78 mph f
 - Towns white (cities larger), Luftwaffe airfields pale yellow and Allied landing grounds light blue, each with a small aircraft mark. Fixed size on screen; every view.
 - O (or an assignable joystick button) turns them on and off; on by default.
 
+## D57. Rocket appearance: longer, flame while burning, white smoke trail (31 Dec 2026, product owner)
+- Rockets drawn 1.5 times their size so they show from the cockpit (display only; the flight is unchanged).
+- The motor flame shows only while the motor really burns (RP-3 1.6 s, S37; M8 about 0.2 s, S69), up to 3 m long.
+- A white, see-through smoke trail for the whole flight: puffs every 1.2 m that grow and fade over 0.8 s, staying where they were laid. Puffs within 20 m of the camera are not drawn, so the pilot does not look through them.
+

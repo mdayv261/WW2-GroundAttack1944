@@ -259,7 +259,7 @@ function frame(nowMs) {
     rig.update(sim.mesh, sim.model, joy?.hat ?? null, dt, followedWeapon(nowMs));
     weaponMeshes.addEvents(sim.events);
     sim.events.length = 0;
-    weaponMeshes.update(sim.world, dt);
+    weaponMeshes.update(sim.world, dt, camera);
     gunsight.update(camera, rig.view === 'cockpit', eyeAt(), sim.mesh.quaternion, sim.arm.sight);
     if (worldReady) placeLabels.update(camera, namesInRange(mapView.places, AIRFIELDS, pos.x, pos.z), (x, z) => terrain.height(x, z));
     vision.update(sim.state.pilot, rig.view, sim.model.side);

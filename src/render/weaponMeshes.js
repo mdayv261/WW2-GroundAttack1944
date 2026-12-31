@@ -1,4 +1,5 @@
-// Weapons on screen (Phase 5): tracers, rockets (with their motor flame while burning) and bombs in
+// Weapons on screen (Phase 5): tracers, rockets (drawn longer, with their motor flame while it burns
+// and a white smoke trail for the whole flight, D57) and bombs in
 // flight, the stores hanging under the aircraft, and the effects: dust or spray where rounds strike,
 // flash and smoke where bombs and rockets go off. Reads src/weapons/projectiles.js; changes nothing.
 
@@ -10,7 +11,11 @@ import { BOMBS, ROCKETS } from '../weapons/weaponData.js';
 const LOOK = {
   maxTracers: 1500, tracerSeconds: 0.04, tracerColour: 0xffc060, tracerHead: 3.5, // px: the burning tracer seen at any range
   maxBodies: 200, bomb: 0x3f4434, rocket: 0x6a6f64, flame: 0xffa040,
-  maxEffects: 400,
+  maxEffects: 3000,
+  rocketLength: 1.5, // rockets drawn this much longer than their size (D57), so they show from the cockpit
+  flameLength: 1.5, // × the rocket's drawn length, capped at flameMax
+  flameMax: 3, // m
+  trail: { size: 0.55, seconds: 0.8, colour: 0xf6f6f4, spacing: 1.2, opacity: 0.45, nearCamera: 20 }, // m: puffs closer than this are not drawn // m between puffs, so the trail looks continuous // white smoke puffs laid each frame behind a rocket
   dust: { size: 3, seconds: 0.8, colour: 0x8a7a5a }, spray: { size: 3, seconds: 0.8, colour: 0xe8eef2 },
   flash: { perKgCubeRoot: 2.5, seconds: 0.5, colour: 0xffb040 },
   smoke: { perKgCubeRoot: 4, seconds: 8, colour: 0x4a4640, rise: 3 },
@@ -46,6 +51,11 @@ export function createWeaponMeshes(scene) {
   fx.frustumCulled = false;
   fx.count = 0;
   scene.add(fx);
+  // Rocket smoke trails: their own see-through puffs.
+  const trailFx = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: LOOK.trail.opacity, depthWrite: false }), LOOK.maxEffects);
+  trailFx.frustumCulled = false;
+  trailFx.count = 0;
+  scene.add(trailFx);
   const add = (kind, pos, size) => {
     if (effects.length >= LOOK.maxEffects) effects.shift();
     effects.push({ kind, pos: new THREE.Vector3(pos.x, pos.y, pos.z), size, age: 0 });
@@ -70,7 +80,8 @@ export function createWeaponMeshes(scene) {
         }
       }
     },
-    update(world, dt) {
+    /** camera: trail puffs right beside it are left out, so the pilot does not look through them. */
+    update(world, dt, camera = null) {
       let t = 0;
       let b = 0;
       let f = 0;
@@ -87,18 +98,28 @@ export function createWeaponMeshes(scene) {
           t += 1;
         } else if (b < LOOK.maxBodies) {
           const w = unwrap(pr.kind === 'bomb' ? BOMBS[pr.type] : ROCKETS[pr.type]);
-          const len = w.length ?? w.diameter * 7;
+          const len = (w.length ?? w.diameter * 7) * (pr.kind === 'rocket' ? LOOK.rocketLength : 1);
           dir.set(pr.vel.x, pr.done ? 0 : pr.vel.y, pr.vel.z).normalize();
           q.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir);
           m.compose(p.set(pr.pos.x, pr.pos.y, pr.pos.z), q, s.set(len, w.diameter, w.diameter));
           body.setMatrixAt(b, m);
           body.setColorAt(b, colour.setHex(pr.kind === 'bomb' ? LOOK.bomb : LOOK.rocket));
           b += 1;
-          if (pr.kind === 'rocket' && !pr.done && pr.age < pr.round.thrust.burn) {
-            p.addScaledVector(dir, -len * 0.75);
-            m.compose(p, q, s.set(len * 0.5, w.diameter * 0.9, w.diameter * 0.9));
-            flames.setMatrixAt(f, m);
-            f += 1;
+          if (pr.kind === 'rocket' && !pr.done) {
+            const tail = p.clone().addScaledVector(dir, -len * 0.5);
+            // White smoke for the whole flight: puffs every few metres from where the last one was laid.
+            const last = pr.trailFrom ?? tail.clone();
+            const gap = tail.distanceTo(last);
+            const steps = Math.min(400, Math.floor(gap / LOOK.trail.spacing));
+            for (let k = 1; k <= steps; k += 1) add('trail', last.clone().lerp(tail, k / steps), 1);
+            pr.trailFrom = steps > 0 || !pr.trailFrom ? tail.clone() : last;
+            if (pr.age < pr.round.thrust.burn) { // flame only while the motor burns (S37, S69)
+              const fl = Math.min(LOOK.flameMax, len * LOOK.flameLength);
+              p.copy(tail).addScaledVector(dir, -fl / 2);
+              m.compose(p, q, s.set(fl, w.diameter * 0.9, w.diameter * 0.9));
+              flames.setMatrixAt(f, m);
+              f += 1;
+            }
           }
         }
       }
@@ -113,17 +134,25 @@ export function createWeaponMeshes(scene) {
       flames.instanceMatrix.needsUpdate = true;
 
       let n = 0;
+      let tn = 0;
       for (const e of effects) e.age += dt;
-      while (effects.length && effects[0].age > LOOK[effects[0].kind].seconds) effects.shift();
+      for (let k = effects.length - 1; k >= 0; k -= 1) if (effects[k].age > LOOK[effects[k].kind].seconds) effects.splice(k, 1);
       for (const e of effects) {
         const L = LOOK[e.kind];
         const life = e.age / L.seconds;
         if (life > 1) continue;
-        const grow = e.kind === 'smoke' ? 0.4 + 0.6 * Math.sqrt(life) : e.kind === 'flash' ? 0.5 + life : 0.5 + life;
-        const size = (e.kind === 'dust' || e.kind === 'spray' ? L.size : e.size) * grow * (e.kind === 'flash' ? 1 - life * 0.5 : 1);
+        const grow = e.kind === 'smoke' ? 0.4 + 0.6 * Math.sqrt(life) : e.kind === 'trail' ? 1 + 2 * life : 0.5 + life;
+        const size = (e.kind === 'dust' || e.kind === 'spray' || e.kind === 'trail' ? L.size : e.size) * grow * (e.kind === 'flash' ? 1 - life * 0.5 : 1);
         p.copy(e.pos);
         if (e.kind === 'smoke') p.addScaledVector(UP, L.rise * e.age);
         m.compose(p, q.identity(), s.set(size, size, size));
+        if (e.kind === 'trail') {
+          if (camera && p.distanceTo(camera.position) < L.nearCamera) continue;
+          trailFx.setMatrixAt(tn, m);
+          trailFx.setColorAt(tn, colour.setHex(L.colour));
+          tn += 1;
+          continue;
+        }
         fx.setMatrixAt(n, m);
         // Fade towards a pale haze colour as the effect dies.
         fx.setColorAt(n, colour.setHex(L.colour).lerp(new THREE.Color(0xc8d0d8), life * 0.8));
@@ -132,6 +161,9 @@ export function createWeaponMeshes(scene) {
       fx.count = n;
       fx.instanceMatrix.needsUpdate = true;
       if (fx.instanceColor) fx.instanceColor.needsUpdate = true;
+      trailFx.count = tn;
+      trailFx.instanceMatrix.needsUpdate = true;
+      if (trailFx.instanceColor) trailFx.instanceColor.needsUpdate = true;
     },
   };
 }
