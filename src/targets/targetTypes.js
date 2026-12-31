@@ -82,6 +82,11 @@ export const TARGET_TYPES = {
     toughness: estimate(2e6, 'Cannon set it alight only slowly; not found'),
     blast: { kill: estimate(1.8, 'Brick building: a 500 lb bomb within about 9 m; not found'), damage: estimate(4, 'Damage distance not found') },
   },
+  flak: {
+    name: 'flak gun', size: [estimate(4.5, 'Light flak gun on its mount, about 4-5 m with the barrel'), estimate(2.2, 'Mount width; not found'), estimate(2.0, 'Height on its mount; not found')],
+    armour: { front: estimate(8, 'Gun shield (2 cm Flak 38); thickness not found'), side: ARMOURED('Open mount, crew exposed'), rear: ARMOURED('Open mount, crew exposed'), top: ARMOURED('Open mount, crew exposed') },
+    toughness: estimate(8e4, 'A few hits put the gun and crew out of action; not found'), blast: SOFT_BLAST,
+  },
   aircraft: {
     name: 'parked aircraft', size: [estimate(9.5, 'A fighter, about 9-10 m long; set from the parked type when drawn'), estimate(11, 'Span of a fighter, set from the parked type'), estimate(3, 'Height on its wheels')],
     armour: { front: ARMOURED('Light alloy airframe'), side: ARMOURED('Light alloy airframe'), rear: ARMOURED('Light alloy airframe'), top: ARMOURED('Light alloy airframe') },

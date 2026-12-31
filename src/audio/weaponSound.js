@@ -36,6 +36,11 @@ export function createWeaponSound(audio) {
         }
       }
     },
+    /** Flak guns firing this frame (heard as distant thumps), at most a few a frame. */
+    flak(count) {
+      if (!audio.ready || !count) return;
+      for (let i = 0; i < Math.min(count, 3); i += 1) audio.tone({ when: Math.random() * 0.05, f0: 90, f1: 45, duration: 0.25, gain: 0.25 });
+    },
     rocket() {
       if (!audio.ready) return;
       audio.burst({ freq: 700, q: 0.5, decay: 1.1, gain: 0.5, type: 'lowpass' });
@@ -55,6 +60,12 @@ export function createWeaponSound(audio) {
           const size = Math.cbrt(Math.max(1, e.filling)) * LOOK.boomPerKgCubeRoot;
           audio.burst({ when: delay, freq: 160, q: 0.6, decay: 1.2 + size, gain: Math.min(1, size * gain * 2), type: 'lowpass' });
           audio.tone({ when: delay, f0: 70, f1: 30, duration: 1.0 + size, gain: Math.min(0.9, size * gain * 2) });
+        } else if (e.type === 'airburst') {
+          const { delay, gain } = atDistance(d, 150);
+          if (gain > 0.05) audio.burst({ when: delay, freq: 400, q: 0.8, decay: 0.3, gain: 0.5 * gain, type: 'lowpass' });
+        } else if (e.type === 'aircraftHit') {
+          audio.burst({ freq: 2200, q: 3, decay: 0.15, gain: 0.9 }); // a shell striking your own aircraft
+          audio.tone({ f0: 300, f1: 120, duration: 0.2, gain: 0.5, type: 'square' });
         } else if (e.type === 'hit' && e.kind === 'bullet') {
           const { delay, gain } = atDistance(d, 60);
           if (gain > 0.05) audio.burst({ when: delay, freq: 3200, q: 6, decay: 0.08, gain: 0.3 * gain });

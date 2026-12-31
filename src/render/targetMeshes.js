@@ -79,6 +79,19 @@ function build(t) {
       g.add(box(l, h * 0.7, w, LOOK.brick, 0, h * 0.35, 0));
       g.add(box(l * 1.02, h * 0.3, w * 0.7, LOOK.roof, 0, h * 0.85, 0));
       break;
+    case 'flak': {
+      // A gun on a cross mount, barrels raised; four for the Flakvierling, a shield for the 2 cm.
+      g.add(box(l * 0.6, 0.4, w, LOOK.track, 0, 0.2, 0));
+      g.add(box(1.2, 1.0, 1.2, LOOK.cab, 0, 0.9, 0));
+      const barrels = t.flakType === 'flakvierling' || t.flakType === 'm45' ? [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]] : [[0, 0]];
+      const len = t.flakType === 'flak36' || t.flakType === 'bofors' ? 3.2 : 2.3;
+      for (const [dy, dz] of barrels) {
+        const b = cyl(0.06, len, LOOK.loco, len * 0.35, 1.6 + dy + len * 0.35, dz);
+        b.rotation.z = Math.PI / 2 - 0.8; // raised about 45°
+        g.add(b);
+      }
+      break;
+    }
     case 'aircraft': {
       const plane = createAircraftPlaceholder(buildModel(AIRCRAFT[t.aircraftId]));
       if (plane.userData.gear) plane.userData.gear.visible = true;

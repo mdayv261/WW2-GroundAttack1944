@@ -18,6 +18,8 @@ export function createTestPanel(element, aircraft, onStart, onVolume = null) {
     <div class="row"><label>Loadout <select id="tp-loadout"></select></label></div>
     <div class="row tp-fuze"><label>Bomb fuze <select id="tp-fuze"></select></label></div>
     <div class="row"><label><input id="tp-targets" type="checkbox"> Target range (targets around the airfield)</label></div>
+    <div class="row"><label><input id="tp-flak" type="checkbox" checked> Flak</label>
+      <label>accuracy <select id="tp-flak-skill"><option>Novice</option><option selected>Regular</option><option>Ace</option></select></label></div>
     <div class="row"><label>Start <select id="tp-start-type">
       <option value="air">Air start</option><option value="runway">Runway</option>
     </select></label></div>
@@ -52,7 +54,7 @@ export function createTestPanel(element, aircraft, onStart, onVolume = null) {
   get('#tp-aircraft').addEventListener('change', () => { fillAirfields(); fillLoadouts(); });
   get('#tp-start-type').addEventListener('change', showAir);
   const start = () => {
-    const base = { id: get('#tp-aircraft').value, airfield: get('#tp-airfield').value, loadout: get('#tp-loadout').value, fuze: get('#tp-fuze').value, targets: get('#tp-targets').checked };
+    const base = { id: get('#tp-aircraft').value, airfield: get('#tp-airfield').value, loadout: get('#tp-loadout').value, fuze: get('#tp-fuze').value, targets: get('#tp-targets').checked, flak: get('#tp-flak').checked, flakSkill: get('#tp-flak-skill').value };
     if (get('#tp-start-type').value === 'air') {
       onStart({ ...base, altitude: Number(get('#tp-height').value), speed: Number(get('#tp-speed').value) * UNIT.KMH });
     } else onStart({ ...base, onGround: true });

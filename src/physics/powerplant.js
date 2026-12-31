@@ -59,8 +59,9 @@ export function powerplantStep(model, states, controls, env, dt) {
     let thrust;
     let read;
     if (model.jet) {
+      if (st.seized && (st.lit || !st.failed)) { st.lit = false; st.failed = true; } // destroyed by damage (D62)
       const r = jetStep(st, ctl, { V: Math.max(0, env.vBody.x), ias: env.ias, h: env.h, onGround: env.onGround }, dt);
-      thrust = r.thrust;
+      thrust = r.thrust * (st.health ?? 1);
       fuelFlow += r.fuelFlow;
       const lit = dt > 0 ? st.lit : st.lit && ctl.run;
       if (!lit) dragArea += model.stoppedEngineDrag;
@@ -70,10 +71,10 @@ export function powerplantStep(model, states, controls, env, dt) {
       // Piston engine and propeller. The switch acts at once (no start-up sequence is modelled).
       // In flight steps the switch sets the engine's state; the steady-flight solvers (dt = 0) read
       // the switch without changing the state.
-      const wanted = ctl.run && !ctl.feather;
+      const wanted = ctl.run && !ctl.feather && !st.seized; // a seized engine stays stopped (D62)
       const running = dt > 0 ? (st.running = wanted) : st.running !== false && wanted;
       const eng = engineStep(st, ctl, env.h, env.qDyn, running ? dt : 0);
-      const power = running ? eng.power : 0;
+      const power = running ? eng.power * (st.health ?? 1) : 0; // a damaged engine gives less (D62)
       thrust = propellerThrust(model.propeller, power, env.vBody.x, env.air.density);
       const slip = slipstreamVelocity(model.propeller, thrust, env.vBody.x, env.air.density);
       const omegaProp = running ? eng.rpm * UNIT.RPM * model.engine.reduction : 0;

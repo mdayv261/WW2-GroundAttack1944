@@ -87,6 +87,8 @@ export function createDebugOverlay(element) {
     if (fd?.over > 0) lines.push(`<span class="warn">FLAP SPEED LIMIT: ${Math.round(fd.over * 100)}% over</span>`);
     if (s.overstressed) lines.push('<span class="warn">AIRFRAME OVERSTRESSED</span>');
     if (s.broken) lines.push('<span class="warn">STRUCTURAL FAILURE: wings have failed</span>');
+    const dmg = damageLine(state);
+    if (dmg) lines.push(`<span class="warn">DAMAGE: ${dmg}</span>`);
     if (state.crashed) lines.push(`<span class="warn">CRASHED: ${state.crashReason ?? 'ground contact'}. Press R to restart</span>`);
     else if (state.onGround) {
       const brakes = controls.brake ? 'ON' : controls.brakeLeft && controls.brakeRight ? 'ON (both)' : controls.brakeLeft ? 'LEFT' : controls.brakeRight ? 'RIGHT' : 'off';
@@ -95,4 +97,30 @@ export function createDebugOverlay(element) {
     element.innerHTML = lines.join('<br>');
   }
   return { update, toggle: () => show(!visible) };
+}
+
+/** Battle damage in a few words (Phase 5 part C), or null when undamaged. */
+export function damageLine(state) {
+  const d = state.damage;
+  if (!d) return null;
+  const parts = [];
+  const twin = state.engines.length > 1;
+  state.engines.forEach((e, i) => {
+    const name = twin ? `${i ? 'right' : 'left'} engine` : 'engine';
+    const ed = d.engines[i];
+    if (e.seized) parts.push(`${name} dead`);
+    else {
+      if ((e.health ?? 1) < 1) parts.push(`${name} ${Math.round((e.health ?? 1) * 100)}%`);
+      if (ed.coolant !== null && ed.coolant < 1) parts.push(`coolant ${Math.round(ed.coolant * 100)}%`);
+      if (ed.oil < 1) parts.push(`oil ${Math.round(ed.oil * 100)}%`);
+      if (ed.hot > 0) parts.push(`${name} overheating`);
+    }
+  });
+  if (d.fuelLeak > 0) parts.push('fuel leaking');
+  if (d.fire) parts.push('FIRE');
+  const c = d.controls;
+  for (const [k, v] of Object.entries(c)) if (v < 0.95) parts.push(`${k} ${Math.round(v * 100)}%`);
+  if (d.structure > 0.02) parts.push(`airframe ${Math.round((1 - Math.min(1, d.structure)) * 100)}%`);
+  if (d.wounded > 0) parts.push('pilot wounded');
+  return parts.length ? parts.join(' · ') : null;
 }

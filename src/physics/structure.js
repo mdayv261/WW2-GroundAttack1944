@@ -15,8 +15,8 @@ export const BLAST_WEAKENING = 0.5;
 
 export function checkStructure(model, state, nz) {
   const s = state.structure;
-  // A burst nearby (own bomb, Part B; flak, Part C) weakens the airframe.
-  const k = 1 - BLAST_WEAKENING * Math.min(1, state.blastDamage ?? 0);
+  // Battle damage (D62; part B's bomb blast) weakens the airframe.
+  const k = 1 - BLAST_WEAKENING * Math.min(1, state.damage?.structure ?? state.blastDamage ?? 0);
   const m = model.structure;
   const lim = k === 1 ? m : { designPositive: m.designPositive * k, designNegative: m.designNegative * k, breakPositive: m.breakPositive * k, breakNegative: m.breakNegative * k };
   s.maxG = Math.max(s.maxG, nz);

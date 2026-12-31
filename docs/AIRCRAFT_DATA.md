@@ -113,6 +113,10 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | S79 | Wikipedia, "Panzer IV": specifications (Ausf. H, 1943) and armour; revision 1392236674 | https://en.wikipedia.org/w/index.php?oldid=1392236674 | Wikipedia (D12) |
 | S80 | Wikipedia, "Sd.Kfz. 251": specifications and armour; revision 1380732120 | https://en.wikipedia.org/w/index.php?oldid=1380732120 | Wikipedia (D12) |
 | S81 | French Wikipedia, "140-101 à 370 État ou 140 C SNCF": characteristics; revision 241886744 | https://fr.wikipedia.org/w/index.php?oldid=241886744 | Wikipedia (D12) |
+| S82 | Wikipedia, "2 cm Flak 30, Flak 38 and Flakvierling 38": specifications and ammunition; revision 1385857755 | https://en.wikipedia.org/w/index.php?oldid=1385857755 | Wikipedia (D12) |
+| S83 | Wikipedia, "3.7 cm Flak 18/36/37": specifications and development; revision 1337328506 | https://en.wikipedia.org/w/index.php?oldid=1337328506 | Wikipedia (D12) |
+| S84 | Wikipedia, "Bofors 40 mm L/60 gun": specifications and development; revision 1389251690 | https://en.wikipedia.org/w/index.php?oldid=1389251690 | Wikipedia (D12) |
+| S85 | Wikipedia, "M45 quad mount": specifications; revision 1380926311 | https://en.wikipedia.org/w/index.php?oldid=1380926311 | Wikipedia (D12) |
 | S48 | War Thunder wiki, "Me 262 A-1a", read 29 Dec 2026 (Realistic, fully upgraded) | https://wiki.warthunder.com/unit/me-262a-1a | Game website: last resort, always `estimate` (D13) |
 
 ## Focke-Wulf Fw 190 A-8
@@ -482,6 +486,11 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | Sd.Kfz. 251 | 5.80 × 2.10 × 1.75 m; 7.81 t; front 14.5 mm, sides 8 mm, open top | as printed | S80 | medium | |
 | SNCF 140 C | locomotive 11.75 m over buffers, 19 m with tender; 73-77 t in service; 340 built; in service 1913-1975 | as printed | S81 | medium | Width, height not stated. Service in 1944 inferred from the dates |
 | RP-3 and Typhoons against tanks | 60 lb SAP head "capable of knocking turrets off tanks"; 25 lb AP head ineffective against Tiger I; rocket hit rate about 4% (Normandy); Mortain: 9 of 46 tanks lost verified as Typhoon kills | as printed | S37, S24 | medium | Hits needed per kill, bomb near-miss distances, fragment radii and safe release heights not found |
+| 2 cm Flak 38 / Flakvierling 38 | 450 / 1,800 rpm cyclic, 180 / 800 practical; 900 m/s; 120 g HE, 11-20 g filling; effective 2,200 m; HEF-T self-destructs after 5.5-6.5 s | as printed | S82 | medium | The Flak 38 rate conflicts within the article (infobox used) |
+| 3.7 cm Flak 36/37 | 160 rpm cyclic, 120 practical; 770-840 m/s; 623-659 g; effective 4,200 m | as printed | S83 | medium | The Flak 43 reached service only in August 1944, so the Flak 36 is used. Filling and self-destruct not stated |
+| 40 mm Bofors | 120-140 rpm, practical 80-100; 850-880 m/s; 0.9 kg HE; practical ceiling about 3,800 m | as printed | S84 | medium | Self-destruct not found |
+| .50 M45 quad mount | 4 × 575 rpm; 890 m/s; effective 1.5 km (anti-aircraft) | as printed | S85 | medium | Crews fired the pairs in turn |
+| Protection | P-47: armoured cockpit, self-sealing tanks under the cockpit, oil coolers in the cowling (S23); Typhoon: cooling system vulnerable to ground fire, about 350 kg of armour for the cockpit, engine and radiator bath (S24); P-38: self-sealing tanks and armour from the D (S25); Mosquito: radiators in the inner wing, armoured windscreen (S26) | as printed | S23, S24, S25, S26 | medium | Bf 109, Fw 190 and Me 262 protection read only in summary or not found; time an engine runs after losing coolant or oil not found (Bf 109: about 5 min with its radiators closed, summary only) |
 | 21 cm spin-stabilised HE rocket (Wgr. 42 Spr., the WGr 21 round), total / filling | 109.5 kg / 10.2 kg | 241.3 lb / 22.4 lb | S22 | medium | Burn time and velocity not in that entry |
 
 ## Flight-model values: fitted and estimated (Phase 1)
@@ -595,6 +604,11 @@ Since D12 (Wikipedia allowed where other sources are lacking), every aircraft ha
 - how close a bomb must burst to destroy or damage a tank, a vehicle, a bridge; fragment radii and safe release heights;
 - hits needed per kill (any weapon, any target); locomotive boiler resistance;
 - Opel Blitz and two-axle covered wagon sizes; Panther hull rear armour (chart read only in summary); Tiger hull rear.
+
+**Aircraft damage and flak (Phase 5 part C, D62):**
+- how fast coolant and oil run out after a hit, and how long an engine then runs; chance of fire; pilot armour thicknesses;
+- self-sealing tanks of the Typhoon, Mosquito, Bf 109, Fw 190 and Me 262;
+- 3.7 cm and 40 mm HE fillings and self-destruct times; flak crews' accuracy and reaction times.
 
 **Me 262 stabiliser trim range:** S47 gives settings (0° to +3° for take-off) but not the full range.
 

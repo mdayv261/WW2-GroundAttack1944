@@ -18,6 +18,7 @@ import { checkStructure } from './structure.js';
 import { groundForces, restingHeight } from './undercarriage.js';
 import { createPilot, updatePilot, pilotControls } from './pilot.js';
 import { createFlapDamage, flapTarget, updateFlapDamage, flapSides } from './flapDamage.js';
+import { createDamage, stepDamage, damagedControls, DAMAGE_RULES } from './damage.js';
 
 /** Below this height above the ground (m) the wheels and crash points are checked against it. */
 const GROUND_CHECK_HEIGHT = 20;
@@ -71,6 +72,7 @@ export function createFlightState(model, options = {}) {
       / (0.5 * atmosphere(altitude).density * speed * speed * model.wingArea), -1, 1.5),
     structure: { overstressCount: 0, overstressed: false, broken: false, maxG: 1, minG: 1 },
     pilot: createPilot(), // vision grey and red 0..1, and consciousness (pilot.js)
+    damage: createDamage(model), // battle damage (Phase 5 part C, damage.js)
     crashed: false,
     time: 0,
     out: {}, // readouts for the display and tests (see computeForces)
@@ -79,7 +81,7 @@ export function createFlightState(model, options = {}) {
 
 /** Drag area of the stores carried: the named stores, plus weapons loads (src/weapons/armament.js). */
 function storeLoad(model, state) {
-  let dragArea = state.storeDragArea ?? 0;
+  let dragArea = (state.storeDragArea ?? 0) + (state.damage?.dragArea ?? 0);
   for (const name of state.stores) dragArea += model.stores[name]?.dragArea ?? 0;
   return dragArea;
 }
@@ -185,7 +187,8 @@ export function computeForces(model, state, controls, dt = 0) {
 /** Advance one fixed step dt (s). Changes `state`. */
 export function step(model, state, pilotInput, dt) {
   if (state.crashed) return state;
-  const controls = pilotControls(state.pilot, pilotInput); // hands off while the pilot is out (D44)
+  // Hands off while the pilot is out (D44); damaged control surfaces pass on less (D62).
+  const controls = damagedControls(state, pilotControls(state.pilot, pilotInput));
   // Flaps and undercarriage move at a finite rate. The gear will not retract with weight on the
   // wheels (the real aircraft had a safety switch or simply could not lift the weight).
   // Jammed flaps stay put; blow-up flaps (P-47) are pushed back by the airflow (D47).
@@ -222,13 +225,14 @@ export function step(model, state, pilotInput, dt) {
   // Load factor felt by the pilot and the airframe: non-gravity force along body "up", in g.
   const nz = force.y / (state.mass * G0);
   checkStructure(model, state, nz);
-  updatePilot(state.pilot, nz, dt);
+  updatePilot(state.pilot, nz * (1 + DAMAGE_RULES.woundGain * (state.damage?.wounded ?? 0)), dt); // a wounded pilot greys out sooner
   state.out.nz = nz;
   state.out.sideG = force.z / (state.mass * G0); // sideways force, for the slip ball
 
   // Fuel burn.
   const fuelUsed = state.out.fuelFlow * dt;
   state.mass = Math.max(model.mass.empty, state.mass - fuelUsed);
+  if (state.damage) stepDamage(model, state, dt, state.out.ias ?? 0); // leaks, overheating, fire
 
   // Ground: the wheels carry the aircraft; anything else touching ends the flight.
   const ground = state.out.ground;

@@ -4,7 +4,8 @@
 //   - a rail yard: wagons on sidings and a goods shed beside the nearest station;
 //   - a bridge where the nearest railway or main road crosses a river;
 //   - a tank column moving along the nearest main road, and a few vehicles parked beside it;
-//   - parked aircraft at the airfield (in the pens at a Luftwaffe field, in a line at a landing ground).
+//   - parked aircraft at the airfield (in the pens at a Luftwaffe field, in a line at a landing ground);
+//   - light flak (Part C, D62) at the bridge, the yard and the airfield, and a Flakvierling with the column.
 // Pure: takes the loaded map tiles; returns targets and convoys.
 
 import { unwrap } from '../aircraft/common.js';
@@ -14,6 +15,7 @@ import { tileBounds } from '../world/geo.js';
 import { airfieldLayout } from '../world/airfieldLayout.js';
 import { createTarget } from './damage.js';
 import { createConvoy, CONVOY } from './convoys.js';
+import { flakGun } from '../flak/flak.js';
 
 /** Layout choices (illustrative). */
 export const RANGE = Object.freeze({
@@ -26,7 +28,14 @@ export const RANGE = Object.freeze({
   parked: ['panther', 'pz4', 'truck'], parkedOffset: 60, parkedSpacing: 15,
   aircraftLine: 60, // m from the runway edge at a landing ground
   aircraftSpacing: 55,
+  flakOffset: 60, // m from a bridge or yard to its guns
 });
+
+/** A flak gun: a ground target that also fires (src/flak/flak.js). */
+function flakSite(type, x, z, heading, heightOf) {
+  const target = createTarget('flak', x, heightOf(x, z), z, heading, { name: flakGun(type).name, flakType: type });
+  return { type, target, timer: 0, seen: 0 };
+}
 
 const dist2 = (p, x, z) => (p[0] - x) ** 2 + (p[1] - z) ** 2;
 
@@ -101,6 +110,17 @@ export function buildTargetRange(g, tiles, heightOf) {
   const targets = [];
   const convoys = [];
   const groups = [];
+  const flak = [];
+  /** Flak guns around a point (x, z) along heading h: [[type, along, across], ...]. */
+  const guns = (x, z, h, list) => {
+    const ux = Math.sin(h);
+    const uz = -Math.cos(h);
+    for (const [type, along, across] of list) {
+      const s = flakSite(type, x + ux * along - uz * across, z + uz * along + ux * across, h, heightOf);
+      flak.push(s);
+      targets.push(s.target);
+    }
+  };
   const near = tiles.filter((t) => { const b = tileBounds(t.i, t.j); return g.x > b.minX - RANGE.reach && g.x < b.maxX + RANGE.reach && g.z > b.minZ - RANGE.reach && g.z < b.maxZ + RANGE.reach; });
   const add = (group, list) => { targets.push(...list); groups.push({ label: group, targets: list }); };
 
@@ -151,17 +171,25 @@ export function buildTargetRange(g, tiles, heightOf) {
     const sz = pz + ux * RANGE.shedOffset;
     list.push(createTarget('shed', sx, heightOf(sx, sz), sz, heading));
     add('Rail yard', list);
+    guns(px, pz, heading, [['flak36', 0, -RANGE.flakOffset], ['flak38', 80, 25], ['flak38', -80, -25]]);
   }
 
   // Bridge at the nearest crossing.
   const cross = near.flatMap((t) => crossings(t)).map((c) => ({ ...c, d: Math.hypot(c.x - g.x, c.z - g.z) })).filter((c) => c.d < RANGE.reach).sort((a, b) => a.d - b.d)[0];
-  if (cross) add('Bridge', [createTarget('bridge', cross.x, heightOf(cross.x, cross.z), cross.z, cross.heading, { carries: cross.kind })]);
+  if (cross) {
+    add('Bridge', [createTarget('bridge', cross.x, heightOf(cross.x, cross.z), cross.z, cross.heading, { carries: cross.kind })]);
+    guns(cross.x, cross.z, cross.heading, [['flak38', 0, RANGE.flakOffset], ['flak38', 0, -RANGE.flakOffset], ['flakvierling', 90, 30]]);
+  }
 
   // Tank column on the nearest main road, and vehicles parked beside it.
   const roads = near.flatMap((t) => worldLines(t, 'road', ['main']));
   const roadPath = nearestPath(roads, g.x, g.z, RANGE.reach);
   if (roadPath) {
     const parts = RANGE.column.map((type) => createTarget(type, 0, 0, 0, 0));
+    // A Flakvierling rides with the column (on a half-track; drawn as the gun).
+    const columnFlak = flakSite('flakvierling', 0, 0, 0, () => 0);
+    flak.push(columnFlak);
+    parts.splice(6, 0, columnFlak.target);
     const vehicles = parts.map((t, k) => ({ target: t, behind: k * RANGE.columnGap }));
     convoys.push(createConvoy(roadPath.path, roadPath.start + vehicles.length * RANGE.columnGap, CONVOY.columnSpeed, vehicles, 'column'));
     add('Tank column', parts);
@@ -177,8 +205,15 @@ export function buildTargetRange(g, tiles, heightOf) {
   }
 
   add('Parked aircraft', parkedAircraft(g, heightOf));
+  // Flak round the airfield: Luftwaffe guns at a German field, Allied guns at a landing ground.
+  const half = g.length / 2;
+  const side = g.width / 2 + 200;
+  const fieldGuns = g.side === 'German'
+    ? [['flak36', half + 150, 0], ['flak36', -half - 150, 0], ['flakvierling', 0, side], ['flakvierling', 0, -side], ['flak38', 350, side], ['flak38', -350, -side]]
+    : [['bofors', half + 150, 0], ['bofors', -half - 150, 0], ['m45', 0, side], ['m45', 0, -side]];
+  guns(g.x, g.z, g.headingRad, fieldGuns);
   targets.forEach((t, k) => { t.id = k + 1; });
-  return { targets, convoys, groups };
+  return { targets, convoys, groups, flak };
 }
 
 /** Position and heading at distance s along a polyline. */

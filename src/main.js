@@ -44,6 +44,7 @@ import { createAudioEngine } from './audio/audioEngine.js';
 import { createEngineSound } from './audio/engineSound.js';
 import { createWeaponSound } from './audio/weaponSound.js';
 import { latencyWarning } from './audio/soundData.js';
+import { aircraftTestFor, applyAircraftHits, ownBlastDamage, damageNotice, damageTrails } from './aircraftDamage.js';
 import * as THREE from 'three';
 
 const START_THROTTLE = 0.7;
@@ -108,7 +109,7 @@ const joystickPanel = new JoystickPanel(joystick);
 let joystickSeen = false;
 
 const sim = { model: null, state: null, controls: createControlInput(), autopilot: createAutopilot(), levers: null, mesh: null, start: null, paused: false, messageIds: [], gearWarned: false, flapEvents: 0, flapWarned: false,
-  arm: null, stores: null, world: createProjectiles(), events: [], followed: null, shots: {} };
+  arm: null, stores: null, world: createProjectiles(), events: [], followed: null, shots: {}, flakShots: 0 };
 const SIDE = ['Left engine', 'Right engine'];
 if (import.meta.env.DEV) { window.__sim = sim; window.__scene = scene; window.__targets = targets; window.__audio = () => audio; } // development only: lets the browser checks place the aircraft
 
@@ -261,8 +262,13 @@ const loop = createFixedStepLoop({
       });
     }
     targets.step(dt, heightAt);
-    stepProjectiles(sim.world, dt, worldReady ? terrain : null, targets.hitTest);
-    ownBlast(targets.afterProjectiles(sim.world.events, sim.state.pos));
+    if (sim.start.flak && !sim.state.crashed) {
+      targets.flak(dt, { pos: sim.state.pos, vel: sim.state.vel, side: sim.model.side }, sim.start.flakSkill, (p) => { sim.flakShots += 1; spawn(sim.world, p); });
+    }
+    stepProjectiles(sim.world, dt, worldReady ? terrain : null, targets.hitTest, aircraftTestFor(sim.state, dt));
+    applyAircraftHits(sim.state, sim.world.events);
+    const blast = ownBlastDamage(sim.state, targets.afterProjectiles(sim.world.events, sim.state.pos));
+    if (blast) notice(blast);
     sim.events.push(...sim.world.events);
   },
 });
@@ -296,11 +302,16 @@ function frame(nowMs) {
     targetMarker.update(camera, targets.marker(pos.x, pos.z), pos, sim.model.side === 'German' ? 'km' : 'mi');
     const targetNotice = targets.takeNotice();
     if (targetNotice) notice(targetNotice);
+    const hurt = damageNotice(sim.state);
+    if (hurt) notice(hurt);
+    damageTrails(sim.model, sim.state, dt, (kind, p, size) => weaponMeshes.puff(kind, p, size));
     weaponMeshes.addEvents(sim.events);
     weaponSound.events(sim.events, camera.position);
     sim.events.length = 0;
     weaponSound.guns(sim.shots, dt, rig.view);
     sim.shots = {};
+    weaponSound.flak(sim.flakShots);
+    sim.flakShots = 0;
     const fp = sim.followed?.p;
     weaponSound.bomb(fp, Boolean(fp) && (rig.view === 'weapon' || Math.hypot(fp.pos.x - camera.position.x, fp.pos.y - camera.position.y, fp.pos.z - camera.position.z) < WHISTLE_NEAR));
     engineSound.update(sim.start.id, sim.paused ? [] : sim.state.out.engines, sim.model, sim.paused ? 0 : sim.state.out.speed ?? 0, rig.view);
@@ -328,19 +339,6 @@ function frame(nowMs) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-
-/** A burst near the aircraft (its own bombs, D58): destroyed, or the airframe weakened. */
-function ownBlast(own) {
-  if (!own || sim.state.crashed) return;
-  if (own.result === 'destroyed') {
-    sim.state.crashed = true;
-    sim.state.crashReason = 'caught in the blast of its own bombs';
-    notice('Caught in the blast of your own bombs');
-  } else {
-    sim.state.blastDamage = Math.min(1, (sim.state.blastDamage ?? 0) + own.share);
-    notice(`Bomb blast damage: airframe weakened (${Math.round(sim.state.blastDamage * 100)}%). Use a delay fuze or bomb from higher`);
-  }
-}
 
 /** Rounds and stores left, for the status line. */
 function weaponText() {

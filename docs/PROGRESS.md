@@ -2,7 +2,19 @@
 
 Read this at the start of every session.
 
-## Current status: Phase 5 part B (ground targets) built, 31 Dec 2026: target range, damage, target view. Waiting for Mike's check and go-ahead to push; then part C (aircraft damage and flak).
+## Current status: Phase 5 part C (flak and aircraft damage) built, 31 Dec 2026. Part B accepted by Mike. Waiting for Mike's check and go-ahead to push; then the Phase 5 exit check.
+
+## Phase 5 part C: flak and aircraft damage (31 Dec 2026, D62)
+- Flak at the bridge, yard, airfield and with the column (German), and at the landing grounds (Allied, against the German player); on/off and accuracy on the panel.
+- Damage zones and effects: engine, coolant, oil, fuel, fire, controls, structure, pilot; trails and notices; damage line on F3.
+- Tests: 23 new (flak data, lead and hits, reaction, sides, self-destruct; zones; every damage effect; undamaged flight unchanged).
+
+### What Mike should test (part C)
+1. Target range with flak on (Regular): attack the bridge or the yard; watch the tracer and puffs; take some hits and read the notices and F3 damage line.
+2. A coolant hit (Typhoon, Mosquito, P-38, Bf 109): glycol trail, overheating, the engine seizes about a minute later. A P-47 or Fw 190 shrugs off more.
+3. A fire: dive fast to blow it out, or the wing fails in about 45 s.
+4. Try Novice and Ace accuracy; flak off.
+5. German side: fly near an Allied landing ground and meet Bofors and quad .50s.
 
 ## Sound: weapons and engines (31 Dec 2026, D61)
 - Guns by calibre, rockets, bomb release and whistle, bursts with distance delay, target hits; engine notes by type, jet whine, wind.

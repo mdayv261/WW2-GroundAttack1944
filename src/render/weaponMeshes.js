@@ -18,6 +18,9 @@ const LOOK = {
   trail: { size: 0.55, seconds: 0.8, colour: 0xf6f6f4, spacing: 1.2, opacity: 0.45, nearCamera: 20 }, // m: puffs closer than this are not drawn // m between puffs, so the trail looks continuous // white smoke puffs laid each frame behind a rocket
   dust: { size: 3, seconds: 0.8, colour: 0x8a7a5a }, spray: { size: 3, seconds: 0.8, colour: 0xe8eef2 },
   spark: { size: 0.9, seconds: 0.25, colour: 0xffd080 }, // a round striking a target
+  flakPuff: { size: 2.5, seconds: 2.5, colour: 0x3c3c3c }, // a flak shell bursting as it self-destructs (Part C)
+  glycol: { size: 0.8, seconds: 1.8, colour: 0xf0f2f2 }, // coolant streaming from a hit radiator
+  oilsmoke: { size: 1.1, seconds: 2.5, colour: 0x202020 }, // oil smoke from a hit engine
   flash: { perKgCubeRoot: 2.5, seconds: 0.5, colour: 0xffb040 },
   smoke: { perKgCubeRoot: 4, seconds: 8, colour: 0x4a4640, rise: 3 },
 };
@@ -77,6 +80,8 @@ export function createWeaponMeshes(scene) {
       for (const e of events) {
         if (e.type === 'impact' && e.kind === 'bullet') add(e.surface === 'water' ? 'spray' : 'dust', e.pos, 1);
         if (e.type === 'hit' && e.kind === 'bullet') add('spark', e.pos, 1);
+        if (e.type === 'airburst') add('flakPuff', e.pos, 1);
+        if (e.type === 'aircraftHit') add('spark', e.pos, 1);
         if (e.type === 'explosion') {
           const k = Math.cbrt(Math.max(1, e.filling));
           add('flash', e.pos, k * LOOK.flash.perKgCubeRoot);
@@ -91,7 +96,7 @@ export function createWeaponMeshes(scene) {
       let f = 0;
       // In flight, then any bomb lying where it struck until its delayed fuze fires.
       for (const pr of [...world.list, ...world.fuzes.map((f) => f.p)]) {
-        if (pr.kind === 'bullet') {
+        if (pr.kind === 'bullet' || pr.kind === 'shell') {
           if (!pr.tracer || t >= LOOK.maxTracers) continue;
           const k = t * 6;
           tracerPos[k] = pr.pos.x; tracerPos[k + 1] = pr.pos.y; tracerPos[k + 2] = pr.pos.z;
@@ -146,7 +151,8 @@ export function createWeaponMeshes(scene) {
         const life = e.age / L.seconds;
         if (life > 1) continue;
         const grow = e.kind === 'smoke' ? 0.4 + 0.6 * Math.sqrt(life) : e.kind === 'trail' ? 1 + 2 * life : 0.5 + life;
-        const size = (e.kind === 'dust' || e.kind === 'spray' || e.kind === 'trail' || e.kind === 'spark' ? L.size : e.size) * grow * (e.kind === 'flash' ? 1 - life * 0.5 : 1);
+        const fixed = ['dust', 'spray', 'trail', 'spark', 'flakPuff', 'glycol', 'oilsmoke'].includes(e.kind);
+        const size = (fixed ? L.size : e.size) * grow * (e.kind === 'flash' ? 1 - life * 0.5 : 1);
         p.copy(e.pos);
         if (e.kind === 'smoke') p.addScaledVector(UP, L.rise * e.age);
         m.compose(p, q.identity(), s.set(size, size, size));

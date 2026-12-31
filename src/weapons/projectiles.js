@@ -4,6 +4,8 @@
 //   { type: 'impact', kind, weapon, pos, vel, surface }  a round, rocket or bomb reaching the ground
 //   { type: 'hit', kind, weapon, pos, vel, target, normal, range } a round, rocket or bomb striking a target (Part B)
 //   { type: 'explosion', kind, weapon, pos, filling }     a rocket or armed bomb going off (after its fuze delay)
+//   { type: 'aircraftHit', weapon, pos, vel, zone, engine } a flak shell striking the aircraft (Part C)
+//   { type: 'airburst', weapon, pos }                     a flak shell that missed bursting as it self-destructs
 // Pure: no rendering (D3).
 
 import { stepProjectile } from './ballistics.js';
@@ -37,14 +39,23 @@ const fillingOf = (p) => unwrap((p.kind === 'bomb' ? BOMBS : ROCKETS)[p.type])?.
  * hitTest(from, to): the target the path from → to strikes ({ target, point, normal }) or null.
  * Events of this step are in world.events (cleared at the start of each step).
  */
-export function stepProjectiles(world, dt, ground, hitTest = null) {
+export function stepProjectiles(world, dt, ground, hitTest = null, aircraftTest = null) {
   world.events.length = 0;
   const heightAt = (x, z) => ground?.height(x, z) ?? 0;
   for (const p of world.list) {
     const from = { ...p.pos };
     stepProjectile(p, dt);
     p.range = (p.range ?? 0) + Math.hypot(p.pos.x - from.x, p.pos.y - from.y, p.pos.z - from.z);
-    const struck = hitTest?.(from, p.pos);
+    // Flak shells against the aircraft; everything else against the ground targets.
+    if (p.kind === 'shell') {
+      const h = aircraftTest?.(from, p.pos);
+      if (h) {
+        p.done = true;
+        world.events.push({ type: 'aircraftHit', weapon: p.type, pos: { ...p.pos }, vel: { ...p.vel }, zone: h.zone, engine: h.engine, id: p.id });
+        continue;
+      }
+    }
+    const struck = p.kind === 'shell' ? null : hitTest?.(from, p.pos);
     if (struck) {
       p.pos = { ...struck.point };
       p.done = true;
@@ -58,7 +69,10 @@ export function stepProjectiles(world, dt, ground, hitTest = null) {
       p.done = true;
       world.events.push({ type: 'impact', kind: p.kind, weapon: p.type, pos: { ...p.pos }, vel: { ...p.vel }, surface: ground?.surface?.(p.pos.x, p.pos.z) ?? 'grass', id: p.id });
       if (p.kind !== 'bullet' && p.armed) world.fuzes.push({ at: p.age + (p.fuzeDelay ?? 0), age: p.age, p });
-    } else if (p.age > p.life) p.done = true;
+    } else if (p.age > p.life) {
+      p.done = true;
+      if (p.burstAtEnd) world.events.push({ type: 'airburst', weapon: p.type, pos: { ...p.pos }, id: p.id });
+    }
   }
   world.list = world.list.filter((p) => !p.done);
   // Delayed fuzes run on after impact; the projectile lies where it struck.

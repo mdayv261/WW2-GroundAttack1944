@@ -6,6 +6,7 @@ import { buildTargetRange } from './targets/targetRange.js';
 import { createTargetWorld, stepTargets, hitTestFor, applyEvents } from './targets/targetWorld.js';
 import { createTargetPicker, pickNext, hideMarker, chosen } from './targets/targetPicker.js';
 import { createTargetMeshes } from './render/targetMeshes.js';
+import { stepFlak } from './flak/flak.js';
 
 export function createTargetSession(scene, puff, mapView) {
   const tiles = new Map(); // "i,j" -> tile, for placing targets on the real map
@@ -42,6 +43,8 @@ export function createTargetSession(scene, puff, mapView) {
     get hitTest() { return hitTest; },
     /** One physics step: move the convoys. */
     step(dt, heightOf) { stepTargets(tw, dt, heightOf); },
+    /** One physics step of the flak against the aircraft { pos, vel, side } (Part C). */
+    flak(dt, aircraft, skill, spawn) { if (tw.flak?.length) stepFlak(tw.flak, aircraft, dt, skill, spawn); },
     /** After the projectiles: damage from this step's events; returns the own-aircraft blast result, if any. */
     afterProjectiles(events, ownPos) {
       if (!events.length) return null;
