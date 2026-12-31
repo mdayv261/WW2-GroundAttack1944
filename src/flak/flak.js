@@ -5,7 +5,7 @@
 
 import { unwrap } from '../aircraft/common.js';
 import { FLAK_GUNS, FLAK_SKILL, FLAK_AIM } from './flakData.js';
-import { flyTo } from '../weapons/ballistics.js';
+import { firingTable, lookUp } from '../weapons/firingTable.js';
 
 const GUNS = unwrap(FLAK_GUNS);
 const SKILL = unwrap(FLAK_SKILL);
@@ -21,28 +21,7 @@ export function flakRound(type) {
   return { mass: g.mass, area: Math.PI * (g.calibre / 2) ** 2, form: g.form };
 }
 
-/** Time of flight and drop by distance for each gun's shell, worked out once from its drag (crews used firing tables). */
-const TABLES = {};
-const TABLE_STEP = 100; // m
-function flightTable(type) {
-  if (TABLES[type]) return TABLES[type];
-  const g = GUNS[type];
-  const rows = [[0, 0, 0]];
-  for (let d = TABLE_STEP; d <= g.range + TABLE_STEP * 4; d += TABLE_STEP) {
-    const r = flyTo(flakRound(type), g.velocity, d, 500, 1 / 1000);
-    if (!r) break;
-    rows.push([d, r.t, r.drop]);
-  }
-  TABLES[type] = rows;
-  return rows;
-}
-function lookUp(rows, d) {
-  const k = Math.min(rows.length - 2, Math.floor(d / TABLE_STEP));
-  const [d0, t0, h0] = rows[k];
-  const [d1, t1, h1] = rows[k + 1];
-  const f = Math.max(0, (d - d0) / (d1 - d0));
-  return { t: t0 + (t1 - t0) * f, drop: h0 + (h1 - h0) * f };
-}
+const flightTable = (type) => firingTable(`flak:${type}`, flakRound(type), GUNS[type].velocity, GUNS[type].range);
 
 /** Where gun `type` at `gun` must aim (world point) to meet a target at `pos` moving at `vel`. */
 export function leadPoint(gun, pos, vel, type) {

@@ -15,6 +15,8 @@ export function createTargetSession(scene, puff, mapView) {
   let hitTest = null;
   let picker = createTargetPicker(); // the chosen target: the marker and the target view (D60)
   let clock = 0; // s, for how long a destroyed target stays marked
+  let airTargets = () => []; // enemy aircraft for the marker (Phase 6)
+  const everything = () => ({ targets: [...tw.targets, ...airTargets()] });
   const notices = [];
   const clear = () => {
     meshes?.dispose();
@@ -57,16 +59,18 @@ export function createTargetSession(scene, puff, mapView) {
     /** Each frame: models follow the targets. */
     frame(dt) { clock += dt; meshes?.update(dt); },
     /** The chosen target for the marker ({ target, destroyed }), or null when hidden or none. */
-    marker(x, z) { return picker.shown ? chosen(picker, tw, x, z, clock) : null; },
+    marker(x, z) { return picker.shown ? chosen(picker, everything(), x, z, clock) : null; },
+    /** Enemy aircraft to include in the marker and target view (Phase 6): fn() -> [{ id, pos, size, name, state }]. */
+    setAirTargets(fn) { airTargets = fn; },
     /** The target view's target near (x, z): the chosen one, else the nearest standing one. */
     focus(x, z) {
-      const c = chosen(picker, tw, x, z, clock);
+      const c = chosen(picker, everything(), x, z, clock);
       if (!c) return null;
       const t = c.target;
       return { x: t.pos.x, y: t.pos.y + t.size.h / 2, z: t.pos.z, name: t.name };
     },
     /** Tab: show the marker on the next standing target. Returns false if there is none. */
-    next(x, z) { return Boolean(pickNext(picker, tw, x, z)); },
+    next(x, z) { return Boolean(pickNext(picker, everything(), x, z)); },
     /** Shift+Tab: hide the marker. */
     hide() { hideMarker(picker); },
   };

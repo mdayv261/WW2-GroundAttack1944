@@ -2,7 +2,21 @@
 
 Read this at the start of every session.
 
-## Current status: Phase 5 passed its exit check (Mike, 31 Dec 2026: each target type destroyed with a suitable weapon; flak and damage tried). Phase 6 (AI pilots) being planned.
+## Current status: Phase 6 part A (AI pilots that fly and fight) built, 31 Dec 2026. Waiting for Mike's check and go-ahead to push; then part B (roles and tactics).
+
+## Phase 6 part A: AI pilots that fly and fight (31 Dec 2026, D63)
+- Several aircraft at once; AI through the same controls and physics; rounds hit any aircraft but their shooter.
+- Steering, ground avoidance, gunnery, dogfight (attack, break, energy), emergency power; Novice, Regular, Ace.
+- Test panel: opponents 1/2/4, type, skill. Tab marks enemy aircraft; target view follows them.
+- `npm run duel`: AI against AI with no graphics; Aces win nearly every decided fight.
+- Tests: 22 new (steering for all seven types, g limit, gunnery lead, fire rules, same controls, no self-hits, Ace beats Novice in most runs).
+
+### What Mike should test (part A)
+1. Typhoon or P-47, Opponents 1, Fw 190, Regular; air start. Tab marks the enemy; turn to meet him and fight. Watch him get behind you, fire, and break when you get behind him.
+2. Try Novice and Ace: the Novice should be easy (he greys out and shoots from too far); the Ace hard.
+3. Two or four opponents.
+4. As the German side, opponents P-47 or Typhoon.
+5. Frame rate with four opponents.
 
 ## Phase 5 part C: flak and aircraft damage (31 Dec 2026, D62)
 - Flak at the bridge, yard, airfield and with the column (German), and at the landing grounds (Allied, against the German player); on/off and accuracy on the panel.

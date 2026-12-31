@@ -45,6 +45,7 @@ import { createEngineSound } from './audio/engineSound.js';
 import { createWeaponSound } from './audio/weaponSound.js';
 import { latencyWarning } from './audio/soundData.js';
 import { aircraftTestFor, applyAircraftHits, ownBlastDamage, damageNotice, damageTrails } from './aircraftDamage.js';
+import { createAirCombat } from './airCombat.js';
 import * as THREE from 'three';
 
 const START_THROTTLE = 0.7;
@@ -85,6 +86,8 @@ const streamer = createTileStreamer(MAP_URL, terrain, {
 const mapView = createMapView(document.body, MAP_URL);
 const targets = createTargetSession(scene, (kind, pos, size) => weaponMeshes.puff(kind, pos, size), mapView); // Phase 5 part B
 const heightAt = (x, z) => terrain.height(x, z);
+const air = createAirCombat(scene, (kind, pos, size) => weaponMeshes.puff(kind, pos, size)); // AI aircraft (Phase 6)
+targets.setAirTargets(() => air.markers());
 let worldReady = false;
 const worldLoading = streamer.loadOverview().then((overview) => {
   addAirfieldFlats(terrain, concretePads);
@@ -111,7 +114,7 @@ let joystickSeen = false;
 const sim = { model: null, state: null, controls: createControlInput(), autopilot: createAutopilot(), levers: null, mesh: null, start: null, paused: false, messageIds: [], gearWarned: false, flapEvents: 0, flapWarned: false,
   arm: null, stores: null, world: createProjectiles(), events: [], followed: null, shots: {}, flakShots: 0 };
 const SIDE = ['Left engine', 'Right engine'];
-if (import.meta.env.DEV) { window.__sim = sim; window.__scene = scene; window.__targets = targets; window.__audio = () => audio; } // development only: lets the browser checks place the aircraft
+if (import.meta.env.DEV) { window.__sim = sim; window.__scene = scene; window.__targets = targets; window.__audio = () => audio; window.__air = air; } // development only: lets the browser checks place the aircraft
 
 async function airStart(start) {
   audio.start(); // within the Start click, so the browser allows sound
@@ -154,6 +157,7 @@ async function airStart(start) {
   loadStores(sim.arm, sim.state, sim.model);
   sim.world = createProjectiles();
   sim.followed = null;
+  air.start(start.opponents ? { count: start.opponents, type: start.opponentType, skill: start.opponentSkill } : null, { state: sim.state }, ground);
   sim.levers = createTwinLevers(sim.controls, sim.model.engines.length);
   sim.messageIds = sim.state.engines.map((e) => e.messageId ?? 0);
   sim.gearWarned = false;
@@ -258,15 +262,17 @@ const loop = createFixedStepLoop({
     if (!sim.state.crashed) {
       fireGuns(sim.arm, sim.state, { mg: sim.controls.fireMg, cannon: sim.controls.fireCannon }, dt, (p) => {
         sim.shots[p.type] = (sim.shots[p.type] ?? 0) + 1;
-        spawn(sim.world, p);
+        spawn(sim.world, { ...p, owner: 'player' }); // never strikes its own aircraft
       });
     }
     targets.step(dt, heightAt);
     if (sim.start.flak && !sim.state.crashed) {
       targets.flak(dt, { pos: sim.state.pos, vel: sim.state.vel, side: sim.model.side }, sim.start.flakSkill, (p) => { sim.flakShots += 1; spawn(sim.world, p); });
     }
-    stepProjectiles(sim.world, dt, worldReady ? terrain : null, targets.hitTest, aircraftTestFor(sim.state, dt));
-    applyAircraftHits(sim.state, sim.world.events);
+    const player = { id: 'player', state: sim.state, side: sim.model.side };
+    air.step(dt, sim.world, worldReady ? heightAt : () => 0, player);
+    stepProjectiles(sim.world, dt, worldReady ? terrain : null, targets.hitTest, aircraftTestFor([player, ...air.aircraft], dt));
+    applyAircraftHits(sim.world.events);
     const blast = ownBlastDamage(sim.state, targets.afterProjectiles(sim.world.events, sim.state.pos));
     if (blast) notice(blast);
     sim.events.push(...sim.world.events);
@@ -299,6 +305,11 @@ function frame(nowMs) {
     if (sim.mesh.userData.gear) sim.mesh.userData.gear.visible = sim.state.gearPos > 0.5;
     rig.update(sim.mesh, sim.model, joy?.hat ?? null, dt, followedWeapon(nowMs), rig.view === 'target' ? targets.focus(pos.x, pos.z) : null);
     targets.frame(dt);
+    air.frame(dt, nowMs / 1000);
+    const airNotice = air.takeNotice();
+    if (airNotice) notice(airNotice);
+    const aiShots = air.shotsNear(pos.x, pos.y, pos.z);
+    if (aiShots) sim.shots.mg151 = (sim.shots.mg151 ?? 0) + aiShots; // enemy guns close by are heard
     targetMarker.update(camera, targets.marker(pos.x, pos.z), pos, sim.model.side === 'German' ? 'km' : 'mi');
     const targetNotice = targets.takeNotice();
     if (targetNotice) notice(targetNotice);

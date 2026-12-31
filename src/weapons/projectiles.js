@@ -4,7 +4,8 @@
 //   { type: 'impact', kind, weapon, pos, vel, surface }  a round, rocket or bomb reaching the ground
 //   { type: 'hit', kind, weapon, pos, vel, target, normal, range } a round, rocket or bomb striking a target (Part B)
 //   { type: 'explosion', kind, weapon, pos, filling }     a rocket or armed bomb going off (after its fuze delay)
-//   { type: 'aircraftHit', weapon, pos, vel, zone, engine } a flak shell striking the aircraft (Part C)
+//   { type: 'aircraftHit', kind, weapon, pos, vel, zone, engine, aircraft, owner } a flak shell or a
+//     round striking an aircraft (Part C; Phase 6: any aircraft but the one that fired it)
 //   { type: 'airburst', weapon, pos }                     a flak shell that missed bursting as it self-destructs
 // Pure: no rendering (D3).
 
@@ -46,12 +47,12 @@ export function stepProjectiles(world, dt, ground, hitTest = null, aircraftTest 
     const from = { ...p.pos };
     stepProjectile(p, dt);
     p.range = (p.range ?? 0) + Math.hypot(p.pos.x - from.x, p.pos.y - from.y, p.pos.z - from.z);
-    // Flak shells against the aircraft; everything else against the ground targets.
-    if (p.kind === 'shell') {
-      const h = aircraftTest?.(from, p.pos);
+    // Flak shells and gun rounds against the aircraft (never the one that fired them); then the ground targets.
+    if (p.kind === 'shell' || p.kind === 'bullet') {
+      const h = aircraftTest?.(from, p.pos, p);
       if (h) {
         p.done = true;
-        world.events.push({ type: 'aircraftHit', weapon: p.type, pos: { ...p.pos }, vel: { ...p.vel }, zone: h.zone, engine: h.engine, id: p.id });
+        world.events.push({ type: 'aircraftHit', kind: p.kind, weapon: p.type, pos: { ...p.pos }, vel: { ...p.vel }, zone: h.zone, engine: h.engine, aircraft: h.aircraft ?? null, owner: p.owner ?? null, id: p.id });
         continue;
       }
     }

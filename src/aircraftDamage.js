@@ -6,28 +6,53 @@
 import { zoneHit, bodySegment } from './physics/damageZones.js';
 import { applyHit, applyBurst, severity, takeDamageEvents } from './physics/damage.js';
 import { flakGun } from './flak/flak.js';
+import { GUNS } from './weapons/weaponData.js';
+import { unwrap } from './aircraft/common.js';
+
+const GUN = unwrap(GUNS);
 import { rotate, vec } from './core/math3.js';
 
-/** For stepProjectiles: the part of the aircraft a shell's path over this step strikes, or null. */
-export function aircraftTestFor(state, dt) {
-  if (!state || state.crashed || !state.damage) return null;
-  return (from, to) => {
-    const { a, b } = bodySegment(state, from, to, dt);
-    return zoneHit(state.damage.zones, a, b);
+/**
+ * For stepProjectiles: the aircraft (of `list`, each { id, state }) and the part of it a round's
+ * path over this step strikes, never the aircraft that fired it: { aircraft, zone, engine } or null.
+ */
+export function aircraftTestFor(list, dt) {
+  const live = list.filter((a) => a?.state && !a.state.crashed && a.state.damage);
+  if (!live.length) return null;
+  return (from, to, p) => {
+    for (const a of live) {
+      if (p?.owner !== undefined && p.owner === a.id) continue;
+      const s = a.state;
+      // Quick reject: the path must pass within the aircraft's size of it.
+      const reach = 12 + Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z);
+      if (Math.abs(to.x - s.pos.x) > reach || Math.abs(to.y - s.pos.y) > reach || Math.abs(to.z - s.pos.z) > reach) continue;
+      const { a: p0, b: p1 } = bodySegment(s, from, to, dt);
+      const h = zoneHit(s.damage.zones, p0, p1);
+      if (h) return { ...h, aircraft: a };
+    }
+    return null;
   };
 }
 
-/** Apply this step's flak hits to the aircraft. Returns how many struck. */
-export function applyAircraftHits(state, events) {
-  let n = 0;
+/** Severity of a hit: a flak shell or a gun round, by its mass, filling and speed against the aircraft. */
+function hitSeverity(e, state) {
+  const w = e.kind === 'shell' ? flakGun(e.weapon) : GUN[e.weapon];
+  if (!w) return 0;
+  const rel = Math.hypot(e.vel.x - state.vel.x, e.vel.y - state.vel.y, e.vel.z - state.vel.z);
+  return severity(w.mass, rel, w.filling ?? 0);
+}
+
+/** Apply this step's hits to the aircraft they struck (or to `only`'s state). Returns the hits applied. */
+export function applyAircraftHits(events, only = null) {
+  const hits = [];
   for (const e of events) {
-    if (e.type !== 'aircraftHit' || state.crashed) continue;
-    const g = flakGun(e.weapon);
-    const rel = Math.hypot(e.vel.x - state.vel.x, e.vel.y - state.vel.y, e.vel.z - state.vel.z);
-    applyHit(state, e.zone, e.engine, severity(g.mass, rel, g.filling));
-    n += 1;
+    if (e.type !== 'aircraftHit') continue;
+    const state = e.aircraft?.state ?? only;
+    if (!state || state.crashed || (only && state !== only && e.aircraft)) continue;
+    applyHit(state, e.zone, e.engine, hitSeverity(e, state));
+    hits.push(e);
   }
-  return n;
+  return hits;
 }
 
 /** A burst of the aircraft's own bomb nearby (D58): destroyed, or damage to its parts (D62). */
