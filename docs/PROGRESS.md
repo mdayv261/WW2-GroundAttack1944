@@ -14,7 +14,7 @@ Read this at the start of every session.
 ### What Mike should test (part B, the Phase 5 exit check)
 1. Tick "Target range", choose an airfield (Évreux is a good one), aircraft and loadout, and start. M shows the targets.
 2. Destroy each type with a suitable weapon: trucks, half-tracks, the locomotive, wagons and parked aircraft with guns; tanks with rockets, bombs or a burst of cannon fire (D59: about 9 hits of 20 mm or 3 of 30 mm; machine guns should not stop a Tiger); the bridge with a large bomb.
-3. V to the target view, Tab to step through the targets.
+3. Tab marks a target (name, distance, arrow; D60), Tab again for the next, Shift+Tab hides it; V has a target view.
 4. Release a bomb with an instantaneous fuze from very low: the blast should damage or destroy your aircraft.
 5. Frame rate over the target range.
 

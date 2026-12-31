@@ -551,3 +551,7 @@ The P-38 manual's power-off indicated stall speeds (S15: 105 mph clean, 78 mph f
 - A burst of cannon hits knocks out a tank (Tiger, Panther, Panzer IV) on any face: 9 hits from a 20 mm Hispano or MG 151/20, 3 from a 30 mm MK 108; fewer hits leave it damaged and smoking.
 - **Deviation:** by the sources the 20 mm could not pierce even a Tiger's 25 mm top (MG 151/20 AP 10-12 mm at 300 m, S66; S77). Kept at the product owner's request. Machine guns (.303, .50, MG 131) still cannot hurt a tank, as the spec requires.
 
+## D60. Target marker (31 Dec 2026, product owner; a sighting aid, not historical)
+- Tab marks the nearest standing ground target, then the next by distance: its name and distance (miles for Allied aircraft, km for German) with a downward arrowhead pointing at it, in every view. Off screen, an arrow on the screen edge points the way to turn (kept clear of the instruments).
+- A destroyed target reads "destroyed" for 3 s, then the marker moves on to the nearest one still standing. Shift+Tab hides the marker. The target view looks at the marked target.
+

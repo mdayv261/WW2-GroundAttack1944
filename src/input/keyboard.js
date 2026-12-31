@@ -22,6 +22,7 @@ export const AXIS_KEYS = {
 export const SHIFT_KEY_ACTIONS = {
   KeyF: 'flapsUp',
   KeyT: 'fireSalvo',
+  Tab: 'hideTarget',
 };
 
 /** One-shot keys and the action each one triggers (see actions.js). */
@@ -70,7 +71,7 @@ export const KEY_HELP = [
   ['N', 'feather or unfeather the selected propeller (twins)'],
   ['M', 'map of the whole area (drag, wheel to zoom, C centres on you)'],
   ['O', 'place names on / off: towns and airfields within 10 miles (not historical)'],
-  ['Tab', 'target view: the next ground target (V selects the target view)'],
+  ['Tab / Shift+Tab', 'mark the next ground target (name, distance, arrow) / hide the marker; V has a target view'],
   ['H', 'autopilot on / off: holds the present heading and height (not historical; a firm stick movement takes over)'],
   ['Enter', 'fire all guns (hold; joystick: trigger machine guns, thumb button cannon)'],
   ['Q', 'release bombs'],

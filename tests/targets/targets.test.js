@@ -12,6 +12,7 @@ import { createTarget, penetrationAt, roundHit, blastLoss, applyLoss, ownBlast, 
 import { segmentHit, firstHit } from '../../src/targets/hits.js';
 import { createConvoy, stepConvoy, pathLengths } from '../../src/targets/convoys.js';
 import { applyEvents } from '../../src/targets/targetWorld.js';
+import { createTargetPicker, pickNext, hideMarker, chosen, DESTROYED_SHOW } from '../../src/targets/targetPicker.js';
 import { segmentCross, crossings } from '../../src/world/crossings.js';
 import { buildTargetRange, RANGE } from '../../src/targets/targetRange.js';
 import { AIRFIELDS, airfieldFlat } from '../../src/world/airfieldFlats.js';
@@ -253,3 +254,43 @@ describe('a bomb released too low catches the aircraft (D58)', () => {
     expect(sound.structure.broken).toBe(false);
   });
 });
+
+describe('the target marker (D60)', () => {
+  const make = () => {
+    const ts = [100, 300, 200].map((x, k) => ({ ...createTarget('truck', x, 0, 0, 0), id: k + 1 }));
+    return { targets: ts };
+  };
+  it('Tab picks the nearest first, then the next by distance, round again', () => {
+    const tw = make();
+    const p = createTargetPicker();
+    expect(chosen(p, tw, 0, 0, 0)).not.toBeNull();
+    expect(pickNext(p, tw, 0, 0).pos.x).toBe(100);
+    expect(pickNext(p, tw, 0, 0).pos.x).toBe(200);
+    expect(pickNext(p, tw, 0, 0).pos.x).toBe(300);
+    expect(pickNext(p, tw, 0, 0).pos.x).toBe(100);
+  });
+  it('Shift+Tab hides it; the next Tab shows the nearest again', () => {
+    const tw = make();
+    const p = createTargetPicker();
+    pickNext(p, tw, 0, 0);
+    pickNext(p, tw, 0, 0);
+    hideMarker(p);
+    expect(p.shown).toBe(false);
+    expect(pickNext(p, tw, 0, 0).pos.x).toBe(100);
+  });
+  it('a destroyed target stays marked as destroyed for a few seconds, then the nearest standing one is chosen', () => {
+    const tw = make();
+    const p = createTargetPicker();
+    const first = pickNext(p, tw, 0, 0);
+    applyLoss(first, 1);
+    expect(chosen(p, tw, 0, 0, 10)).toMatchObject({ target: first, destroyed: true });
+    expect(chosen(p, tw, 0, 0, 10 + DESTROYED_SHOW / 2).destroyed).toBe(true);
+    const next = chosen(p, tw, 0, 0, 10 + DESTROYED_SHOW + 0.1);
+    expect(next.destroyed).toBe(false);
+    expect(next.target.pos.x).toBe(200);
+    for (const t of tw.targets) applyLoss(t, 1);
+    expect(chosen(p, tw, 0, 0, 100).destroyed).toBe(true);
+    expect(chosen(p, tw, 0, 0, 100 + DESTROYED_SHOW + 1)).toBeNull(); // nothing left standing
+  });
+});
+

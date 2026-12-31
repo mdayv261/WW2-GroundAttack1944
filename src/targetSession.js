@@ -3,7 +3,8 @@
 // aircraft in its own bomb blast, and serves the target view, the map markers and the notices.
 
 import { buildTargetRange } from './targets/targetRange.js';
-import { createTargetWorld, stepTargets, hitTestFor, applyEvents, liveTargets } from './targets/targetWorld.js';
+import { createTargetWorld, stepTargets, hitTestFor, applyEvents } from './targets/targetWorld.js';
+import { createTargetPicker, pickNext, hideMarker, chosen } from './targets/targetPicker.js';
 import { createTargetMeshes } from './render/targetMeshes.js';
 
 export function createTargetSession(scene, puff, mapView) {
@@ -11,14 +12,15 @@ export function createTargetSession(scene, puff, mapView) {
   let tw = createTargetWorld();
   let meshes = null;
   let hitTest = null;
-  let focusId = null; // the target the target view looks at
+  let picker = createTargetPicker(); // the chosen target: the marker and the target view (D60)
+  let clock = 0; // s, for how long a destroyed target stays marked
   const notices = [];
   const clear = () => {
     meshes?.dispose();
     meshes = null;
     tw = createTargetWorld();
     hitTest = null;
-    focusId = null;
+    picker = createTargetPicker();
     mapView.setTargets([]);
   };
   return {
@@ -50,23 +52,19 @@ export function createTargetSession(scene, puff, mapView) {
     /** Notices since the last call, joined (several kills at once read as one line). */
     takeNotice() { return notices.length ? notices.splice(0).slice(-3).join(' · ') : null; },
     /** Each frame: models follow the targets. */
-    frame(dt) { meshes?.update(dt); },
-    /** The target view's target near (x, z): the chosen one while it stands, else the nearest standing one. */
+    frame(dt) { clock += dt; meshes?.update(dt); },
+    /** The chosen target for the marker ({ target, destroyed }), or null when hidden or none. */
+    marker(x, z) { return picker.shown ? chosen(picker, tw, x, z, clock) : null; },
+    /** The target view's target near (x, z): the chosen one, else the nearest standing one. */
     focus(x, z) {
-      const live = liveTargets(tw, x, z);
-      let t = live.find((q) => q.id === focusId) ?? live[0];
-      if (!t) return null;
-      focusId = t.id;
+      const c = chosen(picker, tw, x, z, clock);
+      if (!c) return null;
+      const t = c.target;
       return { x: t.pos.x, y: t.pos.y + t.size.h / 2, z: t.pos.z, name: t.name };
     },
-    /** Tab: the next standing target, by distance. Returns its name. */
-    next(x, z) {
-      const live = liveTargets(tw, x, z);
-      if (!live.length) return null;
-      const k = live.findIndex((q) => q.id === focusId);
-      const t = live[(k + 1) % live.length];
-      focusId = t.id;
-      return `${t.name}, ${(Math.hypot(t.pos.x - x, t.pos.z - z) / 1000).toFixed(1)} km`;
-    },
+    /** Tab: show the marker on the next standing target. Returns false if there is none. */
+    next(x, z) { return Boolean(pickNext(picker, tw, x, z)); },
+    /** Shift+Tab: hide the marker. */
+    hide() { hideMarker(picker); },
   };
 }

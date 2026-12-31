@@ -39,6 +39,7 @@ import { createGunsight } from './render/gunsight.js';
 import { createPlaceLabels } from './render/placeLabels.js';
 import { namesInRange } from './world/placeNames.js';
 import { createTargetSession } from './targetSession.js';
+import { createTargetMarker } from './render/targetMarker.js';
 import * as THREE from 'three';
 
 const START_THROTTLE = 0.7;
@@ -55,6 +56,7 @@ const vision = createVisionEffects(document.body);
 const weaponMeshes = createWeaponMeshes(scene);
 const gunsight = createGunsight(document.body);
 const placeLabels = createPlaceLabels(document.body); // town and airfield names within 10 miles (O, D56)
+const targetMarker = createTargetMarker(document.body); // the chosen ground target (Tab, D60)
 const WEAPON_VIEW_LINGER = 4; // s the weapon view stays on the impact point (after any fuze delay)
 const eyeVec = new THREE.Vector3();
 
@@ -155,7 +157,8 @@ function handle(action) {
   else if (action === 'view') notice(`View: ${rig.next()}`);
   else if (action === 'map') mapView.toggle(sim.state ? { x: sim.state.pos.x, z: sim.state.pos.z } : null);
   else if (action === 'labels') notice(placeLabels.toggle() ? 'Place names on (within 10 miles)' : 'Place names off');
-  else if (action === 'nextTarget' && sim.state) notice(targets.next(sim.state.pos.x, sim.state.pos.z) ?? 'No targets (tick "Target range" on the panel)');
+  else if (action === 'nextTarget' && sim.state) { if (!targets.next(sim.state.pos.x, sim.state.pos.z)) notice('No targets (tick "Target range" on the panel)'); }
+  else if (action === 'hideTarget') targets.hide();
   else if (!sim.state) return;
   else if (action === 'engineSelect') notice(selectNextEngine(sim.levers, sim.controls));
   else if (action === 'engineRun') notice(toggleRunning(sim.levers, sim.controls, sim.state.engines.map((e) => (e.jet ? e.lit || e.starting : e.running !== false))));
@@ -265,6 +268,7 @@ function frame(nowMs) {
     if (sim.mesh.userData.gear) sim.mesh.userData.gear.visible = sim.state.gearPos > 0.5;
     rig.update(sim.mesh, sim.model, joy?.hat ?? null, dt, followedWeapon(nowMs), rig.view === 'target' ? targets.focus(pos.x, pos.z) : null);
     targets.frame(dt);
+    targetMarker.update(camera, targets.marker(pos.x, pos.z), pos, sim.model.side === 'German' ? 'km' : 'mi');
     const targetNotice = targets.takeNotice();
     if (targetNotice) notice(targetNotice);
     weaponMeshes.addEvents(sim.events);
