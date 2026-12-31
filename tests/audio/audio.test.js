@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { walk } from '../../src/aircraft/common.js';
-import { ENGINE_SOUND, GUN_SOUND, firingFrequency, atDistance, shotsToPlay, SOUND_SPEED, MAX_SHOTS_PER_SECOND } from '../../src/audio/soundData.js';
+import { ENGINE_SOUND, GUN_SOUND, firingFrequency, atDistance, shotsToPlay, SOUND_SPEED, MAX_SHOTS_PER_SECOND, latencyWarning } from '../../src/audio/soundData.js';
 import { AIRCRAFT } from '../../src/aircraft/index.js';
 import { GUNS } from '../../src/weapons/weaponData.js';
 
@@ -49,3 +49,12 @@ describe('sound rules', () => {
     expect(shotsToPlay(0, dt)).toBe(0);
   });
 });
+
+describe('sound output delay notice', () => {
+  it('warns of a long output delay such as AirPlay\'s 2 s; says nothing for a normal output or when unknown', () => {
+    expect(latencyWarning(2.008)).toMatch(/2\.0 s delay/);
+    expect(latencyWarning(0.02)).toBeNull();
+    expect(latencyWarning(undefined)).toBeNull();
+  });
+});
+

@@ -46,3 +46,13 @@ export function atDistance(d, refDistance = 50) {
 export function shotsToPlay(count, dt) {
   return Math.min(count, Math.max(1, Math.round(MAX_SHOTS_PER_SECOND * dt)));
 }
+
+/** Sound output delay (s) above which the player is told (D61): AirPlay adds about 2 s, Bluetooth often 0.2-0.5 s. */
+export const LATENCY_WARNING = 0.25;
+
+/** The notice for a long sound output delay, or null when it is short (or unknown). */
+export function latencyWarning(outputLatency) {
+  if (!(outputLatency > LATENCY_WARNING)) return null;
+  return `Your sound output adds ${outputLatency.toFixed(1)} s delay (AirPlay or Bluetooth?). Choose the Mac's speakers or wired headphones in System Settings → Sound for instant sound`;
+}
+

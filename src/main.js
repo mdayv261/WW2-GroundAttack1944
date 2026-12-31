@@ -43,6 +43,7 @@ import { createTargetMarker } from './render/targetMarker.js';
 import { createAudioEngine } from './audio/audioEngine.js';
 import { createEngineSound } from './audio/engineSound.js';
 import { createWeaponSound } from './audio/weaponSound.js';
+import { latencyWarning } from './audio/soundData.js';
 import * as THREE from 'three';
 
 const START_THROTTLE = 0.7;
@@ -66,6 +67,7 @@ const engineSound = createEngineSound(audio);
 const weaponSound = createWeaponSound(audio);
 window.addEventListener('keydown', () => audio.start());
 const WHISTLE_NEAR = 400; // m: a falling bomb this close to the camera is heard
+let latencyChecked = false; // the sound output delay is checked once, after the sound starts
 const WEAPON_VIEW_LINGER = 4; // s the weapon view stays on the impact point (after any fuze delay)
 const eyeVec = new THREE.Vector3();
 
@@ -112,6 +114,11 @@ if (import.meta.env.DEV) { window.__sim = sim; window.__scene = scene; window.__
 
 async function airStart(start) {
   audio.start(); // within the Start click, so the browser allows sound
+  if (!latencyChecked) {
+    latencyChecked = true;
+    // The browser knows the output's delay once the sound is running.
+    setTimeout(() => { const w = latencyWarning(audio.ctx?.outputLatency); if (w) notice(w); }, 6000);
+  }
   sim.start = start;
   sim.state = null; // stop the old flight, so the map loads around the new start, not the old aircraft
   await worldLoading;
