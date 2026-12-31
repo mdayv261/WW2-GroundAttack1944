@@ -29,8 +29,6 @@ export const GUN_SOUND = {
 
 /** Speed of sound near the ground (m/s), for the delay of distant bursts. */
 export const SOUND_SPEED = 340;
-/** Longest delay (s) before a distant sound is heard (product owner, D61: 1 s; real sound takes about 3 s per km). */
-export const MAX_DELAY = 1;
 /** Shots of one gun type sounded per second at most; more are folded into these (the ear cannot tell). */
 export const MAX_SHOTS_PER_SECOND = 40;
 
@@ -39,9 +37,9 @@ export function firingFrequency(rpm, cylinders) {
   return (rpm / 60) * (cylinders / 2);
 }
 
-/** Delay (s, at most MAX_DELAY) and loudness (0..1) of a sound made `d` m away, fading beyond `refDistance`. */
+/** Delay (s) and loudness (0..1) of a sound made `d` m away, loudness `ref` at 1 m scaled down with distance. */
 export function atDistance(d, refDistance = 50) {
-  return { delay: Math.min(MAX_DELAY, d / SOUND_SPEED), gain: Math.min(1, refDistance / Math.max(refDistance, d)) };
+  return { delay: d / SOUND_SPEED, gain: Math.min(1, refDistance / Math.max(refDistance, d)) };
 }
 
 /** How many of `count` shots in a frame of `dt` s to sound, so no more than MAX_SHOTS_PER_SECOND play. */
