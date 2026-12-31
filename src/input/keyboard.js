@@ -44,6 +44,7 @@ export const KEY_ACTIONS = {
   KeyT: 'fireRockets',
   KeyY: 'jettison',
   KeyO: 'labels',
+  Tab: 'nextTarget',
   F2: 'joystickPanel',
   F3: 'readout',
 };
@@ -69,6 +70,7 @@ export const KEY_HELP = [
   ['N', 'feather or unfeather the selected propeller (twins)'],
   ['M', 'map of the whole area (drag, wheel to zoom, C centres on you)'],
   ['O', 'place names on / off: towns and airfields within 10 miles (not historical)'],
+  ['Tab', 'target view: the next ground target (V selects the target view)'],
   ['H', 'autopilot on / off: holds the present heading and height (not historical; a firm stick movement takes over)'],
   ['Enter', 'fire all guns (hold; joystick: trigger machine guns, thumb button cannon)'],
   ['Q', 'release bombs'],
@@ -90,7 +92,7 @@ export function createKeyboard(target = window) {
   const pressed = [];
   target.addEventListener('keydown', (e) => {
     if (isTyping(e.target)) return;
-    if (e.code.startsWith('Arrow') || e.code === 'F2' || e.code === 'F3' || e.code === 'Space' || e.code === 'Enter') e.preventDefault();
+    if (e.code.startsWith('Arrow') || e.code === 'F2' || e.code === 'F3' || e.code === 'Space' || e.code === 'Enter' || e.code === 'Tab') e.preventDefault();
     if (e.repeat) return;
     down.add(e.code);
     const action = (e.shiftKey && SHIFT_KEY_ACTIONS[e.code]) || KEY_ACTIONS[e.code];

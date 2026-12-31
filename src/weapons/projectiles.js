@@ -2,6 +2,7 @@
 // Each step moves them (src/weapons/ballistics.js) and checks them against the ground; what happens
 // is reported as events for the targets (Part B) and the display:
 //   { type: 'impact', kind, weapon, pos, vel, surface }  a round, rocket or bomb reaching the ground
+//   { type: 'hit', kind, weapon, pos, vel, target, normal, range } a round, rocket or bomb striking a target (Part B)
 //   { type: 'explosion', kind, weapon, pos, filling }     a rocket or armed bomb going off (after its fuze delay)
 // Pure: no rendering (D3).
 
@@ -33,13 +34,24 @@ const fillingOf = (p) => unwrap((p.kind === 'bomb' ? BOMBS : ROCKETS)[p.type])?.
 
 /**
  * Move everything one step. ground: { height(x, z), surface(x, z) } or null (flat y = 0).
+ * hitTest(from, to): the target the path from → to strikes ({ target, point, normal }) or null.
  * Events of this step are in world.events (cleared at the start of each step).
  */
-export function stepProjectiles(world, dt, ground) {
+export function stepProjectiles(world, dt, ground, hitTest = null) {
   world.events.length = 0;
   const heightAt = (x, z) => ground?.height(x, z) ?? 0;
   for (const p of world.list) {
+    const from = { ...p.pos };
     stepProjectile(p, dt);
+    p.range = (p.range ?? 0) + Math.hypot(p.pos.x - from.x, p.pos.y - from.y, p.pos.z - from.z);
+    const struck = hitTest?.(from, p.pos);
+    if (struck) {
+      p.pos = { ...struck.point };
+      p.done = true;
+      world.events.push({ type: 'hit', kind: p.kind, weapon: p.type, pos: { ...p.pos }, vel: { ...p.vel }, target: struck.target, normal: struck.normal, range: p.range, id: p.id });
+      if (p.kind !== 'bullet' && p.armed) world.fuzes.push({ at: p.age + (p.fuzeDelay ?? 0), age: p.age, p });
+      continue;
+    }
     const h = heightAt(p.pos.x, p.pos.z);
     if (p.pos.y <= h) {
       p.pos.y = h;

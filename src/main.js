@@ -38,6 +38,7 @@ import { createWeaponMeshes, createStoreMeshes } from './render/weaponMeshes.js'
 import { createGunsight } from './render/gunsight.js';
 import { createPlaceLabels } from './render/placeLabels.js';
 import { namesInRange } from './world/placeNames.js';
+import { createTargetSession } from './targetSession.js';
 import * as THREE from 'three';
 
 const START_THROTTLE = 0.7;
@@ -64,10 +65,12 @@ const terrain = createTerrain();
 const worldView = createTerrainRenderer(scene, terrain);
 let landmarks = null; // the cathedrals and the Eiffel Tower (Phase 4 part B)
 const streamer = createTileStreamer(MAP_URL, terrain, {
-  onTile: (tile) => { worldView.addTile(tile); landmarks?.setHeights(); },
-  onDrop: (i, j) => worldView.dropTile(i, j),
+  onTile: (tile) => { worldView.addTile(tile); landmarks?.setHeights(); targets?.onTile(tile); },
+  onDrop: (i, j) => { worldView.dropTile(i, j); targets?.onDrop(i, j); },
 });
 const mapView = createMapView(document.body, MAP_URL);
+const targets = createTargetSession(scene, (kind, pos, size) => weaponMeshes.puff(kind, pos, size), mapView); // Phase 5 part B
+const heightAt = (x, z) => terrain.height(x, z);
 let worldReady = false;
 const worldLoading = streamer.loadOverview().then((overview) => {
   addAirfieldFlats(terrain, concretePads);
@@ -94,7 +97,7 @@ let joystickSeen = false;
 const sim = { model: null, state: null, controls: createControlInput(), autopilot: createAutopilot(), levers: null, mesh: null, start: null, paused: false, messageIds: [], gearWarned: false, flapEvents: 0, flapWarned: false,
   arm: null, stores: null, world: createProjectiles(), events: [], followed: null };
 const SIDE = ['Left engine', 'Right engine'];
-if (import.meta.env.DEV) { window.__sim = sim; window.__scene = scene; } // development only: lets the browser checks place the aircraft
+if (import.meta.env.DEV) { window.__sim = sim; window.__scene = scene; window.__targets = targets; } // development only: lets the browser checks place the aircraft
 
 async function airStart(start) {
   sim.start = start;
@@ -103,11 +106,12 @@ async function airStart(start) {
   const field = AIRFIELDS.find((g) => g.id === start.airfield) ?? AIRFIELDS[0];
   const ground = worldReady ? terrain : null;
   let place = { x: field.x, z: field.z, heading: field.headingRad };
-  if (start.onGround) {
-    place = runwayStart(field);
+  if (start.onGround || start.targets) {
+    if (start.onGround) place = runwayStart(field);
     notice(`Loading the map around ${field.name}…`);
     if (worldReady) await streamer.ready(place.x, place.z);
   }
+  targets.start(field, Boolean(start.targets) && worldReady, heightAt);
   sim.model = buildModel(AIRCRAFT[start.id]);
   sim.controls = createControlInput();
   disengageAutopilot(sim.autopilot);
@@ -151,6 +155,7 @@ function handle(action) {
   else if (action === 'view') notice(`View: ${rig.next()}`);
   else if (action === 'map') mapView.toggle(sim.state ? { x: sim.state.pos.x, z: sim.state.pos.z } : null);
   else if (action === 'labels') notice(placeLabels.toggle() ? 'Place names on (within 10 miles)' : 'Place names off');
+  else if (action === 'nextTarget' && sim.state) notice(targets.next(sim.state.pos.x, sim.state.pos.z) ?? 'No targets (tick "Target range" on the panel)');
   else if (!sim.state) return;
   else if (action === 'engineSelect') notice(selectNextEngine(sim.levers, sim.controls));
   else if (action === 'engineRun') notice(toggleRunning(sim.levers, sim.controls, sim.state.engines.map((e) => (e.jet ? e.lit || e.starting : e.running !== false))));
@@ -227,7 +232,9 @@ const loop = createFixedStepLoop({
     if (!sim.state || sim.paused) return;
     step(sim.model, sim.state, autopilotControls(sim.autopilot, sim.state, sim.controls, dt), dt);
     if (!sim.state.crashed) fireGuns(sim.arm, sim.state, { mg: sim.controls.fireMg, cannon: sim.controls.fireCannon }, dt, (p) => spawn(sim.world, p));
-    stepProjectiles(sim.world, dt, worldReady ? terrain : null);
+    targets.step(dt, heightAt);
+    stepProjectiles(sim.world, dt, worldReady ? terrain : null, targets.hitTest);
+    ownBlast(targets.afterProjectiles(sim.world.events, sim.state.pos));
     sim.events.push(...sim.world.events);
   },
 });
@@ -256,7 +263,10 @@ function frame(nowMs) {
     sim.mesh.quaternion.set(q.x, q.y, q.z, q.w);
     sim.mesh.visible = rig.view !== 'cockpit';
     if (sim.mesh.userData.gear) sim.mesh.userData.gear.visible = sim.state.gearPos > 0.5;
-    rig.update(sim.mesh, sim.model, joy?.hat ?? null, dt, followedWeapon(nowMs));
+    rig.update(sim.mesh, sim.model, joy?.hat ?? null, dt, followedWeapon(nowMs), rig.view === 'target' ? targets.focus(pos.x, pos.z) : null);
+    targets.frame(dt);
+    const targetNotice = targets.takeNotice();
+    if (targetNotice) notice(targetNotice);
     weaponMeshes.addEvents(sim.events);
     sim.events.length = 0;
     weaponMeshes.update(sim.world, dt, camera);
@@ -281,6 +291,21 @@ function frame(nowMs) {
   if (nowMs > noticeUntil) noticeEl.style.display = 'none';
   status.textContent = `${fps} frames/s · ${joy ? 'joystick' : 'keyboard (press the trigger to use the joystick)'}${sim.paused ? ' · PAUSED (P)' : ''}${sim.autopilot.on ? ` · AUTOPILOT ${autopilotText()}` : ''}${sim.arm ? ` · ${weaponText()}` : ''}`;
   requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/** A burst near the aircraft (its own bombs, D58): destroyed, or the airframe weakened. */
+function ownBlast(own) {
+  if (!own || sim.state.crashed) return;
+  if (own.result === 'destroyed') {
+    sim.state.crashed = true;
+    sim.state.crashReason = 'caught in the blast of its own bombs';
+    notice('Caught in the blast of your own bombs');
+  } else {
+    sim.state.blastDamage = Math.min(1, (sim.state.blastDamage ?? 0) + own.share);
+    notice(`Bomb blast damage: airframe weakened (${Math.round(sim.state.blastDamage * 100)}%). Use a delay fuze or bomb from higher`);
+  }
+}
 
 /** Rounds and stores left, for the status line. */
 function weaponText() {
@@ -307,5 +332,3 @@ function followedWeapon(nowMs) {
   if (nowMs > f.until) { sim.followed = null; return null; }
   return { pos: f.p.pos, vel: f.p.vel, landed: true };
 }
-}
-requestAnimationFrame(frame);

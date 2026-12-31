@@ -108,6 +108,11 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | S74 | War Thunder wiki, "Mosquito FB Mk VI", game version 2.63.0.31, read 30 Dec 2026 | https://wiki.warthunder.com/unit/mosquito_fb_mk6 | Game website, last resort (D13): estimate |
 | S75 | Wikipedia, ".50 BMG": History (armour penetration); revision 1393199982 | https://en.wikipedia.org/w/index.php?oldid=1393199982 | Wikipedia (D12) |
 | S76 | Department of the Army, TM 9-1325-200, "Bombs and Bomb Components", April 1966: 4-2 (nose fuze delays) | https://archive.org/details/TM91325200BombsAndBombComponents | Government technical manual (scan on archive.org, OCR). Post-war; fuzes of the wartime AN series |
+| S77 | Wikipedia, "Tiger I": specifications (Ausf. E) and armour; revision 1391201468 | https://en.wikipedia.org/w/index.php?oldid=1391201468 | Wikipedia (D12) |
+| S78 | Wikipedia, "Panther tank": specifications and armour; revision 1392826084 | https://en.wikipedia.org/w/index.php?oldid=1392826084 | Wikipedia (D12) |
+| S79 | Wikipedia, "Panzer IV": specifications (Ausf. H, 1943) and armour; revision 1392236674 | https://en.wikipedia.org/w/index.php?oldid=1392236674 | Wikipedia (D12) |
+| S80 | Wikipedia, "Sd.Kfz. 251": specifications and armour; revision 1380732120 | https://en.wikipedia.org/w/index.php?oldid=1380732120 | Wikipedia (D12) |
+| S81 | French Wikipedia, "140-101 à 370 État ou 140 C SNCF": characteristics; revision 241886744 | https://fr.wikipedia.org/w/index.php?oldid=241886744 | Wikipedia (D12) |
 | S48 | War Thunder wiki, "Me 262 A-1a", read 29 Dec 2026 (Realistic, fully upgraded) | https://wiki.warthunder.com/unit/me-262a-1a | Game website: last resort, always `estimate` (D13) |
 
 ## Focke-Wulf Fw 190 A-8
@@ -471,6 +476,12 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | Gun harmonisation, US fighters | 150-300 m, longer later in the war; P-47 1945: a pattern 3 m wide at 370 m, or a point at 340 m | 500, 750, 900 and 1,000 ft; 1,200 ft; 1,100 ft | S72 | medium | P-38 nose guns needed no left-right harmonisation. RAF 1944 and Luftwaffe practice not found |
 | Gyro gunsights in mid-1944 | RAF Gyro Sight Mk II in production late 1943 (US K-14); EZ 42: first three delivered July 1944 | "production examples becoming available later in the same year" | S73 | medium | Fixed reflector sights used in the game (D55). Reticle sizes of the Revi 16B, GM.2 and N-3B not found |
 | Mosquito FB VI ammunition | 150 rounds per 20 mm gun; 750 per .303 | 600 rounds (cannon); 3,000 rounds (machine guns) | S74 | estimate | Game website (D13). Totals ÷ 4. The Pilot's Notes (S57) give no figures. S57 para 29: the 20 mm on the forefinger trigger, the .303s on the thumb |
+| Tiger I | 6.316 × 3.56 × 3.00 m; 57 t; armour front 100 mm, side 60 (hull) / 80 (superstructure, turret), turret rear 80, top and bottom 25 mm | as printed | S77 | medium | Hull rear and angles not stated |
+| Panther | 6.87 × 3.27 × 2.99 m; 44.8 t; front 80 mm at 55°, side 40-50 mm, rear hull top 16 mm | as printed | S78 | medium | Rear 40 mm from a chart read only in summary |
+| Panzer IV Ausf. H | 5.92 × 2.88 × 2.68 m; 25 t; front 80 mm, side 30, rear 20, roof 10 mm | as printed | S79 | medium | |
+| Sd.Kfz. 251 | 5.80 × 2.10 × 1.75 m; 7.81 t; front 14.5 mm, sides 8 mm, open top | as printed | S80 | medium | |
+| SNCF 140 C | locomotive 11.75 m over buffers, 19 m with tender; 73-77 t in service; 340 built; in service 1913-1975 | as printed | S81 | medium | Width, height not stated. Service in 1944 inferred from the dates |
+| RP-3 and Typhoons against tanks | 60 lb SAP head "capable of knocking turrets off tanks"; 25 lb AP head ineffective against Tiger I; rocket hit rate about 4% (Normandy); Mortain: 9 of 46 tanks lost verified as Typhoon kills | as printed | S37, S24 | medium | Hits needed per kill, bomb near-miss distances, fragment radii and safe release heights not found |
 | 21 cm spin-stabilised HE rocket (Wgr. 42 Spr., the WGr 21 round), total / filling | 109.5 kg / 10.2 kg | 241.3 lb / 22.4 lb | S22 | medium | Burn time and velocity not in that entry |
 
 ## Flight-model values: fitted and estimated (Phase 1)
@@ -579,6 +590,11 @@ Since D12 (Wikipedia allowed where other sources are lacking), every aircraft ha
 - Mosquito FB VI rounds per gun from a period source (S74 is a game website);
 - the Fw 190 A-8's ETC 501 bomb load;
 - belt make-up (tracer share) and gun dispersion.
+
+**Ground targets (Phase 5 part B, D58):**
+- how close a bomb must burst to destroy or damage a tank, a vehicle, a bridge; fragment radii and safe release heights;
+- hits needed per kill (any weapon, any target); locomotive boiler resistance;
+- Opel Blitz and two-axle covered wagon sizes; Panther hull rear armour (chart read only in summary); Tiger hull rear.
 
 **Me 262 stabiliser trim range:** S47 gives settings (0° to +3° for take-off) but not the full range.
 

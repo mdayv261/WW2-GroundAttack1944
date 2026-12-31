@@ -2,7 +2,21 @@
 
 Read this at the start of every session.
 
-## Current status: Phase 5 part A (weapons) built, 30 Dec 2026: guns, rockets, bombs, gunsights, loadouts, weapon view. Waiting for Mike's check and go-ahead to push; then part B (ground targets).
+## Current status: Phase 5 part B (ground targets) built, 31 Dec 2026: target range, damage, target view. Waiting for Mike's check and go-ahead to push; then part C (aircraft damage and flak).
+
+## Phase 5 part B: ground targets (31 Dec 2026, D58)
+- Target range around the chosen airfield (tick box): train, rail yard, bridge, tank column, parked vehicles, parked aircraft, all on the real map and marked on M.
+- Armour by face, penetration by range and angle; bursts by scaled distance; damaged targets smoke, destroyed ones burn; notices.
+- Own bomb blast: destroyed when very close, airframe weakened further out.
+- Target view (V), Tab for the next target.
+- Tests: 34 new, including one kill per target type with a suitable weapon (the exit check in miniature) and the target range on the real map at Évreux.
+
+### What Mike should test (part B, the Phase 5 exit check)
+1. Tick "Target range", choose an airfield (Évreux is a good one), aircraft and loadout, and start. M shows the targets.
+2. Destroy each type with a suitable weapon: trucks, half-tracks, the locomotive, wagons and parked aircraft with guns; tanks with rockets or bombs (guns should not stop a Tiger); the bridge with a large bomb.
+3. V to the target view, Tab to step through the targets.
+4. Release a bomb with an instantaneous fuze from very low: the blast should damage or destroy your aircraft.
+5. Frame rate over the target range.
 
 ## Rocket appearance (31 Dec 2026, D57)
 - Rockets drawn longer; flame while the motor burns; white smoke trail.

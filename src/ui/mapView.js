@@ -10,7 +10,7 @@ import { AIRFIELDS } from '../world/airfieldFlats.js';
 const LOOK = {
   land: '#e8e2cc', sea: '#a9c6d8', water: '#7fa7c4', forest: '#b9cf9a', river: '#5b8bb0', rail: '#3b3532',
   road: '#c0703a', coast: '#5b8bb0', grid: 'rgba(80,80,80,0.25)', text: '#2a2620', german: '#9a1c1c', allied: '#1f3f8f',
-  aircraft: '#d01818', minZoom: 0.0006, maxZoom: 0.05, // pixels per metre
+  aircraft: '#d01818', target: '#e0201a', targetDone: '#7a7a7a', minZoom: 0.0006, maxZoom: 0.05, // pixels per metre
 };
 
 /** Grid reference of a tile column and row: letters A..Z, AA.. for columns, numbers from 1. */
@@ -36,6 +36,7 @@ export function createMapView(container, baseUrl) {
   let data = null;
   let visible = false;
   let aircraft = null;
+  let targetGroups = []; // ground targets (Phase 5 part B): [{ label, targets }]
   let drag = null;
   fetch(`${baseUrl}overview.json`).then((r) => r.json()).then((d) => { data = d; }).catch(() => {});
 
@@ -139,6 +140,18 @@ export function createMapView(container, baseUrl) {
       ctx.fillStyle = ctx.strokeStyle; ctx.font = 'bold 11px system-ui, sans-serif';
       ctx.fillText(g.name, x + 8, y - 6);
     }
+    // Ground targets: a red diamond for each group still standing (grey once all destroyed).
+    for (const grp of targetGroups) {
+      const live = grp.targets.filter((tg) => tg.state !== 'destroyed');
+      const list = live.length ? live : grp.targets;
+      const cx = list.reduce((a, tg) => a + tg.pos.x, 0) / list.length;
+      const cz = list.reduce((a, tg) => a + tg.pos.z, 0) / list.length;
+      const [x, y] = t.toScreen(cx, cz);
+      ctx.fillStyle = live.length ? LOOK.target : LOOK.targetDone;
+      ctx.beginPath(); ctx.moveTo(x, y - 7); ctx.lineTo(x + 7, y); ctx.lineTo(x, y + 7); ctx.lineTo(x - 7, y); ctx.closePath(); ctx.fill();
+      ctx.font = 'bold 11px system-ui, sans-serif';
+      ctx.fillText(`${grp.label}${live.length ? '' : ' (destroyed)'}`, x + 10, y + 4);
+    }
     // The aircraft: an arrow along its heading.
     if (aircraft) {
       const [x, y] = t.toScreen(aircraft.x, aircraft.z);
@@ -159,6 +172,8 @@ export function createMapView(container, baseUrl) {
     get visible() { return visible; },
     /** The towns of overview.json once loaded (for the place names in the 3D view, D56). */
     get places() { return data?.places ?? null; },
+    /** The target range's groups, to mark on the map. */
+    setTargets(groups) { targetGroups = groups ?? []; },
     toggle(centreOn) {
       visible = !visible;
       canvas.style.display = visible ? 'block' : 'none';
