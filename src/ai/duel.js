@@ -3,14 +3,10 @@
 // same flight model, weapons and damage as the player's; the fight runs until one is down or time
 // is up. Pure: used by tests/ai/duel.test.js and scripts/duel.mjs.
 
-import { AIRCRAFT } from '../aircraft/index.js';
-import { buildModel } from '../physics/aircraftModel.js';
-import { createFlightState, step } from '../physics/flightModel.js';
-import { createControlInput } from '../core/controlInput.js';
-import { createArmament, fireGuns } from '../weapons/armament.js';
 import { createProjectiles, spawn, stepProjectiles } from '../weapons/projectiles.js';
 import { aircraftTestFor, applyAircraftHits } from '../aircraftDamage.js';
-import { createAiPilot, aiStep, isDown } from './aiPilot.js';
+import { isDown } from './aiPilot.js';
+import { makeAiAircraft, stepAiAircraft } from './flight.js';
 
 /** A seeded random number generator (repeatable runs). */
 export function seeded(seed) {
@@ -19,11 +15,7 @@ export function seeded(seed) {
 }
 
 function makeFighter(id, type, skill, side, x, heading, height) {
-  const model = buildModel(AIRCRAFT[type]);
-  const state = createFlightState(model, { x, z: 0, altitude: height, speed: 140, heading });
-  const arm = createArmament(model, type, 'clean');
-  const pilot = createAiPilot(model, arm, skill, { patrolHeading: heading, patrolHeight: height });
-  return { id, type, skill, side, model, state, arm, pilot, controls: createControlInput(), rounds: 0, hits: 0 };
+  return makeAiAircraft({ id, type, skill, side, x, altitude: height, heading });
 }
 
 /**
@@ -43,12 +35,7 @@ export function runDuel(a, b, options = {}) {
   const dt = 1 / 120;
   const ground = () => 0;
   for (let k = 0; k < seconds / dt; k += 1) {
-    for (const f of all) {
-      if (isDown(f.state)) { f.down = true; continue; }
-      Object.assign(f.controls, aiStep(f.pilot, f, all, ground, dt, rand));
-      step(f.model, f.state, f.controls, dt);
-      fireGuns(f.arm, f.state, { mg: f.controls.fireMg, cannon: f.controls.fireCannon }, dt, (p) => { f.rounds += 1; spawn(world, { ...p, owner: f.id }); });
-    }
+    for (const f of all) stepAiAircraft(f, all, ground, dt, rand, (p) => spawn(world, p));
     stepProjectiles(world, dt, null, null, aircraftTestFor(all, dt));
     for (const h of applyAircraftHits(world.events)) { const shooter = all.find((f) => f.id === h.owner); if (shooter) shooter.hits += 1; }
     const downA = isDown(A.state);

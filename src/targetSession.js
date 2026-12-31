@@ -41,11 +41,13 @@ export function createTargetSession(scene, puff, mapView) {
       mapView.setTargets(tw.groups);
       notices.push(`Target range: ${tw.groups.map((g) => g.label.toLowerCase()).join(', ')} (M shows them; V for the target view)`);
     },
+    /** The ground targets (for the AI fighter-bombers, Phase 6). */
+    groundTargets() { return tw.targets; },
     /** For stepProjectiles: which target a round's path strikes. */
     get hitTest() { return hitTest; },
     /** One physics step: move the convoys. */
     step(dt, heightOf) { stepTargets(tw, dt, heightOf); },
-    /** One physics step of the flak against the aircraft { pos, vel, side } (Part C). */
+    /** One physics step of the flak against the aircraft [{ id, pos, vel, side }] (Part C; Phase 6: AI aircraft too). */
     flak(dt, aircraft, skill, spawn) { if (tw.flak?.length) stepFlak(tw.flak, aircraft, dt, skill, spawn); },
     /** After the projectiles: damage from this step's events; returns the own-aircraft blast result, if any. */
     afterProjectiles(events, ownPos) {

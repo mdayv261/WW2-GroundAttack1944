@@ -583,3 +583,27 @@ The P-38 manual's power-off indicated stall speeds (S15: 105 mph clean, 78 mph f
 - The g meter is drawn on its own layer above the blackout and redout, so it stays readable; the blackout and redout now also cover the place names, markers and gunsight.
 - AI pulls scaled with the limits: Novice 6.3 g (past blackout), Regular 5.8 g (edge of blackout), Ace 5.0 g (below grey-out). Duel runs after the change (8 each): Aces win nearly every fight, with almost none undecided (the Me 262 against the P-38 still waits for part B's tactics).
 
+
+## D65. Phase 6 part B: roles, tactics, the sun, pairs and watch mode (31 Dec 2026)
+- **The sun** (S86, S87; product owner: mid-afternoon, mid-July 1944): fixed for 15 July 1944, 15:00 German summer time, at the middle of the game area. Worked out from published formulas: about 60° up, bearing 212° (south-south-west). The sky and the AI share it. An aircraft within 12° of the sun is lost in its glare beyond the pilot's "sun range" (Novice 600 m, Regular 1,500 m, Ace 3,000 m; estimates). Regulars and Aces climb towards a point on the sun side of their target ("keep the sun behind you", S89).
+- **Interceptor:** vectored by ground control (it knows where the nearest enemy is within 30 km). Climbs to a set-up point above and behind its target (700 m higher; the jet 400 m), dives in only with the target within 40° of its nose, makes one pass, then zooms away and climbs again (boom and zoom). It turns with the enemy only if its type turns as well (judged by stalling speed, i.e. wing loading) and it is not an Ace. A target running away tail-on is simply chased.
+- **Me 262 (spec §5):** slashing passes only. It keeps its pull to 3.5 g until the last 800 m of a pass, never climbs or turns hard below about 540 km/h, and after each pass extends straight away for 14 s. Caught close without height or speed, it runs until 3.5 km clear, then comes round. It opens fire a little further out (closing speed). Against a fighter that chases it (the P-38 duels) the fights end undecided: the jet can always leave, which matches its record.
+- **Fighter-bomber** (S90: dive bombing "normally between 45 and 60 degrees"; rockets from shallower dives): flies to the target at the weapon's approach height (bombs 2,000 m, rockets 1,200 m, guns 600 m above it), rolls into a dive (about 50°, 30° and 15°), and works out the direction to fly so the weapon's real ballistics put it on the target. It releases bombs at 700 m, or higher if its pull-out needs more; rockets inside 900 m (S37 advises against firing inside 600 yd), as a salvo; strafing from 800 m. It climbs out, flies out and comes round while weapons remain (guns-only aircraft make 3 strafing passes), then heads home: the Allies west, the Germans east. Release heights, ranges and dive angles are estimates, as no figures were found in the sources read.
+- **Bounced:** a fighter-bomber that sees an enemy coming at it inside 1.5 km, or on its tail, jettisons its bombs, fires off its RP-3s (they cannot be jettisoned, S57), defends and heads home.
+- **Pairs** (S88): aircraft 2 and 4 are wingmen. They keep station 150 m out and 80 m back from their leader, who flies at 92% throttle so they have power in hand, and join the leader's fight.
+- **Breaking off:** damaged past its skill's limit (Novice 0.7, Regular 0.4, Ace 0.3 on a 0-1 scale of engine loss, structure, fire and wounds; a fuel leak counts 0.25), a pilot breaks off and heads home.
+- **Flying changes found by the runs (all AI, no physics change):**
+  - in gentle manoeuvres (3.6 g or less: climbs, transits, formation, the jet's passes) turns hold height and reversals stay level, rather than looping and losing speed; hard fighting turns still trade height;
+  - small changes of path are made by pushing (to −1 g), not by rolling inverted;
+  - the forward-stick limit is wider;
+  - nobody climbs below 1.5 × stalling speed;
+  - the guns are aimed with the nose, not the flight path. The Me 262 flies 1.5° nose-down at speed, so its shells had been passing low;
+  - at longer range the firing cone narrows to about a wingspan (8 m; 20 m when strafing);
+  - an attack dive's ground margin is 60 m with a 1.5 s look-ahead (250 m and 6 s otherwise).
+- **Flak:** each gun now engages the nearest enemy aircraft, AI included (German flak fires at Allied AI fighter-bombers). Its accuracy follows the AI level unless set on the panel.
+- **Watch mode:** an AI pilot of the chosen skill flies the player's own aircraft, so you can watch with the chase, free and target views. German aircraft fly as interceptors; Allied aircraft with stores attack the target range.
+- **Test panel:** opponent role (usual, fighters, interceptors, fighter-bombers). The usual role: the Allied player meets interceptors, the German player fighter-bombers (Typhoons with RP-3s, others with bombs) attacking the target range, or the airfield if the range is off.
+- **Results:**
+  - `npm run duel`, 6 runs: Aces won 93 of 96 fights against Novices (2 lost, 1 undecided), not counting the Me 262 against the P-38.
+  - `npm run sortie`, 6 runs, median miss of bombs and rockets: P-47 bombs Ace 16 m, Novice 19 m; Typhoon RP-3 Ace 6 m, Novice 24 m; Mosquito Ace 19 m, Novice 37 m. Ace rockets are far more accurate than the 4% hit rate on tanks recorded after Normandy (Hawker Typhoon article); a candidate for tuning once Mike has seen it.
+  - Interceptors usually reach the fighter-bombers after their attack, not before.

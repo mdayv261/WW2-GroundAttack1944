@@ -2,7 +2,33 @@
 
 Read this at the start of every session.
 
-## Current status: Phase 6 part A (AI pilots that fly and fight) built, 31 Dec 2026. Waiting for Mike's check and go-ahead to push; then part B (roles and tactics).
+## Current status: Phase 6 part B (roles, tactics, sun, pairs, watch mode) built, 31 Dec 2026. Waiting for Mike's check and go-ahead to push; then the Phase 6 exit check.
+
+## Phase 6 part B: roles and tactics (31 Dec 2026, D65)
+- Done:
+  - interceptors climb above and behind (sun side for Regulars and Aces), bounce, zoom away and repeat; they are vectored by ground control;
+  - the Me 262 makes slashing passes and extends, never slowing to turn;
+  - fighter-bombers dive-bomb, fire rockets or strafe the target range with aimed releases, come round again, then head home;
+  - bounced fighter-bombers jettison, defend and go home;
+  - leader and wingman pairs;
+  - the sun fixed for 15 July 1944, 15:00, with glare hiding aircraft;
+  - damaged pilots break off;
+  - flak fires at AI aircraft too, its accuracy following the AI level;
+  - watch mode;
+  - `npm run sortie`.
+- Tests: 1,366 pass. Duels: Aces won 93 of 96 against Novices.
+- Known issues:
+  - interceptors usually catch fighter-bombers after their attack, not before;
+  - Ace rocket accuracy is better than history suggests (tuning candidate);
+  - Me 262 against a chasing P-38 ends undecided;
+  - main.js is at 391 lines (near the 400-line guide).
+
+### What Mike should test (part B)
+1. **Fw 190 against fighter-bombers.** Fw 190, Chartres, target range on, opponents 2 × Typhoon Regular, usual role, air start 3,000 m. Two Typhoons come in from the west with rockets and attack the targets. Dive on them: they should fire off their rockets and turn for home when they see you coming.
+2. **Typhoon against interceptors.** Typhoon with rockets, target range on, opponents 2 × Fw 190 Ace. The pair climb above you, from the sun side, and dive on you, then zoom away.
+3. **Watch mode, bombing.** Watch: Ace, with the P-47 or Typhoon loaded and the target range on. The AI flies your aircraft and attacks. Press V for the target view and C for the chase view.
+4. **Watch mode, the jet.** Watch: Ace, Me 262, with 2 × Typhoon fighter-bombers. Look for slashing passes at high speed.
+5. **Flak.** Flak follows the AI level ("as the AI") and fires at the AI Typhoons over a German target range.
 
 ## Pilot g limits raised; g meter through blackout (31 Dec 2026, D64)
 - Grey-out from +5 g, blackout at +6 g, G-LOC at +6.7 g; the g meter stays visible in blackout and redout.

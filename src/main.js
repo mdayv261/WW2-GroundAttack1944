@@ -45,7 +45,7 @@ import { createEngineSound } from './audio/engineSound.js';
 import { createWeaponSound } from './audio/weaponSound.js';
 import { latencyWarning } from './audio/soundData.js';
 import { aircraftTestFor, applyAircraftHits, ownBlastDamage, damageNotice, damageTrails } from './aircraftDamage.js';
-import { createAirCombat } from './airCombat.js';
+import { createAirCombat, defaultRole } from './airCombat.js';
 import * as THREE from 'three';
 
 const START_THROTTLE = 0.7;
@@ -157,7 +157,15 @@ async function airStart(start) {
   loadStores(sim.arm, sim.state, sim.model);
   sim.world = createProjectiles();
   sim.followed = null;
-  air.start(start.opponents ? { count: start.opponents, type: start.opponentType, skill: start.opponentSkill } : null, { state: sim.state }, ground);
+  // AI aircraft (Phase 6): opponents in their role; in watch mode an AI pilot flies the player's aircraft too.
+  const role = start.opponentRole === 'auto' ? defaultRole(sim.model.side) : start.opponentRole;
+  const where = { target: { x: field.x, y: heightAt(field.x, field.z), z: field.z }, groundTargets: () => targets.groundTargets() };
+  air.start(start.opponents ? { count: start.opponents, type: start.opponentType, skill: start.opponentSkill, role } : null, { state: sim.state, model: sim.model, side: sim.model.side }, ground, where);
+  if (start.watch) {
+    const ownRole = sim.model.side === 'German' ? 'interceptor' : sim.arm.stations.length ? 'attacker' : 'fighter';
+    const pick = () => targets.groundTargets().find((t) => t.state !== 'destroyed' && t.type !== 'flak') ?? { pos: where.target };
+    air.watchPlayer({ model: sim.model, state: sim.state, arm: sim.arm, side: sim.model.side }, start.watch, ownRole, pick);
+  }
   sim.levers = createTwinLevers(sim.controls, sim.model.engines.length);
   sim.messageIds = sim.state.engines.map((e) => e.messageId ?? 0);
   sim.gearWarned = false;
@@ -258,6 +266,9 @@ function engineMessages() {
 const loop = createFixedStepLoop({
   step: (dt) => {
     if (!sim.state || sim.paused) return;
+    const player = { id: 'player', state: sim.state, side: sim.model.side, model: sim.model, arm: sim.arm };
+    const groundOf = worldReady ? heightAt : () => 0;
+    if (air.watching) air.flyPlayer(dt, groundOf, player, sim.controls, sim.world);
     step(sim.model, sim.state, autopilotControls(sim.autopilot, sim.state, sim.controls, dt), dt);
     if (!sim.state.crashed) {
       fireGuns(sim.arm, sim.state, { mg: sim.controls.fireMg, cannon: sim.controls.fireCannon }, dt, (p) => {
@@ -266,11 +277,13 @@ const loop = createFixedStepLoop({
       });
     }
     targets.step(dt, heightAt);
-    if (sim.start.flak && !sim.state.crashed) {
-      targets.flak(dt, { pos: sim.state.pos, vel: sim.state.vel, side: sim.model.side }, sim.start.flakSkill, (p) => { sim.flakShots += 1; spawn(sim.world, p); });
+    if (sim.start.flak) {
+      // The guns engage the nearest enemy aircraft, the AI's included; their accuracy follows the AI level unless set.
+      const flying = [player, ...air.aircraft].filter((a) => !a.state.crashed).map((a) => ({ id: a.id, pos: a.state.pos, vel: a.state.vel, side: a.side }));
+      const skill = sim.start.flakSkill === 'AI' ? sim.start.opponentSkill : sim.start.flakSkill;
+      targets.flak(dt, flying, skill, (p) => { sim.flakShots += 1; spawn(sim.world, p); });
     }
-    const player = { id: 'player', state: sim.state, side: sim.model.side };
-    air.step(dt, sim.world, worldReady ? heightAt : () => 0, player);
+    air.step(dt, sim.world, groundOf, player);
     stepProjectiles(sim.world, dt, worldReady ? terrain : null, targets.hitTest, aircraftTestFor([player, ...air.aircraft], dt));
     applyAircraftHits(sim.world.events);
     const blast = ownBlastDamage(sim.state, targets.afterProjectiles(sim.world.events, sim.state.pos));

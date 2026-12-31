@@ -42,21 +42,29 @@ function gauss(rand) {
 }
 
 /**
- * One step of every site against one aircraft { pos, vel, side }. sites: [{ type, target (the gun
+ * One step of every site against the aircraft: one { id?, pos, vel, side } or a list (each site
+ * engages the nearest enemy in range). sites: [{ type, target (the gun
  * as a ground target), timer, seen }]. skill: 'Novice' | 'Regular' | 'Ace'. Calls spawn(shell).
  */
 export function stepFlak(sites, aircraft, dt, skill, spawn, rand = Math.random) {
   const s = SKILL[skill] ?? SKILL.Regular;
+  const list = Array.isArray(aircraft) ? aircraft : [aircraft];
   for (const site of sites) {
     const g = GUNS[site.type];
     const t = site.target;
-    if (t.state === 'destroyed' || g.side === aircraft.side) { site.seen = 0; continue; }
+    if (t.state === 'destroyed') { site.seen = 0; continue; }
     const muzzle = { x: t.pos.x, y: t.pos.y + 2, z: t.pos.z };
-    const dx = aircraft.pos.x - muzzle.x;
-    const dy = aircraft.pos.y - muzzle.y;
-    const dz = aircraft.pos.z - muzzle.z;
-    const d = Math.hypot(dx, dy, dz);
-    if (d > g.range || dy / d < MIN_ELEVATION) { site.seen = 0; continue; }
+    // The crew engages the nearest enemy aircraft within range and above the lowest elevation (Phase 6).
+    let best = null;
+    let bestD = Infinity;
+    for (const a of list) {
+      if (g.side === a.side) continue;
+      const d = Math.hypot(a.pos.x - muzzle.x, a.pos.y - muzzle.y, a.pos.z - muzzle.z);
+      if (d <= g.range && (a.pos.y - muzzle.y) / d >= MIN_ELEVATION && d < bestD) { best = a; bestD = d; }
+    }
+    if (!best) { site.seen = 0; continue; }
+    const key = best.id ?? 'one';
+    if (site.onId !== key) { site.onId = key; site.seen = 0; } // a new target: they must find it first
     site.seen = (site.seen ?? 0) + dt;
     // The crew's lead error wanders: they walk their fire onto (and off) the target.
     const keep = Math.exp(-dt / AIM.drift);
@@ -68,7 +76,7 @@ export function stepFlak(sites, aircraft, dt, skill, spawn, rand = Math.random) 
     const interval = 1 / g.rate;
     while (site.timer >= interval) {
       site.timer -= interval;
-      const aim = leadPoint(muzzle, aircraft.pos, aircraft.vel, site.type);
+      const aim = leadPoint(muzzle, best.pos, best.vel, site.type);
       let ux = aim.x - muzzle.x;
       let uy = aim.y - muzzle.y;
       let uz = aim.z - muzzle.z;

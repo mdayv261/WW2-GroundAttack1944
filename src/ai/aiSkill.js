@@ -14,6 +14,8 @@ export const AI_SKILL_DATA = {
     leadPursuit: estimate(0.3, 'Pulls only 30% of the lead he needs: shoots behind the target'),
     useVertical: estimate(false, 'Fights flat, turning only'),
     avoidHeadOn: estimate(0, 'Goes head-on and trades fire'),
+    sunRange: estimate(600, 'Does not mind the sun: an aircraft in its glare is seen only at 600 m (S89)'),
+    disengageAt: estimate(0.7, 'Fights on until badly damaged'),
   },
   Regular: {
     reaction: estimate(0.7, 'Seconds to react: average'),
@@ -25,6 +27,8 @@ export const AI_SKILL_DATA = {
     leadPursuit: estimate(0.7, 'Pulls most of the lead he needs'),
     useVertical: estimate(false, 'Fights mostly in the horizontal'),
     avoidHeadOn: estimate(0.5, 'Half the time turns off a head-on pass'),
+    sunRange: estimate(1500, 'Watches the sun: sees into its glare out to 1,500 m; comes in from the sun side'),
+    disengageAt: estimate(0.4, 'Breaks off when damaged'),
   },
   Ace: {
     reaction: estimate(0.35, 'Seconds to react: quick'),
@@ -36,6 +40,8 @@ export const AI_SKILL_DATA = {
     leadPursuit: estimate(1.0, 'Pulls the full lead'),
     useVertical: estimate(true, 'Uses the vertical: zooms when slow, dives to regain speed'),
     avoidHeadOn: estimate(1, 'Avoids head-on passes: climbs off the line for position'),
+    sunRange: estimate(3000, 'Searches the sun: sees into its glare out to 3,000 m; attacks out of it'),
+    disengageAt: estimate(0.3, 'Breaks off early when damaged, to fight another day'),
   },
 };
 

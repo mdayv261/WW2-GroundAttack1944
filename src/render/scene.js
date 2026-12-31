@@ -4,6 +4,7 @@
 // loads, main.js hides it and the streamed terrain takes over (src/render/terrainMesh.js).
 
 import * as THREE from 'three';
+import { SUN } from '../world/sun.js';
 
 /** Display choices for the empty world (not physical data). */
 const LOOK = {
@@ -22,7 +23,7 @@ const LOOK = {
   sunIntensity: 2.2,
   skyLightIntensity: 1.0,
   // Sun high in the south-south-west, as on a summer afternoon in northern France.
-  sunDirection: new THREE.Vector3(-0.3, 0.8, 0.5),
+  sunDirection: new THREE.Vector3(SUN.x, SUN.y, SUN.z), // 15 July 1944, mid-afternoon (src/world/sun.js, D65)
   cameraFovDeg: 60,
   cameraNearM: 1,
   cameraFarM: 40000,

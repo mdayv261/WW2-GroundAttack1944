@@ -36,4 +36,23 @@ describe('AI steering', () => {
     const r = fly('fw190a8', Math.PI / 2, 15, { maxG: 3.5 });
     expect(r.maxG).toBeLessThan(4.2);
   });
+  it('eases into a shallow dive by pushing, not by rolling over (D65)', () => {
+    const model = buildModel(AIRCRAFT.p47d30);
+    const state = createFlightState(model, { altitude: 2000, speed: 150, heading: 0 });
+    const mem = createSteering();
+    const c = createControlInput();
+    let worstBank = 0;
+    for (let k = 0; k < 8 * 120; k += 1) {
+      Object.assign(c, steer(state, { dir: headingDir(0, -0.15), maxG: 5, throttle: 0.9 }, mem, 1 / 120));
+      step(model, state, c, 1 / 120);
+      worstBank = Math.max(worstBank, Math.abs(attitudeOf(state).bank));
+    }
+    expect(worstBank).toBeLessThan(45);
+    const sp = Math.hypot(state.vel.x, state.vel.y, state.vel.z);
+    expect(Math.asin(-state.vel.y / sp)).toBeGreaterThan(0.08); // settled into the dive
+  });
+  it('in a gentle manoeuvre (3 g) a turn round holds its height', () => {
+    const r = fly('me262a1a', Math.PI, 40, { maxG: 3, speed: 200 });
+    expect(r.state.pos.y - r.minY).toBeLessThan(150);
+  });
 });

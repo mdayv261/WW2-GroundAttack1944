@@ -61,7 +61,8 @@ describe('same rules as the player', () => {
     const me = { id: 'a', model, state: createFlightState(model, { altitude: 2000 }), arm, side: 'German' };
     const other = { id: 'b', state: createFlightState(buildModel(AIRCRAFT.p47d30), { altitude: 2000, z: -800 }), side: 'Allied' };
     const c = aiStep(createAiPilot(model, arm, 'Ace'), me, [me, other], () => 0, 1 / 120, () => 0.5);
-    const allowed = new Set(Object.keys(createControlInput()));
+    // The ControlInput, plus the buttons a player presses for bombs and jettison.
+    const allowed = new Set([...Object.keys(createControlInput()), 'release', 'jettison']);
     for (const k of Object.keys(c)) expect(allowed.has(k), k).toBe(true);
   });
   it('a round never strikes the aircraft that fired it', () => {

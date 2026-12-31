@@ -11,6 +11,8 @@ import { rotate, vec } from '../core/math3.js';
 const GUN = unwrap(GUNS);
 /** Nose within this angle (rad, 2°) of the aim point, plus the skill's error, before firing (design choice). */
 export const FIRE_CONE = 0.035;
+/** m: at longer range the cone narrows to this width at the target, about a wingspan (D65). */
+export const FIRE_WIDTH = 8;
 
 const table = (type) => firingTable(`gun:${type}`, roundOf(GUN[type], 'gun'), GUN[type].velocity, 1200);
 
@@ -47,9 +49,9 @@ export function aimAt(shooter, target, gunType, lead = 1) {
 }
 
 /** Should the pilot fire? The nose (body X) within the cone of the aim direction, inside fire range. */
-export function shouldFire(shooterState, aim, fireRange, error) {
+export function shouldFire(shooterState, aim, fireRange, error, width = FIRE_WIDTH) {
   if (aim.range > fireRange) return false;
   const nose = rotate(shooterState.q, vec(1, 0, 0));
   const c = nose.x * aim.dir.x + nose.y * aim.dir.y + nose.z * aim.dir.z;
-  return Math.acos(Math.min(1, c)) < FIRE_CONE + error;
+  return Math.acos(Math.min(1, c)) < Math.min(FIRE_CONE, Math.atan(width / Math.max(1, aim.range))) + error;
 }

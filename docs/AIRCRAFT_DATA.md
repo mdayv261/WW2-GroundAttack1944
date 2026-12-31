@@ -117,6 +117,11 @@ Values are stored in SI units; the figure and unit exactly as printed in the sou
 | S83 | Wikipedia, "3.7 cm Flak 18/36/37": specifications and development; revision 1337328506 | https://en.wikipedia.org/w/index.php?oldid=1337328506 | Wikipedia (D12) |
 | S84 | Wikipedia, "Bofors 40 mm L/60 gun": specifications and development; revision 1389251690 | https://en.wikipedia.org/w/index.php?oldid=1389251690 | Wikipedia (D12) |
 | S85 | Wikipedia, "M45 quad mount": specifications; revision 1380926311 | https://en.wikipedia.org/w/index.php?oldid=1380926311 | Wikipedia (D12) |
+| S86 | Wikipedia, "Position of the Sun": declination of the Sun, calculations; revision 1390659032 | https://en.wikipedia.org/w/index.php?oldid=1390659032 | Wikipedia (D12) |
+| S87 | Wikipedia, "Solar azimuth angle" (subsolar point and atan2 formula), revision 1390660821; and "Solar zenith angle", revision 1380715396 | https://en.wikipedia.org/w/index.php?oldid=1390660821 | Wikipedia (D12) |
+| S88 | Wikipedia, "Finger-four": the Rotte (pair) and Schwarm (two pairs); the leader attacks, the wingman scans for threats and protects him; revision 1356888909 | https://en.wikipedia.org/w/index.php?oldid=1356888909 | Wikipedia (D12) |
+| S89 | Wikipedia, "Dicta Boelcke": "If possible, keep the sun behind you" (1916); revision 1333651853 | https://en.wikipedia.org/w/index.php?oldid=1333651853 | Wikipedia (D12) |
+| S90 | Wikipedia, "Dive bomber": method, dives "normally between 45 and 60 degrees"; rockets allowed smaller dive angles; revision 1384932146 | https://en.wikipedia.org/w/index.php?oldid=1384932146 | Wikipedia (D12) |
 | S48 | War Thunder wiki, "Me 262 A-1a", read 29 Dec 2026 (Realistic, fully upgraded) | https://wiki.warthunder.com/unit/me-262a-1a | Game website: last resort, always `estimate` (D13) |
 
 ## Focke-Wulf Fw 190 A-8

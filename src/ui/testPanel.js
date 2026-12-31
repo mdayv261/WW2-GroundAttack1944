@@ -19,9 +19,11 @@ export function createTestPanel(element, aircraft, onStart, onVolume = null) {
     <div class="row tp-fuze"><label>Bomb fuze <select id="tp-fuze"></select></label></div>
     <div class="row"><label><input id="tp-targets" type="checkbox"> Target range (targets around the airfield)</label></div>
     <div class="row"><label>Opponents <select id="tp-opp"><option value="0">none</option><option>1</option><option>2</option><option>4</option></select></label>
-      <select id="tp-opp-type"></select> <select id="tp-opp-skill"><option>Novice</option><option selected>Regular</option><option>Ace</option></select></div>
+      <select id="tp-opp-type"></select> <select id="tp-opp-skill"><option>Novice</option><option selected>Regular</option><option>Ace</option></select>
+      <select id="tp-opp-role"><option value="auto">usual role</option><option value="fighter">fighters (dogfight)</option><option value="interceptor">interceptors</option><option value="attacker">fighter-bombers</option></select></div>
+    <div class="row"><label>Watch <select id="tp-watch"><option value="">off: I fly</option><option>Novice</option><option>Regular</option><option>Ace</option></select> (an AI pilot flies my aircraft)</label></div>
     <div class="row"><label><input id="tp-flak" type="checkbox" checked> Flak</label>
-      <label>accuracy <select id="tp-flak-skill"><option>Novice</option><option selected>Regular</option><option>Ace</option></select></label></div>
+      <label>accuracy <select id="tp-flak-skill"><option value="AI" selected>as the AI</option><option>Novice</option><option>Regular</option><option>Ace</option></select></label></div>
     <div class="row"><label>Start <select id="tp-start-type">
       <option value="air">Air start</option><option value="runway">Runway</option>
     </select></label></div>
@@ -62,7 +64,8 @@ export function createTestPanel(element, aircraft, onStart, onVolume = null) {
   get('#tp-start-type').addEventListener('change', showAir);
   const start = () => {
     const base = { id: get('#tp-aircraft').value, airfield: get('#tp-airfield').value, loadout: get('#tp-loadout').value, fuze: get('#tp-fuze').value, targets: get('#tp-targets').checked, flak: get('#tp-flak').checked, flakSkill: get('#tp-flak-skill').value,
-      opponents: Number(get('#tp-opp').value), opponentType: get('#tp-opp-type').value, opponentSkill: get('#tp-opp-skill').value };
+      opponents: Number(get('#tp-opp').value), opponentType: get('#tp-opp-type').value, opponentSkill: get('#tp-opp-skill').value,
+      opponentRole: get('#tp-opp-role').value, watch: get('#tp-watch').value };
     if (get('#tp-start-type').value === 'air') {
       onStart({ ...base, altitude: Number(get('#tp-height').value), speed: Number(get('#tp-speed').value) * UNIT.KMH });
     } else onStart({ ...base, onGround: true });
