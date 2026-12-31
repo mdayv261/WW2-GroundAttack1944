@@ -11,7 +11,7 @@ import { ARMAMENT } from '../aircraft/armament.js';
 import { FUZES } from '../weapons/weaponData.js';
 import { unwrap } from '../aircraft/common.js';
 
-export function createTestPanel(element, aircraft, onStart) {
+export function createTestPanel(element, aircraft, onStart, onVolume = null) {
   const options = Object.entries(aircraft).map(([id, a]) => `<option value="${id}">${a.name}</option>`).join('');
   element.innerHTML = `
     <div class="row"><label>Aircraft <select id="tp-aircraft">${options}</select></label></div>
@@ -24,6 +24,7 @@ export function createTestPanel(element, aircraft, onStart) {
     <div class="row"><label>Airfield <select id="tp-airfield"></select></label></div>
     <div class="row tp-air"><label>Height (m) <input id="tp-height" type="number" value="3000" min="200" max="11000" step="100"></label></div>
     <div class="row tp-air"><label>Speed (km/h, true) <input id="tp-speed" type="number" value="450" min="200" max="750" step="10"></label></div>
+    <div class="row"><label>Sound volume <input id="tp-volume" type="range" min="0" max="1" step="0.05" value="0.6"></label></div>
     <div class="row"><button id="tp-start">Start</button></div>
     <details><summary>Keys</summary><table>${KEY_HELP.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table></details>
     <div class="credit">Map data © OpenStreetMap contributors (ODbL). Elevation produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</div>`;
@@ -58,6 +59,7 @@ export function createTestPanel(element, aircraft, onStart) {
     get('#tp-start').blur(); // keep the keys for flying, not the button
   };
   get('#tp-start').addEventListener('click', start);
+  get('#tp-volume').addEventListener('input', (e) => onVolume?.(Number(e.target.value)));
   fillAirfields();
   fillLoadouts();
   showAir();

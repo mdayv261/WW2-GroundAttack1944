@@ -4,6 +4,11 @@ Read this at the start of every session.
 
 ## Current status: Phase 5 part B (ground targets) built, 31 Dec 2026: target range, damage, target view. Waiting for Mike's check and go-ahead to push; then part C (aircraft damage and flak).
 
+## Sound: weapons and engines (31 Dec 2026, D61)
+- Guns by calibre, rockets, bomb release and whistle, bursts with distance delay, target hits; engine notes by type, jet whine, wind.
+- ; turns sound on and off; volume slider on the panel. Sound starts with Start.
+- To check: each aircraft's engine; guns and cannon; rockets; a bomb in the weapon view (whistle, then the boom); a distant burst arriving late.
+
 ## Phase 5 part B: ground targets (31 Dec 2026, D58)
 - Target range around the chosen airfield (tick box): train, rail yard, bridge, tank column, parked vehicles, parked aircraft, all on the real map and marked on M.
 - Armour by face, penetration by range and angle; bursts by scaled distance; damaged targets smoke, destroyed ones burn; notices.

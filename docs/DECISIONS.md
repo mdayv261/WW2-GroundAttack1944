@@ -555,3 +555,8 @@ The P-38 manual's power-off indicated stall speeds (S15: 105 mph clean, 78 mph f
 - Tab marks the nearest standing ground target, then the next by distance: its name and distance (miles for Allied aircraft, km for German) with a downward arrowhead pointing at it, in every view. Off screen, an arrow on the screen edge points the way to turn (kept clear of the instruments).
 - A destroyed target reads "destroyed" for 3 s, then the marker moves on to the nearest one still standing. Shift+Tab hides the marker. The target view looks at the marked target.
 
+## D61. Weapon and engine sound brought forward from Phase 8 (31 Dec 2026, product owner)
+- Sounds made in code with the browser's sound synthesis (spec §2: no recorded assets). Guns crack by calibre (.303 light and fast, .50 and MG 131 heavier, 20 mm a thud, 30 mm a deep pound) at their rates, at most 40 sounded a second per gun type; rockets whoosh; bombs clunk on release and whistle as they fall in the weapon view or within 400 m of the camera; bursts boom, louder for bigger charges, arriving late (340 m/s) and fainter with distance; rounds striking a target clang.
+- Engines: a piston engine's note is its firing frequency (rpm / 60 × cylinders / 2), with an exhaust beat and a roar, louder with power; the Me 262 a roar and a whine rising with rpm; wind rising with airspeed; quieter in the cockpit. Cylinder counts: Sabre 24 (S32), DB 605 12 (S40); R-2800 18, BMW 801 14, Merlin and Allison 12 are not in the sources read (estimates).
+- Sound starts with the Start button or a key press (browsers require one); ; turns it on and off; volume on the test panel. Warnings and the rest of the sound stay in Phase 8. GAME_SPEC §10 updated.
+

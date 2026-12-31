@@ -153,5 +153,5 @@ Here it is an interceptor (docs/DECISIONS.md D9).
 | 5 | Weapons, damage and ground targets, including trains and flak | Each target type can be destroyed with a suitable weapon |
 | 6 | AI pilots (air combat and ground attack), 3 levels | Ace beats Novice in most test runs |
 | 7 | Missions and menus for both sides | Full mission from menu to result, Allied and German |
-| 8 | Controls screen, assists, sound, performance, player guide | Mike's check |
+| 8 | Controls screen, assists, sound (warnings and the rest; weapon and engine sound came early, D61), performance, player guide | Mike's check |
 | 9 | Publish release 1.0 to GitHub Pages | Live site checked |

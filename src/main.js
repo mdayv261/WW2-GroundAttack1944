@@ -40,6 +40,9 @@ import { createPlaceLabels } from './render/placeLabels.js';
 import { namesInRange } from './world/placeNames.js';
 import { createTargetSession } from './targetSession.js';
 import { createTargetMarker } from './render/targetMarker.js';
+import { createAudioEngine } from './audio/audioEngine.js';
+import { createEngineSound } from './audio/engineSound.js';
+import { createWeaponSound } from './audio/weaponSound.js';
 import * as THREE from 'three';
 
 const START_THROTTLE = 0.7;
@@ -57,6 +60,12 @@ const weaponMeshes = createWeaponMeshes(scene);
 const gunsight = createGunsight(document.body);
 const placeLabels = createPlaceLabels(document.body); // town and airfield names within 10 miles (O, D56)
 const targetMarker = createTargetMarker(document.body); // the chosen ground target (Tab, D60)
+// Sound (D61): made in code; starts with the Start button or a key press (browsers require one).
+const audio = createAudioEngine();
+const engineSound = createEngineSound(audio);
+const weaponSound = createWeaponSound(audio);
+window.addEventListener('keydown', () => audio.start());
+const WHISTLE_NEAR = 400; // m: a falling bomb this close to the camera is heard
 const WEAPON_VIEW_LINGER = 4; // s the weapon view stays on the impact point (after any fuze delay)
 const eyeVec = new THREE.Vector3();
 
@@ -97,11 +106,12 @@ const joystickPanel = new JoystickPanel(joystick);
 let joystickSeen = false;
 
 const sim = { model: null, state: null, controls: createControlInput(), autopilot: createAutopilot(), levers: null, mesh: null, start: null, paused: false, messageIds: [], gearWarned: false, flapEvents: 0, flapWarned: false,
-  arm: null, stores: null, world: createProjectiles(), events: [], followed: null };
+  arm: null, stores: null, world: createProjectiles(), events: [], followed: null, shots: {} };
 const SIDE = ['Left engine', 'Right engine'];
-if (import.meta.env.DEV) { window.__sim = sim; window.__scene = scene; window.__targets = targets; } // development only: lets the browser checks place the aircraft
+if (import.meta.env.DEV) { window.__sim = sim; window.__scene = scene; window.__targets = targets; window.__audio = () => audio; } // development only: lets the browser checks place the aircraft
 
 async function airStart(start) {
+  audio.start(); // within the Start click, so the browser allows sound
   sim.start = start;
   sim.state = null; // stop the old flight, so the map loads around the new start, not the old aircraft
   await worldLoading;
@@ -159,6 +169,7 @@ function handle(action) {
   else if (action === 'labels') notice(placeLabels.toggle() ? 'Place names on (within 10 miles)' : 'Place names off');
   else if (action === 'nextTarget' && sim.state) { if (!targets.next(sim.state.pos.x, sim.state.pos.z)) notice('No targets (tick "Target range" on the panel)'); }
   else if (action === 'hideTarget') targets.hide();
+  else if (action === 'sound') notice(audio.toggleMute() ? 'Sound on' : 'Sound off');
   else if (!sim.state) return;
   else if (action === 'engineSelect') notice(selectNextEngine(sim.levers, sim.controls));
   else if (action === 'engineRun') notice(toggleRunning(sim.levers, sim.controls, sim.state.engines.map((e) => (e.jet ? e.lit || e.starting : e.running !== false))));
@@ -173,11 +184,13 @@ function weaponAction(action) {
   const put = (p) => spawn(sim.world, p);
   if (action === 'releaseBombs') {
     const n = releaseBombs(sim.arm, sim.state, put);
+    if (n) weaponSound.bombRelease();
     notice(n ? `${n} bomb${n > 1 ? 's' : ''} away (fuze ${sim.arm.fuzeDelay} s)` : 'No bombs left');
   } else if (action === 'jettison') {
     const j = jettison(sim.arm, sim.state, put);
     notice(j.bombs || j.launchers ? `Jettisoned: ${j.bombs} bombs (unarmed)${j.launchers ? `, ${j.launchers} rocket launchers` : ''}` : 'Nothing to jettison (RP-3s go only by firing)');
   } else if (!fireRockets(sim.arm, sim.state, put, action === 'fireSalvo')) notice('No rockets left');
+  else weaponSound.rocket();
   sim.stores.refresh();
   if (sim.arm.released.length) sim.followed = { p: sim.arm.released[0], until: Infinity };
 }
@@ -234,7 +247,12 @@ const loop = createFixedStepLoop({
   step: (dt) => {
     if (!sim.state || sim.paused) return;
     step(sim.model, sim.state, autopilotControls(sim.autopilot, sim.state, sim.controls, dt), dt);
-    if (!sim.state.crashed) fireGuns(sim.arm, sim.state, { mg: sim.controls.fireMg, cannon: sim.controls.fireCannon }, dt, (p) => spawn(sim.world, p));
+    if (!sim.state.crashed) {
+      fireGuns(sim.arm, sim.state, { mg: sim.controls.fireMg, cannon: sim.controls.fireCannon }, dt, (p) => {
+        sim.shots[p.type] = (sim.shots[p.type] ?? 0) + 1;
+        spawn(sim.world, p);
+      });
+    }
     targets.step(dt, heightAt);
     stepProjectiles(sim.world, dt, worldReady ? terrain : null, targets.hitTest);
     ownBlast(targets.afterProjectiles(sim.world.events, sim.state.pos));
@@ -242,7 +260,7 @@ const loop = createFixedStepLoop({
   },
 });
 
-createTestPanel(document.getElementById('panel'), AIRCRAFT, airStart).start();
+createTestPanel(document.getElementById('panel'), AIRCRAFT, airStart, (v) => audio.setVolume(v)).start();
 
 let lastMs = performance.now();
 let frames = 0;
@@ -272,7 +290,13 @@ function frame(nowMs) {
     const targetNotice = targets.takeNotice();
     if (targetNotice) notice(targetNotice);
     weaponMeshes.addEvents(sim.events);
+    weaponSound.events(sim.events, camera.position);
     sim.events.length = 0;
+    weaponSound.guns(sim.shots, dt, rig.view);
+    sim.shots = {};
+    const fp = sim.followed?.p;
+    weaponSound.bomb(fp, Boolean(fp) && (rig.view === 'weapon' || Math.hypot(fp.pos.x - camera.position.x, fp.pos.y - camera.position.y, fp.pos.z - camera.position.z) < WHISTLE_NEAR));
+    engineSound.update(sim.start.id, sim.paused ? [] : sim.state.out.engines, sim.model, sim.paused ? 0 : sim.state.out.speed ?? 0, rig.view);
     weaponMeshes.update(sim.world, dt, camera);
     gunsight.update(camera, rig.view === 'cockpit', eyeAt(), sim.mesh.quaternion, sim.arm.sight);
     if (worldReady) placeLabels.update(camera, namesInRange(mapView.places, AIRFIELDS, pos.x, pos.z), (x, z) => terrain.height(x, z));

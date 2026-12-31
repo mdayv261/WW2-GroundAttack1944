@@ -46,6 +46,7 @@ export const KEY_ACTIONS = {
   KeyY: 'jettison',
   KeyO: 'labels',
   Tab: 'nextTarget',
+  Semicolon: 'sound',
   F2: 'joystickPanel',
   F3: 'readout',
 };
@@ -71,6 +72,7 @@ export const KEY_HELP = [
   ['N', 'feather or unfeather the selected propeller (twins)'],
   ['M', 'map of the whole area (drag, wheel to zoom, C centres on you)'],
   ['O', 'place names on / off: towns and airfields within 10 miles (not historical)'],
+  [';', 'sound on / off (volume on the panel)'],
   ['Tab / Shift+Tab', 'mark the next ground target (name, distance, arrow) / hide the marker; V has a target view'],
   ['H', 'autopilot on / off: holds the present heading and height (not historical; a firm stick movement takes over)'],
   ['Enter', 'fire all guns (hold; joystick: trigger machine guns, thumb button cannon)'],
